@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/AHMADALIPARR/Reimann-Operator/actions/workflows/ci.yml/badge.svg)](https://github.com/AHMADALIPARR/Reimann-Operator/actions/workflows/ci.yml)
 [![License: AGPL-3.0-only OR SnapKitty-Opaque-1.0](https://img.shields.io/badge/License-AGPL--3.0--only%20OR%20SnapKitty--Opaque--1.0-blue.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.57967%2Fhf%2F11918-blue.svg)](https://doi.org/10.57967/hf/11918)
 
 ```
 ╔═════════════════════════════════════════════════════════════════════════════╗
@@ -404,6 +405,25 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 - SWI-Prolog (with `semweb`) for the Prolog ports and their tests
 - elan for Lean; Lake fetches Mathlib
 - Clingo for the ASP programs, Futhark for the GPU kernels
+
+## Provenance
+
+This repository is the work of Ahmad Ali Parr (AHMADALIPARR). Only certain
+code is public on GitHub; this repository is the public subset. Provenance
+is a hash chain, not a claim — see [NOTICE.md](NOTICE.md) for the full
+watermark.
+
+- **Origin**: every commit on `main` is authored and committed by Ahmad
+  Ali Parr.
+- **Citable record**: DOI [10.57967/hf/11918](https://doi.org/10.57967/hf/11918)
+  — the Weyl exceptional zeta certificate, published as the Hugging Face
+  dataset [Snapkitty/weyl-exceptional-zeta](https://huggingface.co/datasets/Snapkitty/weyl-exceptional-zeta).
+  It is the external, immutable anchor for the spectral certificate this
+  work stands on.
+- **Frozen reference**: `tests/golden/ro_golden.txt` and
+  `tests/golden/prolog_golden.txt` are the frozen reference output; their
+  SHA-256 hashes are recorded in [NOTICE.md](NOTICE.md). A copy that
+  cannot reproduce those hashes is not this tree.
 
 ## License
 
