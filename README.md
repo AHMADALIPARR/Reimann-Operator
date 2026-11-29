@@ -1,5 +1,8 @@
 # Reimann-Operator
 
+[![CI](https://github.com/AHMADALIPARR/Reimann-Operator/actions/workflows/ci.yml/badge.svg)](https://github.com/AHMADALIPARR/Reimann-Operator/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only OR SnapKitty-Opaque-1.0](https://img.shields.io/badge/License-AGPL--3.0--only%20OR%20SnapKitty--Opaque--1.0-blue.svg)](LICENSE)
+
 ```
 ╔═════════════════════════════════════════════════════════════════════════════╗
 ║                                                                              ║
@@ -88,6 +91,8 @@ The repository combines a Lean 4 formal core, Clingo admission rules, Fortran nu
 | Knowledge graph | OWL 2 DL in Turtle, SWI-Prolog | Ontology parsing, validation, OWL → ASP facts |
 | GPU kernels | Futhark | Flat-array SoA compaction, spectral filtering, pruning |
 | Interchange | Klong | 64-bit SoA binary format for candidate arrays |
+| K reference | ngn/k (`sedona-k/`) | Glass-box Riemann/primon gas: Goldilocks prime, P64, Z64(s), F/U/S — the code is the math |
+| Exact arithmetic | C23 (`include/ro_crt.h`, `src/ro_crt.c`) | Checked i64 CRT substrate: ZM-02 fixture, residue decomposition, component-wise arithmetic |
 | Reference data | `data/zeta_zeros_oracle.txt` | Imaginary parts of the first 511 non-trivial zeros |
 
 ![Data flow: the oracle and JSON inputs go through the C23 ro CLI into the Fortran kernels; the Turtle ontology goes through the Prolog bridge to ASP facts; both feed the ctest suite. The Lean operator file is expanded by gen_dirac_lemmas and built in lean-checked.](docs/images/architecture.svg)
@@ -104,6 +109,39 @@ The repository combines a Lean 4 formal core, Clingo admission rules, Fortran nu
 - **OWL → ASP bridge** in Prolog: reads the Turtle ontology, validates the 15 required classes, 9 required relations and disjointness, and emits ASP facts for individuals and candidate records. `check` also loads the file with SWI-Prolog's semweb Turtle parser and counts the RDF triples.
 - **Haskell MTC (ADR-007)** (`haskell/`): the modular tensor category of [ADR-007](docs/adr/ADR-007.md), ported from the `afflom/UOR-Atlas-UTQC` Rust crate `tqc-mtc` into Haskell (base only, zero dependencies). Quantum double D(Z_n) and Atlas-native C(Z_3 × Z_2^3, q) with carrier dimension 24 (96 classes / scope 4) and central charge c = 5 mod 8. The `ModularData` axiom verifier checks S symmetric and unitary, S^4 = I, S^2 = charge conjugation, finite-order twists, (ST)^3 = p+ S^2, Verlinde, R unit phases, balancing, monodromy–S, pentagon, and both hexagons — all phase-exact at tolerance 1e-9. `cabal test`: 26 checks, 0 failures.
 - **Prolog invariant checker (ADR-007)** (`prolog/`): pure ISO Prolog symbolic constraint and counterexample checker for the ADR-007 relational invariants — dimension and cardinality (T·O = 24, Q·T·O = 96, quotient 96/4 = 24, context a power of two, c = 5 mod 8), status-tier discipline and honesty (an open claim is never asserted as proven), content-addressing (embedding injective, π∘ι = id, non-empty), and agreement of independently computed state counts and subalgebra sizes. The matrix identity (ST)^3 = p+ S^2 stays in `haskell/`; TeX stays the specification. 12 positive checks plus 9 negative controls (non-injective, constant, and vacuous embeddings; open claim proven; wrong carrier/class count; state-count 26 vs 32; subalgebra 1151 vs 976), all rejected. Wired into CTest as `prolog_adr007_check`; run with `./prolog/run_adr007_checks.sh`.
+
+## Glass-box arithmetic (ADR-008)
+
+K is the glass-box mathematical reference implementation — the code is the math — and every other language in the repo verifies a distinct property of it. Lean proves, exact CRT arithmetic checks the integers, Fortran runs the numerical kernels, Haskell carries the MTC, and Prolog checks the relational invariants. Nothing is imported blindly: each object is extracted, its semantic relationships are established, and the evidence is kept where the claim lives.
+
+| Phase | What | Where | Status |
+|-------|------|-------|--------|
+| 0 | ADR-008 identifier and source inventory | `docs/adr/` | done |
+| 1 | Nine K primitives verified verbatim; P64 regenerated independently in C | `sedona-k/sedona.k`, `sedona-k/logs/run-thermo.txt` | done |
+| 2 | ZM-02 CRT fixture extracted and implemented in the native C substrate | `include/ro_crt.h`, `src/ro_crt.c`, `tests/fixtures/zm02_residues.json` | done |
+| 3 | CRT operator lifting: the isomorphism φ, its unitary, and the tensor-product decomposition | `docs/crt-operator-lifting.md` | done |
+| 4 | Prime-mode Hamiltonian: H_p, Tr(exp(−sH_p)) = 1/(1−p^{−s}), ζ(s) as the full trace | `docs/prime-mode-hamiltonian.md` | done |
+| 5 | Thermodynamic identities: U, Var(H), heat capacity C from one intermediate (logZ) | `docs/thermodynamic-identities.md` | done |
+| 6 | Truncation certificates: rigorous bounds on the P64 tail, no Prime Number Theorem | `docs/truncation-certificates.md` | done |
+| 7 | Fortran/C23 CLI: `ro prime-check` regenerates P64 and compares it to the canonical vector | `kernels/ro_kernels.f90` (`ro_gen_p64`), `src/ro_main.c` | done |
+| 8 | Lean modules under `lean-checked/` (Arithmetic/CRT.lean, PrimeGas/, Operator/) | `lean-checked/` | blocked — Mathlib never built here |
+| 9 | Spectral correspondence boundary: the correspondence stays a hypothesis, RH is not admitted | — | next |
+
+The reference implementation lives in `sedona-k/` (pulled in verbatim from `SNAPKITTYWEST/sedona-k`): the Riemann/primon gas in ngn/k, the Goldilocks prime p = 2^64 − 2^32 + 1, the fold 2^32 − 1, P64 (the first 64 primes, 2..311), and Z64(s), the truncated Euler product, with F/U/S and occupations at s = 2, 3, 4. `riemann-gas/` holds the companion pull-in from `AHMADALIPARR/riemann-gas` (the ASP, Alloy, HOL, and Lean formalisations of the same gas, preserved verbatim).
+
+The exact-arithmetic substrate is `include/ro_crt.h` + `src/ro_crt.c`: checked i64 add/sub/mul/div/neg, mod-pos, gcd, extended gcd, modular inversion, product, pairwise coprimality, CRT reconstruction, residue decomposition, canonical-representative validation, and component-wise residue-vector add/mul. Every ZM-02 intermediate fits in int64; larger moduli fail loudly and never wrap. The fixture is `tests/fixtures/zm02_residues.json`: moduli 977, 983, 991, 997, product 948892238557, residues [274, 652, 919, 472], reconstruction 1111111110 — verified directly and by CRT, and independently corroborated by the Modula-2 CRT backend in UORW.
+
+The measured values, from `sedona-k/logs/run-thermo.txt` (P64check = 1):
+
+| s | logZ | Z64(s) | Var(H) | C = s²·Var(H) |
+|---|-----:|-------:|-------:|--------------:|
+| 2 | 0.49723035924304143 | 1.6441612228341203 | 0.86341498131000516 | 3.4536599252400206 |
+| 3 | 0.18403337990634724 | 1.2020559469415657 | 0.17224979442088817 | 1.5502481497879934 |
+| 4 | 0.07910987134000454 | 1.0823232318416076 | 0.056055830980761785 | 0.89689329569218856 |
+
+Var(H) and C are new (not in the sedona-k log). The truncation certificates in `docs/truncation-certificates.md` bound the tail rigorously — T(s) ≤ 1.00047925665 at s = 2, T(s) ≤ 1.00000079553 at s = 3, T(s) ≤ 1.00000000173 at s = 4 — so Z64(s) is a certified approximation of ζ(s) with an explicit error, proved from elementary estimates alone. ζ(3) = 1.202056903159594 is a stored numerical reference, not a closed form; the closed forms used are ζ(2) = π²/6 and ζ(4) = π⁴/90.
+
+What the glass box does not do: it does not touch the zeros or the critical line, it does not admit the Riemann Hypothesis, and the spectral correspondence is a hypothesis, not a theorem. The prime-mode Hamiltonian is unbounded (eigenvalues k·ln p → ∞), so bounded-operator proofs do not apply to it. Evidence or silence.
 
 ## Quick start
 
@@ -169,9 +207,29 @@ ro metric R.json                verification metric per record
 ro select R.json k              top-k records by metric, then hypothesis id
 ro oracle-check oracle.txt [k]  recompute every oracle zero and compare
 ro cmp expected actual [rtol] [atol]   JSON comparison used by the tests
+ro crt-check                    ZM-02 fixture: (a+b) mod M by CRT and directly
+ro crt-decompose x              residues of x mod 977, 983, 991, 997
+ro crt-reconstruct residues.json  rebuild x from its residues, canonical check
+ro arithmetic-agreement        CRT vs direct vs component-wise, 5 pairs
+ro prime-check                  regenerate P64 by trial division, compare to sedona-k
 ```
 
 Matrices are JSON lists of rows; an entry is a number or `[re, im]`. Output is JSON in the same form `json.dumps` writes. Errors print `ValueError: <message>` and exit 1.
+
+The CRT and prime commands live in `src/ro_main.c` on top of `include/ro_crt.h` / `src/ro_crt.c` (checked i64 arithmetic, ZM-02 fixture) and the Fortran kernel `ro_gen_p64` in `kernels/ro_kernels.f90`. `ro prime-check` exits 1 on any mismatch — a corrupted, duplicated, omitted, or composite entry fails the run, not just the comparison.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request. All four jobs are green on `main`.
+
+| Job | What it checks | Where it lives |
+|-----|----------------|----------------|
+| native | Fortran kernels, C23 engine, Prolog ports — CMake + ctest, golden outputs and the 511-zero oracle | `kernels/ro_kernels.f90`, `src/`, `tests/` |
+| lean | `lake build` in `lean-checked/`, axiom check (fails on `sorryAx`), no `sorry`/`admit` in the checked sources | `lean-checked/` |
+| paper | LaTeX build of `paper/sovereign_rh_lock.tex` | `paper/` |
+| haskell | Cabal build and test of the ADR-007 MTC package (26 checks) | `haskell/` |
+
+The badge at the top of this file tracks the workflow on `main`. A PR is not merged until all four jobs pass.
 
 ### Prolog
 ```bash
@@ -295,11 +353,19 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 │   │   ├── RiemannDiracOperator_checked.lean
 │   │   └── RiemannGas/            # Lemmas from AHMADALIPARR/riemann-gas
 │   └── AxiomCheck.lean
-├── kernels/ro_kernels.f90         # Fortran numerical kernels
-├── src/, include/                 # C23 engine: ro CLI, JSON, SHA-256, NumPy RNG
+├── kernels/ro_kernels.f90         # Fortran numerical kernels (incl. ro_gen_p64, Phase 7)
+├── src/, include/                 # C23 engine: ro CLI, JSON, SHA-256, NumPy RNG, CRT substrate (ro_crt.h, ro_crt.c)
+├── sedona-k/                      # K reference implementation (verbatim pull-in, ADR-008)
+├── riemann-gas/                   # Riemann gas companion pull-in (verbatim, ADR-008)
 ├── haskell/                       # ADR-007 glass-box MTC (base only, Cabal)
 ├── prolog/                        # ADR-007 pure ISO Prolog invariant checker
 ├── docs/adr/ADR-007.md            # ADR-007: glass-box reverse engineering response
+├── docs/adr/ADR-008.md            # ADR-008: glass-box arithmetic and spectral operator synthesis
+├── docs/crt-operator-lifting.md   # ADR-008 Phase 3: CRT isomorphism, unitary, tensor product
+├── docs/prime-mode-hamiltonian.md # ADR-008 Phase 4: H_p, Tr(exp(−sH_p)), ζ(s) as the trace
+├── docs/thermodynamic-identities.md # ADR-008 Phase 5: U, Var(H), heat capacity C
+├── docs/truncation-certificates.md # ADR-008 Phase 6: rigorous P64 tail bounds
+├── docs/analytic-kernel-formal-boundary.md # Analytic kernel and formal boundary
 ├── owl/                           # OWL 2 DL ontology, Python bridge, Prolog bridge
 │   ├── rh_ontology.ttl
 │   ├── ontology_bridge.py
@@ -317,6 +383,7 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 ├── openqasm/                      # OpenQASM 3.0 block encodings
 ├── paper/                         # LaTeX paper, its draft and figure data
 ├── tests/                         # Cases, fixtures, golden outputs, runners
+│   └── fixtures/zm02_residues.json # ZM-02 CRT fixture (moduli, residues, reconstruction)
 ├── CMakeLists.txt
 └── .github/workflows/ci.yml       # native (Fortran, C23, Prolog), Lean, Paper (LaTeX), and Haskell (MTC) jobs
 ```
