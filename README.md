@@ -80,6 +80,8 @@ The repository combines a Lean 4 formal core, Clingo admission rules, Fortran nu
 | Layer | Technology | Role |
 |-------|------------|------|
 | Formal core | Lean 4 + Mathlib | Self-adjointness → real eigenvalues → critical line, plus generated lemma families |
+| Modular tensor category | Haskell (base only) | ADR-007 glass-box MTC: quantum double D(Z_n) and Atlas-native C(Z_3 × Z_2^3, q), carrier 24, full axiom verifier |
+| Invariant checker | SWI-Prolog (pure ISO) | ADR-007 relational invariants and counterexample oracle: dimensions, status tiers, embedding injectivity |
 | Epistemic admission | Clingo (ASP) | Closed-world proof obligations, rejection of incomplete claims |
 | Numerical kernels | Fortran 2008 (`REAL(16)` where precision matters) | Hermitian eigenvalues, zeta and its zeros, entropy, priority scores |
 | Engine and CLI | C23 | `ro`: spectral, entropy, candidate ledger, research DAG, oracle check |
@@ -100,6 +102,8 @@ The repository combines a Lean 4 formal core, Clingo admission rules, Fortran nu
 - **Candidates**: priority score J(C) = w1·I + w2·N + w3·D − w4·R, deterministic ranking, an append-only SHA-256 chained provenance ledger, and the 32-byte-header Klong SoA binary format.
 - **Research engine**: provider temperature limits, CandidateRecord provenance hashes, the bounded research DAG (depth, total-candidate and duplicate-statement limits, parent checks), the verification metric and top-k selection.
 - **OWL → ASP bridge** in Prolog: reads the Turtle ontology, validates the 15 required classes, 9 required relations and disjointness, and emits ASP facts for individuals and candidate records. `check` also loads the file with SWI-Prolog's semweb Turtle parser and counts the RDF triples.
+- **Haskell MTC (ADR-007)** (`haskell/`): the modular tensor category of [ADR-007](docs/adr/ADR-007.md), ported from the `afflom/UOR-Atlas-UTQC` Rust crate `tqc-mtc` into Haskell (base only, zero dependencies). Quantum double D(Z_n) and Atlas-native C(Z_3 × Z_2^3, q) with carrier dimension 24 (96 classes / scope 4) and central charge c = 5 mod 8. The `ModularData` axiom verifier checks S symmetric and unitary, S^4 = I, S^2 = charge conjugation, finite-order twists, (ST)^3 = p+ S^2, Verlinde, R unit phases, balancing, monodromy–S, pentagon, and both hexagons — all phase-exact at tolerance 1e-9. `cabal test`: 26 checks, 0 failures.
+- **Prolog invariant checker (ADR-007)** (`prolog/`): pure ISO Prolog symbolic constraint and counterexample checker for the ADR-007 relational invariants — dimension and cardinality (T·O = 24, Q·T·O = 96, quotient 96/4 = 24, context a power of two, c = 5 mod 8), status-tier discipline and honesty (an open claim is never asserted as proven), content-addressing (embedding injective, π∘ι = id, non-empty), and agreement of independently computed state counts and subalgebra sizes. The matrix identity (ST)^3 = p+ S^2 stays in `haskell/`; TeX stays the specification. 12 positive checks plus 9 negative controls (non-injective, constant, and vacuous embeddings; open claim proven; wrong carrier/class count; state-count 26 vs 32; subalgebra 1151 vs 976), all rejected. Wired into CTest as `prolog_adr007_check`; run with `./prolog/run_adr007_checks.sh`.
 
 ## Quick start
 
@@ -123,6 +127,20 @@ lake env lean AxiomCheck.lean
 ```bash
 clingo asp/proof_admission.lp asp/spectral_constraints.lp asp/recursive_pruning.lp 0
 ```
+
+### Haskell MTC (ADR-007)
+```bash
+cd haskell
+cabal build
+cabal test
+```
+Requires GHC 9.4.7 and cabal 3.16; GHC needs `libgmp-dev` to link.
+
+### Prolog invariant checker (ADR-007)
+```bash
+./prolog/run_adr007_checks.sh
+```
+Requires SWI-Prolog. Runs the 12 positive invariant checks and the 9 negative controls; exits 0 only when all pass and all mutations are rejected.
 
 ## CLI: `ro`
 
@@ -279,6 +297,9 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 │   └── AxiomCheck.lean
 ├── kernels/ro_kernels.f90         # Fortran numerical kernels
 ├── src/, include/                 # C23 engine: ro CLI, JSON, SHA-256, NumPy RNG
+├── haskell/                       # ADR-007 glass-box MTC (base only, Cabal)
+├── prolog/                        # ADR-007 pure ISO Prolog invariant checker
+├── docs/adr/ADR-007.md            # ADR-007: glass-box reverse engineering response
 ├── owl/                           # OWL 2 DL ontology, Python bridge, Prolog bridge
 │   ├── rh_ontology.ttl
 │   ├── ontology_bridge.py
@@ -297,7 +318,7 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 ├── paper/                         # LaTeX paper, its draft and figure data
 ├── tests/                         # Cases, fixtures, golden outputs, runners
 ├── CMakeLists.txt
-└── .github/workflows/ci.yml       # native (Fortran, C23, Prolog) and Lean jobs
+└── .github/workflows/ci.yml       # native (Fortran, C23, Prolog), Lean, Paper (LaTeX), and Haskell (MTC) jobs
 ```
 
 ## Key ideas
