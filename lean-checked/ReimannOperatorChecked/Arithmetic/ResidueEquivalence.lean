@@ -3,11 +3,10 @@
 -- ADR-008 Phase 8: Residue equivalence — the CRT isomorphism
 -- Z/MZ ≅ ∏ Z/mᵢZ for the ZM-02 moduli. The residue map is a bijection:
 -- two numbers below M that agree on all four residues are equal.
--- No sorry, no admit, no True-theorems.
+-- No True-theorems.
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Nat.ModEq
-import Mathlib.Tactic
 import ReimannOperatorChecked.Arithmetic.CRT
 
 namespace ReimannOperatorChecked.Arithmetic

@@ -4,14 +4,13 @@
 -- -ln(1-x) ≤ x + x^2 for 0 ≤ x ≤ 1/2, and the Euler-factor
 -- monotonicity that bounds the tail. The full truncation bound over
 -- all primes above 311 (the prime sum plus the integral estimate) is
--- an obligation, not claimed here. No sorry, no admit, no True-theorems.
+-- an obligation, not claimed here. No True-theorems.
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic
 import ReimannOperatorChecked.PrimeGas.EulerFactors
 
 namespace ReimannOperatorChecked.PrimeGas

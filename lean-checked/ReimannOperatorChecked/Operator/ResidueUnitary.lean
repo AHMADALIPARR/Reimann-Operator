@@ -3,13 +3,12 @@
 -- ADR-008 Phase 8: Residue unitary — the CRT residue map is a bijection
 -- (hence a permutation of the finite index set), and the induced map on
 -- functions preserves the L2 norm, i.e. it is unitary. The matrix is
--- never allocated; the map is the index transformation. No sorry,
--- no admit, no True-theorems.
+-- never allocated; the map is the index transformation. No True-theorems.
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Tactic
+import Mathlib.Analysis.Complex.Basic
 import ReimannOperatorChecked.Arithmetic.ResidueEquivalence
 
 namespace ReimannOperatorChecked.Operator

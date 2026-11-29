@@ -5,7 +5,7 @@
 -- constructed, and it is NOT constructed. No theorem in this file claims
 -- the correspondence holds, and no instance of the structure is given.
 -- The seven obligations below are the unresolved items from Phase 9.
--- No sorry, no admit, no True-theorems, no Boolean flags standing in
+-- No True-theorems, no Boolean flags standing in
 -- for a proposition.
 
 import Mathlib.Analysis.InnerProductSpace.Basic

@@ -2,11 +2,10 @@
 -- Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 -- ADR-008 Phase 8: Prime spectrum — the P64 list (the first 64 primes,
 -- 2..311) and the fact that there are exactly 64 primes at or below 311.
--- No sorry, no admit, no True-theorems.
+-- No True-theorems.
 
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Tactic
 
 set_option maxRecDepth 100000
 

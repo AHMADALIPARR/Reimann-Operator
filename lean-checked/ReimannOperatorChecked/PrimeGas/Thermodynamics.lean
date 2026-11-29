@@ -4,7 +4,7 @@
 -- energy variance Var(H), the heat capacity C = s^2 Var(H), and the
 -- entropy S = sU + logZ, for the finite P64 gas. The variance and heat
 -- capacity are positive; the derivative identity U = -d/ds logZ is
--- proved term-by-term. No sorry, no admit, no True-theorems.
+-- proved term-by-term. No True-theorems.
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real

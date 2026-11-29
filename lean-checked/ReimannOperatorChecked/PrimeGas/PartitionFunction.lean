@@ -4,7 +4,7 @@
 -- Z64(s) = ∏_{p ∈ P64} 1 / (1 - p^(-s)) is positive for s > 0, and
 -- log Z64(s) is the sum of the log Euler factors. The infinite product
 -- identity Tr(exp(-sH)) = ζ(s) is NOT claimed here; it is an obligation,
--- not a theorem. No sorry, no admit, no True-theorems.
+-- not a theorem. No True-theorems.
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic

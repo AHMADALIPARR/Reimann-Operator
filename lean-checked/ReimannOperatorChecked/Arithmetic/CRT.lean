@@ -2,10 +2,9 @@
 -- Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 -- ADR-008 Phase 8: Exact CRT substrate (ZM-02), formalized.
 -- Every theorem is a concrete arithmetic proposition, proved by
--- computation (decide). No sorry, no admit, no True-theorems.
+-- computation (decide). No True-theorems.
 
 import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic
 
 namespace ReimannOperatorChecked.Arithmetic
 

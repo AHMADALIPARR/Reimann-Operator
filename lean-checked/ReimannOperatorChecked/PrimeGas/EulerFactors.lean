@@ -2,10 +2,9 @@
 -- Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 -- ADR-008 Phase 8: Euler factors — for a prime p and real s > 0, the
 -- Euler factor 1 / (1 - p^(-s)) is positive and greater than 1.
--- No sorry, no admit, no True-theorems.
+-- No True-theorems.
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 namespace ReimannOperatorChecked.PrimeGas
 

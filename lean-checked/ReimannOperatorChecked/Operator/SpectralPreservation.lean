@@ -4,10 +4,10 @@
 -- self-adjointness (Hermitian matrices) and eigenvalues. A matrix U is
 -- unitary when Uᴴ * U = 1 and U * Uᴴ = 1; this is the operator-theoretic
 -- content of the CRT lifting: D_CRT = U D U^{-1} has the same spectrum
--- as D. No sorry, no admit, no True-theorems.
+-- as D. No True-theorems.
 
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic
+import Mathlib.Data.Complex.Basic
 
 namespace ReimannOperatorChecked.Operator
 

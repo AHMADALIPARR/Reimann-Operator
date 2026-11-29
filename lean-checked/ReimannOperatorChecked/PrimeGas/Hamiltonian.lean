@@ -4,10 +4,9 @@
 -- E(p, k) = k * ln p is unbounded in the occupation k for every prime
 -- p, so the Hamiltonian is unbounded and bounded-operator proofs do
 -- not apply to it. Self-adjointness and trace-class are obligations,
--- not claimed here. No sorry, no admit, no True-theorems.
+-- not claimed here. No True-theorems.
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
 
 namespace ReimannOperatorChecked.PrimeGas
 
