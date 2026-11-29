@@ -1,0 +1,51 @@
+cabal-version:      3.0
+name:               reimann-mtc
+version:            0.1.0.0
+synopsis:           Glass-box modular tensor category from ADR-007
+description:
+  The modular tensor category (MTC) of ADR-007, ported from the
+  @afflom/UOR-Atlas-UTQC Rust crate @tqc-mtc@ into Haskell.
+  .
+  Two categories, both validated against the universal MTC axioms
+  with phase-exact comparisons (tolerance 1e-9):
+  .
+  * @DoubleZn@: the quantum double D(Z_n), a genuine anomaly-free
+    (c = 0) pointed MTC. S symmetric and unitary, T of finite order,
+    S^4 = 1, (ST)^3 = S^2, S^2 = charge conjugation, Verlinde
+    reproduces the group-law fusion.
+  * @AtlasNative@: the Atlas-native pointed category C(Z_3 x Z_2^3, q)
+    with carrier dimension 24 (96 classes / scope 4), quadratic form
+    q(m, c) = zeta_3^{m^2} . i^{|c|}, Eilenberg-MacLane abelian
+    3-cocycle F/R data, and nonzero central charge (c = 5 mod 8), so
+    (ST)^3 = p+ S^2 with the anomaly p+ derived from the Gauss sum.
+  .
+  This is a build-level construction validated against the axioms,
+  not a claim that either category is F1-sourced. The parameters
+  are generic over the use-case; nothing here hardcodes Atlas
+  quantities beyond the canonical instance (scope 4, modality 3,
+  context 8).
+license:            AGPL-3.0-only
+author:             Ahmad Ali Parr
+maintainer:         Ahmad Ali Parr
+copyright:          Copyright (C) 2026 Ahmad Ali Parr
+category:           Math
+build-type:         Simple
+
+library
+  exposed-modules:
+    MTC.Matrix
+    MTC.DoubleZn
+    MTC.AtlasNative
+    MTC.Verifier
+  hs-source-dirs:   src
+  build-depends:    base >= 4.17 && < 5
+  default-language: Haskell2010
+  ghc-options:      -Wall -Wcompat -O2
+
+test-suite mtc-tests
+  type:             exitcode-stdio-1.0
+  main-is:          Main.hs
+  hs-source-dirs:   test
+  build-depends:    base >= 4.17 && < 5, reimann-mtc
+  default-language: Haskell2010
+  ghc-options:      -Wall -Wcompat -O2

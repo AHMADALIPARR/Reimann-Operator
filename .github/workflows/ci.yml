@@ -62,3 +62,23 @@ jobs:
         with:
           working_directory: paper
           root_file: sovereign_rh_lock.tex
+
+  haskell:
+    name: Haskell (ADR-007 glass-box MTC, cabal build + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: haskell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libgmp (GHC link dependency)
+        run: sudo apt-get update && sudo apt-get install -y libgmp-dev
+      - name: Install GHC 9.4.7 and cabal 3.16
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.4.7"
+          cabal-version: "3.16.1.0"
+      - name: cabal build
+        run: cabal build
+      - name: cabal test (26 MTC axiom checks)
+        run: cabal test
