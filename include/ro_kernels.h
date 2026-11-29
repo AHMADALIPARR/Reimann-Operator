@@ -19,5 +19,7 @@ void ro_zeta_q(const char *sigma, const char *t, int slen, int tlen,
                double *zre, double *zim, double *zabs);
 void ro_zetazeros(int kmax, double h, double *ts, double *rs);
 void ro_zetazero(int k, double h, double *t, double *resid);
+/* First 64 primes (2..311) by trial division, into a 64-element array. */
+void ro_gen_p64(int *primes);
 
 #endif

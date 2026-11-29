@@ -125,7 +125,7 @@ bool ro_crt_check(int64_t a, int64_t b, const int64_t *ms, size_t n, int64_t *re
     int64_t m, sum;
     if (!ro_product(ms, n, &m)) return false;
     if (!ro_checked_add(a, b, &sum)) return false;
-    int64_t residues[RO_CRT_NMOD];
+    int64_t residues[RO_CRT_NMOD] = {0};
     if (n > RO_CRT_NMOD) return false;
     for (size_t i = 0; i < n; ++i) residues[i] = ro_mod_pos(sum, ms[i]);
     if (!ro_crt_reconstruct(residues, ms, n, recon)) return false;

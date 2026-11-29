@@ -402,4 +402,39 @@ contains
     t_out = ts(k); resid = rs(k)
   end subroutine ro_zetazero
 
+  ! ---------------------------------------------------------------- P64
+  ! Generate the first 64 primes by trial division (2..311) into the
+  ! 64-element output array. Used by `ro prime-check` (ADR-008 Phase 7)
+  ! to verify the canonical P64 vector from sedona-k. Trial division by
+  ! 2 then odd d up to sqrt(n); n never exceeds 311, so d*d cannot overflow.
+  subroutine ro_gen_p64(primes) bind(C, name="ro_gen_p64")
+    integer(c_int), intent(out) :: primes(64)
+    integer :: count, n, d
+    logical :: is_prime
+    count = 0
+    n = 2
+    do while (count < 64)
+      is_prime = .true.
+      if (n == 2) then
+        is_prime = .true.
+      else if (mod(n, 2) == 0) then
+        is_prime = .false.
+      else
+        d = 3
+        do while (d * d <= n)
+          if (mod(n, d) == 0) then
+            is_prime = .false.
+            exit
+          end if
+          d = d + 2
+        end do
+      end if
+      if (is_prime) then
+        count = count + 1
+        primes(count) = n
+      end if
+      n = n + 1
+    end do
+  end subroutine ro_gen_p64
+
 end module ro_kernels
