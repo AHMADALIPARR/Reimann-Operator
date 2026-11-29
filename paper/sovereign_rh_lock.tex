@@ -197,6 +197,7 @@ Formal Layer & Lean 4 / Mathlib & Conditional critical-line theorem, generated l
 \end{figure}
 
 \subsection{Ports and their verification}
+\label{sec:kernels}
 
 Table~\ref{tab:ports} lists the Python sources and their ports. The Python files stay in the tree. For every test case the repository stores what the Python printed (\code{tests/golden/}); CI runs only the ports and compares their output with those files. Of the 58 C23/Fortran cases, 49 produce byte-identical output; the other 9 pass through an eigen-solver or a BLAS dot product, where the last bits depend on the order of summation, and agree within the tolerances declared per case in \code{tests/cases.txt}. All 13 Prolog cases are byte-identical. To make byte equality possible the C23 engine writes JSON exactly as Python's \code{json.dumps} does (shortest round-trip float repr, \code{ensure\_ascii}, key sorting), sums like NumPy's pairwise summation, and reproduces \code{numpy.random.default\_rng} bit for bit (SeedSequence, PCG64 and the ziggurat normal sampler).
 
@@ -204,9 +205,9 @@ Table~\ref{tab:ports} lists the Python sources and their ports. The Python files
 \centering
 \caption{Python sources and their native ports.}
 \label{tab:ports}
-\begin{tabularx}{\linewidth}{lX}
+\begin{tabularx}{\linewidth}{lXl}
 \toprule
-\textbf{Python} & \textbf{Port} \\
+\textbf{Python} & \textbf{Port} & \textbf{Language} \\
 \midrule
 \code{torch/spectral.py} & \code{kernels/ro\_kernels.f90} (eigenvalues, zeta, zeros, sums), \code{src/ro\_main.c} (\texttt{herm-res}, \texttt{eigvalsh}, \texttt{bk}, \texttt{zeta-res}, \texttt{zetazero}, \texttt{spacing}, \texttt{perturb}), \code{src/ro\_numpy\_rng.c} & Fortran, C23 \\
 \code{torch/entropy.py} & \code{kernels/ro\_kernels.f90} (\texttt{ro\_shannon}, \texttt{ro\_vn\_entropy}), \code{src/ro\_main.c} (\texttt{shannon}, \texttt{vn-entropy}, \texttt{entropy-bounds}) & Fortran, C23 \\
@@ -233,6 +234,7 @@ The unfolded nearest-neighbour spacings of the 511 oracle zeros have mean $1.000
 
 \section{Lean formalisation}
 \label{sec:lean}
+\label{sec:lean-gates}
 
 The conditional critical-line argument is formalised in Lean 4 against Mathlib. Every non-trivial zero has $\operatorname{Re}(s) = 1/2$ for any given self-adjoint operator satisfying an exact spectral correspondence. No such operator is constructed. The proof-obligation gates in \code{lean/SovereignRHLock.lean} keep Gate 9 and Gate 10 explicitly open while completeness (OBL-06) is open.
 
