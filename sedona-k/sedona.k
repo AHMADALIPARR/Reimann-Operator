@@ -19,7 +19,7 @@
 / ngn/k ints are signed 64-bit; this value does not fit. Keep exact decimal
 / string + IEEE-754 float approximation (53-bit mantissa loses low bits).
 goldilocksPrimeStr:"18446744069414584321"
-goldilocksPrimeF:(`exp@64*`ln@2.0)-(`exp@32*`ln@2.0)+1.0
+goldilocksPrimeF:((`exp@64*`ln@2.0)-(`exp@32*`ln@2.0))+1.0
 epsilonFold:4294967295                    / 2^32-1 (fits in signed 64-bit)
 
 / Canonical P_64 from Foundry types.ijs / types.h (first 64 primes, 2..311)
