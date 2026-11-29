@@ -71,5 +71,11 @@ if(BUILD_TESTING)
                COMMAND bash ${RO_ROOT}/tests/run_pl_case.sh ${SWIPL} ${name} ${parts}
                WORKING_DIRECTORY ${RO_ROOT})
     endforeach()
+    # ADR-007 pure ISO Prolog checker (dimension / cardinality /
+    # status / embedding invariants + negative controls).
+    add_test(NAME prolog_adr007_check
+             COMMAND bash ${RO_ROOT}/prolog/run_adr007_checks.sh
+             WORKING_DIRECTORY ${RO_ROOT})
+    set_tests_properties(prolog_adr007_check PROPERTIES TIMEOUT 120)
   endif()
 endif()
