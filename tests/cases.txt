@@ -61,3 +61,4 @@ crt_check             0 0  crt-check
 crt_decompose_zm02    0 0  crt-decompose 1111111110
 crt_reconstruct_zm02  0 0  crt-reconstruct tests/fixtures/zm02_residues.json
 arithmetic_agreement  0 0  arithmetic-agreement
+prime_check           0 0  prime-check
