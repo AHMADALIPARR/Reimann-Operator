@@ -266,19 +266,22 @@ Lemmas taken from [AHMADALIPARR/riemann-gas](https://github.com/AHMADALIPARR/rie
 - `RiemannGas/ZetaTruncationProof.lean`: the whole of `lean/ZetaTruncationProof.lean` (`alloy_red2_discontinuity`, `second_connector_fails_reachability`, `outer_product_nullspace`), with its import moved from `Mathlib.Basic.Real.Basic` to `Mathlib.Data.Real.Basic`.
 - `RiemannGas/WeilBound.lean`: `WeilBound`, `weil_bound_exists`, `weil_bound_genus_two` from `lean/DMZ_F2_Decomposition.lean`.
 
-## Python sources and their ports
+## Prolog axioms and their ports
 
-| Python | Port | Language |
+The Python sources are removed. Each is replaced by ISO Prolog axioms that state the definitions, validity conditions, and invariants the ports must satisfy. The numerical computation lives in the Fortran/C ports; the axioms are the declarative specification.
+
+| Axioms (ISO Prolog) | Port (numerics) | Language |
 |--------|------|----------|
-| `torch/spectral.py` | `kernels/ro_kernels.f90` (eigenvalues, zeta, zeros, sums), `src/ro_main.c` (`herm-res`, `eigvalsh`, `bk`, `zeta-res`, `zetazero`, `spacing`, `perturb`), `src/ro_numpy_rng.c` | Fortran, C23 |
-| `torch/entropy.py` | `kernels/ro_kernels.f90` (`ro_shannon`, `ro_vn_entropy`), `src/ro_main.c` (`shannon`, `vn-entropy`, `entropy-bounds`) | Fortran, C23 |
-| `torch/candidates.py` | `kernels/ro_kernels.f90` (`ro_priority`), `src/ro_main.c` (`rank`, `ledger`, `pack`, `unpack`), `src/ro_sha256.c` | Fortran, C23 |
-| `dspy/research_engine.py` | `src/ro_main.c` (`provider`, `temp`, `lm-config`, `provenance`, `dag`) | C23 |
-| `dspy/candidate_optimizer.py` | `src/ro_main.c` (`metric`, `select`) | C23 |
-| `dspy/signatures.py` | `dspy/signatures.pl` | SWI-Prolog |
-| `owl/ontology_bridge.py` | `owl/ontology_bridge.pl` | SWI-Prolog |
+| `torch/spectral.pl` | `kernels/ro_kernels.f90` (eigenvalues, zeta, zeros, sums), `src/ro_main.c` (`herm-res`, `eigvalsh`, `bk`, `zeta-res`, `zetazero`, `spacing`, `perturb`), `src/ro_numpy_rng.c` | Fortran, C23 |
+| `torch/entropy.pl` | `kernels/ro_kernels.f90` (`ro_shannon`, `ro_vn_entropy`), `src/ro_main.c` (`shannon`, `vn-entropy`, `entropy-bounds`) | Fortran, C23 |
+| `torch/candidates.pl` | `kernels/ro_kernels.f90` (`ro_priority`), `src/ro_main.c` (`rank`, `ledger`, `pack`, `unpack`), `src/ro_sha256.c` | Fortran, C23 |
+| `dspy/research_engine.pl` | `src/ro_main.c` (`provider`, `temp`, `lm-config`, `provenance`, `dag`) | C23 |
+| `dspy/candidate_optimizer.pl` | `src/ro_main.c` (`metric`, `select`) | C23 |
+| `dspy/signatures.pl` | the axioms are the specification | ISO Prolog |
+| `owl/ontology_bridge.pl` | the axioms are the specification | ISO Prolog |
+| `riemann-gas/riemann_gas.pl` | the axioms are the specification (Riemann gas, bosonic primon model) | ISO Prolog |
 
-The Python files stay in the tree. `tests/golden/` holds what the Python printed for every test case. CI runs only the ports and compares their output with those files, byte for byte except where an eigen-solver or a BLAS dot product sets the last bits; those cases carry a tolerance in `tests/cases.txt`.
+The Python files are removed. `tests/golden/` holds the frozen reference output for every test case. CI runs only the ports and compares their output with those files, byte for byte except where an eigen-solver or a BLAS dot product sets the last bits; those cases carry a tolerance in `tests/cases.txt`.
 
 ## Oracle
 
@@ -306,9 +309,9 @@ Every figure is drawn from the repository's data by the scripts in `docs/plots/`
 
 ## Benchmarks
 
-Median wall time from [hyperfine](https://github.com/sharkdp/hyperfine) 1.19 (`-N`, 3 to 20 runs, with a warm-up run for everything under a minute) on an 8-vCPU Intel Xeon VM, Linux 6.12. The ports were built in Release mode with gcc/gfortran 16.2.0 and SWI-Prolog 10.0.0; the originals ran on Python 3.13.5 with NumPy 2.5.5, mpmath 1.4.1 and rdflib 7.6.0.
+Median wall time from [hyperfine](https://github.com/sharkdp/hyperfine) 1.19 (`-N`, 3 to 20 runs, with a warm-up run for everything under a minute) on an 8-vCPU Intel Xeon VM, Linux 6.12. The ports were built in Release mode with gcc/gfortran 16.2.0 and SWI-Prolog 10.0.0; the removed Python originals ran on Python 3.13.5 with NumPy 2.5.5, mpmath 1.4.1 and rdflib 7.6.0.
 
-| Task | Input | Port | Python original |
+| Task | Input | Port | Removed Python original |
 |------|-------|-----:|----------------:|
 | First 511 zeros of ζ | `ro zeros 511` vs `verify_critical_zero_reference(k)`, k = 1…511 | 15.4 s | 85.5 s |
 | One zero | 100th zero, 30 digits | 2.88 s | 0.218 s |
@@ -324,7 +327,7 @@ Median wall time from [hyperfine](https://github.com/sharkdp/hyperfine) 1.19 (`-
 | OWL → ASP facts | `rh_ontology.ttl` | 43.4 ms | 68.9 ms |
 | `lake build` | `lean-checked/` after `lake exe cache get`, own modules rebuilt | 7.79 s | |
 
-Each run is a fresh process, so the Python column includes interpreter start-up and imports (a trivial input takes about 66 ms). The eigenvalue matrices come from `ro bk n 1.0 10.0 0.3` and the candidates are 10 000 random records; the entropy inputs are `tests/fixtures/rho_valid4.json` and `p_skew.json`. The port's eigen-solver is a dependency-free Jacobi sweep on the real 2n × 2n embedding, so it falls behind NumPy's LAPACK path past n ≈ 100. A single zero is evaluated in software `REAL(16)`, slower than mpmath at 30 digits, while `ro zeros` finds all 511 in one sign scan of Z(t).
+Each run is a fresh process, so the removed Python original column includes interpreter start-up and imports (a trivial input takes about 66 ms). The eigenvalue matrices come from `ro bk n 1.0 10.0 0.3` and the candidates are 10 000 random records; the entropy inputs are `tests/fixtures/rho_valid4.json` and `p_skew.json`. The port's eigen-solver is a dependency-free Jacobi sweep on the real 2n × 2n embedding, so it falls behind NumPy's LAPACK path past n ≈ 100. A single zero is evaluated in software `REAL(16)`, slower than mpmath at 30 digits, while `ro zeros` finds all 511 in one sign scan of Z(t).
 
 ## Quantum approach
 
@@ -366,14 +369,13 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 ├── docs/thermodynamic-identities.md # ADR-008 Phase 5: U, Var(H), heat capacity C
 ├── docs/truncation-certificates.md # ADR-008 Phase 6: rigorous P64 tail bounds
 ├── docs/analytic-kernel-formal-boundary.md # Analytic kernel and formal boundary
-├── owl/                           # OWL 2 DL ontology, Python bridge, Prolog bridge
+├── owl/                           # OWL 2 DL ontology, Prolog bridge
 │   ├── rh_ontology.ttl
-│   ├── ontology_bridge.py
 │   └── ontology_bridge.pl
 ├── asp/                           # Clingo logic programs
 ├── futhark/                       # GPU kernels (SoA layout)
-├── torch/                         # Python numerical sources
-├── dspy/                          # Python research engine sources, signatures.pl
+├── torch/                         # Prolog axioms (spectral, entropy, candidates)
+├── dspy/                          # Prolog axioms (research engine, optimizer, signatures)
 ├── klong/interchange.k            # Flat-array interchange adapter
 ├── data/zeta_zeros_oracle.txt     # Zeta zero oracle
 ├── docs/zeta_cyberpunk_ascii.txt  # Legacy of the Universal Object (ASCII)

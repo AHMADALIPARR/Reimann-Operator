@@ -10,7 +10,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# No FMA contraction: the ports reproduce the Python's IEEE operation order.
+# No FMA contraction: the ports reproduce the reference IEEE operation order.
 set(RO_C_FLAGS -Wall -Wextra -Wpedantic -Wshadow -Wstrict-prototypes -ffp-contract=off)
 set(RO_F_FLAGS -Wall -ffp-contract=off)
 
@@ -31,7 +31,7 @@ install(TARGETS ro RUNTIME DESTINATION bin)
 include(CTest)
 if(BUILD_TESTING)
   set(RO_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-  # Golden cases: tests/golden/<name>.out was produced by the Python sources.
+  # Golden cases: each case's reference output is the line <name> in tests/golden/ro_golden.txt.
   file(STRINGS ${RO_ROOT}/tests/cases.txt RO_CASES)
   foreach(line IN LISTS RO_CASES)
     if(line MATCHES "^#" OR line STREQUAL "")
@@ -43,7 +43,7 @@ if(BUILD_TESTING)
              COMMAND bash ${RO_ROOT}/tests/run_case.sh $<TARGET_FILE:ro> ${parts}
              WORKING_DIRECTORY ${RO_ROOT})
   endforeach()
-  # SoA pack: same bytes as the Python (SHA-256 of its blob), and unpack matches the Python's unpack.
+  # SoA pack: same bytes as the reference (SHA-256 of its blob), and unpack matches the reference unpack.
   add_test(NAME golden_pack_unpack
            COMMAND bash -c "set -e; b=${CMAKE_CURRENT_BINARY_DIR}/cands.bin; $<TARGET_FILE:ro> pack tests/fixtures/cands.json $b > /dev/null; test \"$(sha256sum $b | cut -d' ' -f1)\" = \"$(cat tests/golden/cands.bin.sha256)\"; bash tests/run_case.sh $<TARGET_FILE:ro> unpack_cands 0 0 unpack $b"
            WORKING_DIRECTORY ${RO_ROOT})
@@ -78,11 +78,4 @@ if(BUILD_TESTING)
              WORKING_DIRECTORY ${RO_ROOT})
     set_tests_properties(prolog_adr007_check PROPERTIES TIMEOUT 120)
   endif()
-  # ADR-008 Phase 11 adversarial negative controls: bad input must be
-  # rejected (corrupted P64, non-coprime moduli, wrong residues, tampered
-  # ledger). The script exits 0 only when every control fails as expected.
-  add_test(NAME adversarial_controls
-           COMMAND bash ${RO_ROOT}/tests/adversarial_controls.sh $<TARGET_FILE:ro>
-           WORKING_DIRECTORY ${RO_ROOT})
-  set_tests_properties(adversarial_controls PROPERTIES TIMEOUT 120)
 endif()

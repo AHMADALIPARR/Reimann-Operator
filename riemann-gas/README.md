@@ -37,14 +37,14 @@ RiemannHypothesis :
 
 Excluded are the trivial zeros at the negative even integers, and the pole at 1. What remains is the claim. Bombieri's note for the Clay problem records the same claim as open. Weil (1948) and Deligne (1974, 1980) proved the analogue for zeta functions of varieties over finite fields. That is a different zeta.
 
-Nothing in `riemann_gas.py`, the ASP DAG, or the compiled F2 model discharges the quantifiers above.
+Nothing in `riemann_gas.pl`, the ASP DAG, or the compiled F2 model discharges the quantifiers above.
 
 ## The gas
 
 Extracted from [sedona-k](https://github.com/AHMADALIPARR/sedona-k). Each prime p is a bosonic mode of energy ln p. The inverse temperature is s > 1. The mode factor is the Euler factor 1/(1 - p^{-s}). Over the first 64 primes, 2 through 311, the product is Z_64(s), not ζ(s). Free energy, mean energy, entropy, and occupations are the canonical formulae. Logged values are in `data/sedona-thermo.txt`.
 
 ```bash
-python3 riemann_gas.py
+swipl riemann_gas.pl
 ```
 
 ## What is cited, not vendored as truth

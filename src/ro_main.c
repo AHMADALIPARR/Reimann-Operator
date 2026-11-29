@@ -3,16 +3,16 @@
  */
 /* ro: C23 command-line driver for the Reimann-Operator ports.
  *
- *   torch/spectral.py   -> herm-res, eigvalsh, bk, zeta-res, zetazero, zeros, spacing, perturb
- *   torch/entropy.py    -> shannon, vn-entropy, entropy-bounds
- *   torch/candidates.py -> rank, ledger, pack, unpack
- *   dspy/research_engine.py, dspy/candidate_optimizer.py
+ *   torch/spectral.pl  -> herm-res, eigvalsh, bk, zeta-res, zetazero, zeros, spacing, perturb
+ *   torch/entropy.pl   -> shannon, vn-entropy, entropy-bounds
+ *   torch/candidates.pl -> rank, ledger, pack, unpack
+ *   dspy/research_engine.pl, dspy/candidate_optimizer.pl
  *                       -> provider, temp, lm-config, provenance, dag, metric, select
  *   oracle              -> oracle-check (data/zeta_zeros_oracle.txt)
  *   cmp                 -> JSON comparison with tolerance (used by ctest)
  *
- * Numeric work runs in the Fortran kernels (ro_kernels.h). Output is what the Python
- * prints through json.dumps. Errors print "<ExceptionName>: <message>" and exit 1. */
+ * Numeric work runs in the Fortran kernels (ro_kernels.h). Output matches the frozen
+ * golden reference (tests/golden/ro_golden.txt). Errors print "<ExceptionName>: <message>" and exit 1. */
 #include "ro_crt.h"
 #include "ro_json.h"
 #include "ro_kernels.h"
@@ -88,7 +88,7 @@ static void put_list(rj_buf *b, const double *x, int n) {
     rb_putc(b, ']');
 }
 
-/* ------------------------------------------------------- spectral.py */
+/* ------------------------------------------------------- spectral.pl */
 static cmat berry_keating(int n, double a, double b, double theta) {
     if (n < 4) die("ValueError", "Discretization size n must be >= 4");
     if (a <= 0.0 || b <= a) die("ValueError", "Require 0 < a < b");
@@ -96,7 +96,7 @@ static cmat berry_keating(int n, double a, double b, double theta) {
     double du = length / n;
     double inv = 1.0 / (2.0 * du);
     cmat m = {n, calloc((size_t)n * n, sizeof(double)), calloc((size_t)n * n, sizeof(double))};
-    /* Same IEEE operations as the NumPy/CPython complex arithmetic in the Python. */
+    /* Same IEEE operations as the reference complex arithmetic (IEEE 754 double). */
     double fr = 0.0 * inv - (-1.0) * 0.0, fi = (-0.0) * 0.0 + (-1.0) * inv; /* -1j * inv_2du */
     double br = 0.0 * inv - 1.0 * 0.0, bi = 0.0 * 0.0 + 1.0 * inv;          /*  1j * inv_2du */
     double nth_im = (theta * -1.0) + (-0.0 * 0.0);
@@ -150,7 +150,7 @@ static void spacing_stats(double *ev, int n, rj_buf *b) {
     rb_putc(b, '}');
 }
 
-/* --------------------------------------------------------- entropy.py */
+/* --------------------------------------------------------- entropy.pl */
 /* NumPy pairwise sum of the real parts of a complex vector (CDOUBLE_pairwise_sum). */
 static double csum_re(const double *re, int c) {
     int n = 2 * c;
@@ -219,7 +219,7 @@ static void shannon_check(const rj_val *v) {
     if (nonpos) die("ValueError", "probabilities must sum to a positive value");
 }
 
-/* ------------------------------------------------------ candidates.py */
+/* ------------------------------------------------------ candidates.pl */
 typedef struct {
     rj_val f[12]; /* candidate_id parent_id generation zero_real zero_imag eigenvalue_real entropy residual status info_gain novelty obligation_progress */
 } ncand;
@@ -270,7 +270,7 @@ static void py_bytes_repr(rj_buf *b, const unsigned char *p, size_t n) {
     rb_putc(b, q);
 }
 
-/* -------------------------------------------------- research_engine.py */
+/* -------------------------------------------------- research_engine.pl */
 static const char *PROVIDERS[6] = {"anthropic", "gemini", "local", "mistral", "openai", "vertex_ai"};
 static const double PROVIDER_MAX[6] = {1.0, 2.0, 2.0, 1.5, 2.0, 2.0};
 static int detect_provider(const char *model) {
