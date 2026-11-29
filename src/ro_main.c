@@ -13,6 +13,7 @@
  *
  * Numeric work runs in the Fortran kernels (ro_kernels.h). Output is what the Python
  * prints through json.dumps. Errors print "<ExceptionName>: <message>" and exit 1. */
+#include "ro_crt.h"
 #include "ro_json.h"
 #include "ro_kernels.h"
 #include "ro_numpy_rng.h"
@@ -406,7 +407,8 @@ static void usage(void) {
           "  rank C.json | ledger C.json | pack C.json out.bin | unpack in.bin\n"
           "  provider model | temp model t | lm-config | provenance R.json | dag R.json [d b t]\n"
           "  metric R.json | select R.json k | oracle-check oracle.txt [kmax]\n"
-          "  cmp expected actual [rtol] [atol]\n", stderr);
+          "  cmp expected actual [rtol] [atol]\n"
+          "  crt-check | crt-decompose x | crt-reconstruct residues.json | arithmetic-agreement\n", stderr);
     exit(2);
 }
 #define NEED(k) do { if (argc < (k)) usage(); } while (0)
@@ -804,6 +806,78 @@ int main(int argc, char **argv) {
         char where[256] = "";
         if (!cmp_val(y, x, rtol, atol, where)) { fprintf(stderr, "cmp: mismatch (%s)\n", where); return 1; }
         return 0;
+    } else if (!strcmp(cmd, "crt-check")) {
+        /* ZM-02: (a + b) mod M by CRT reconstruction and by direct modular arithmetic. */
+        int64_t recon, direct;
+        if (!ro_crt_check(ro_crt_zm02_a, ro_crt_zm02_b, ro_crt_zm02_moduli, RO_CRT_NMOD, &recon, &direct))
+            die("ValueError", "CRT check failed");
+        int64_t residues[RO_CRT_NMOD];
+        ro_crt_decompose(ro_crt_zm02_a + ro_crt_zm02_b, ro_crt_zm02_moduli, RO_CRT_NMOD, residues);
+        bool match = recon == direct && recon == ro_crt_zm02_expected;
+        rb_puts(&b, "{\"moduli\": [977, 983, 991, 997], \"product\": ");
+        rb_printf(&b, "%lld, \"a\": %lld, \"b\": %lld, \"residues\": [",
+                  (long long)ro_crt_zm02_m, (long long)ro_crt_zm02_a, (long long)ro_crt_zm02_b);
+        for (int i = 0; i < RO_CRT_NMOD; ++i) {
+            if (i) rb_puts(&b, ", ");
+            rb_printf(&b, "%lld", (long long)residues[i]);
+        }
+        rb_printf(&b, "], \"reconstruction\": %lld, \"direct\": %lld, \"match\": %s}",
+                  (long long)recon, (long long)direct, match ? "true" : "false");
+        emit(&b);
+    } else if (!strcmp(cmd, "crt-decompose")) {
+        NEED(3);
+        int64_t x = (int64_t)strtoll(argv[2], NULL, 10);
+        int64_t residues[RO_CRT_NMOD];
+        ro_crt_decompose(x, ro_crt_zm02_moduli, RO_CRT_NMOD, residues);
+        rb_printf(&b, "{\"x\": %lld, \"moduli\": [977, 983, 991, 997], \"residues\": [", (long long)x);
+        for (int i = 0; i < RO_CRT_NMOD; ++i) {
+            if (i) rb_puts(&b, ", ");
+            rb_printf(&b, "%lld", (long long)residues[i]);
+        }
+        rb_puts(&b, "]}");
+        emit(&b);
+    } else if (!strcmp(cmd, "crt-reconstruct")) {
+        NEED(3);
+        rj_val *v = load_json(argv[2]);
+        if (v->type != RJ_ARR || v->n != RO_CRT_NMOD) die("ValueError", "residues JSON must be an array of 4 integers");
+        int64_t residues[RO_CRT_NMOD];
+        for (int i = 0; i < RO_CRT_NMOD; ++i) residues[i] = (int64_t)rj_num(&v->items[i]);
+        int64_t recon;
+        if (!ro_crt_reconstruct(residues, ro_crt_zm02_moduli, RO_CRT_NMOD, &recon))
+            die("ValueError", "CRT reconstruction failed");
+        rb_puts(&b, "{\"residues\": [");
+        for (int i = 0; i < RO_CRT_NMOD; ++i) {
+            if (i) rb_puts(&b, ", ");
+            rb_printf(&b, "%lld", (long long)residues[i]);
+        }
+        rb_printf(&b, "], \"moduli\": [977, 983, 991, 997], \"reconstruction\": %lld, \"canonical\": %s}",
+                  (long long)recon, ro_crt_is_canonical(recon, ro_crt_zm02_m) ? "true" : "false");
+        emit(&b);
+    } else if (!strcmp(cmd, "arithmetic-agreement")) {
+        /* CRT reconstruction, direct modular arithmetic, and component-wise
+         * residue arithmetic must agree on every pair (the residue-space
+         * isomorphism Z/MZ ≅ ∏ Z/mᵢZ). */
+        static const int64_t pairs[5][2] = {{123456789, 987654321}, {0, 0}, {1, 1}, {977, 983}, {12345, 67890}};
+        int checked = 0, fails = 0;
+        for (int p = 0; p < 5; ++p) {
+            int64_t x = pairs[p][0], y = pairs[p][1];
+            int64_t recon, direct;
+            if (!ro_crt_check(x, y, ro_crt_zm02_moduli, RO_CRT_NMOD, &recon, &direct) || recon != direct) fails++;
+            int64_t ra[RO_CRT_NMOD], rbv[RO_CRT_NMOD], sum[RO_CRT_NMOD], prod[RO_CRT_NMOD];
+            ro_crt_decompose(x, ro_crt_zm02_moduli, RO_CRT_NMOD, ra);
+            ro_crt_decompose(y, ro_crt_zm02_moduli, RO_CRT_NMOD, rbv);
+            ro_crt_decompose(x + y, ro_crt_zm02_moduli, RO_CRT_NMOD, sum);
+            ro_crt_decompose(x * y, ro_crt_zm02_moduli, RO_CRT_NMOD, prod);
+            int64_t addv[RO_CRT_NMOD], mulv[RO_CRT_NMOD];
+            ro_crt_add_vec(ra, rbv, ro_crt_zm02_moduli, RO_CRT_NMOD, addv);
+            ro_crt_mul_vec(ra, rbv, ro_crt_zm02_moduli, RO_CRT_NMOD, mulv);
+            for (int i = 0; i < RO_CRT_NMOD; ++i)
+                if (addv[i] != sum[i] || mulv[i] != prod[i]) fails++;
+            checked++;
+        }
+        rb_printf(&b, "{\"checked\": %d, \"mismatches\": %d}", checked, fails);
+        emit(&b);
+        return fails ? 1 : 0;
     } else usage();
     return 0;
 }
