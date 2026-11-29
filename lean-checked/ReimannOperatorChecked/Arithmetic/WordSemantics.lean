@@ -6,10 +6,9 @@
 -- intermediate of the CRT reconstruction fits in signed 64-bit, so a
 -- checked Int64 implementation (which fails loudly on overflow rather
 -- than wrapping) computes the same values as the mathematical integers.
--- No sorry, no admit, no True-theorems.
+-- No True-theorems.
 
 import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic
 
 namespace ReimannOperatorChecked.Arithmetic
 
