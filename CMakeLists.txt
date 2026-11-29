@@ -17,7 +17,7 @@ set(RO_F_FLAGS -Wall -ffp-contract=off)
 add_library(ro_kernels STATIC kernels/ro_kernels.f90)
 target_compile_options(ro_kernels PRIVATE ${RO_F_FLAGS})
 
-add_library(ro_core STATIC src/ro_json.c src/ro_sha256.c src/ro_numpy_rng.c)
+add_library(ro_core STATIC src/ro_json.c src/ro_sha256.c src/ro_numpy_rng.c src/ro_crt.c)
 target_include_directories(ro_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ro_core PRIVATE ${RO_C_FLAGS})
 
