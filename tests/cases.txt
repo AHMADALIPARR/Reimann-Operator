@@ -1,4 +1,4 @@
-# name rtol atol command args...   (run from the repo root; golden output in tests/golden/<name>.out)
+# name rtol atol command args...   (run from the repo root; golden output is the line <name> in tests/golden/ro_golden.txt)
 # Exact cases use rtol = atol = 0. Cases that go through an eigen-solver or BLAS dot use a tolerance.
 bk_n6_t0            0 0  bk 6 1.0 10.0 0.0
 bk_n8_t07           0 0  bk 8 0.5 20.0 0.7

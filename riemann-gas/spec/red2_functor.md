@@ -9,7 +9,7 @@ Pattern matching closes only the arrows whose two sides are the same object. It 
 | Left | Right | Why it matches |
 |---|---|---|
 | Gas mode `z_p(s) = 1/(1-p^{-s})` | Euler factor in the DAG | Same formula, `Re(s) > 1`. |
-| `Z_64 = prod_{p in P64} z_p` | Truncated partition in `riemann_gas.py` | Same finite product. Not `zeta`. |
+| `Z_64 = prod_{p in P64} z_p` | Truncated partition in `riemann_gas.pl` | Same finite product. Not `zeta`. |
 | `JacobiFormF2 = polar ⊕ finite` | HOL `zeta = zeta_polar + zeta_finite` | Same shape: a sum of two named parts. The carriers differ. |
 | Lean `finite ∈ ker(QuantumLaplacian)` | HOL `zeta_finite` at a non-trivial zero | Both are called the finite part. One is a vector over `ZMod 2`; the other is a complex value. |
 | `CartierManin v i = v i ^ 2` | Identity on `F2` | `ZMod.sq_eq_self`. This is internal to `F2`. |

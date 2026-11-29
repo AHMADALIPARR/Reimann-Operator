@@ -2,7 +2,7 @@
 % Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 %
 % DSPy signature specs for the SOVEREIGN-RH-LOCK conjecture and proof-audit engine
-% (SWI-Prolog port of SIGNATURE_SPECS in dspy/signatures.py).
+% (ISO Prolog axioms; replaces dspy/signatures.py).
 %
 %   signature_spec(Name, Inputs, Outputs, Role)
 %
