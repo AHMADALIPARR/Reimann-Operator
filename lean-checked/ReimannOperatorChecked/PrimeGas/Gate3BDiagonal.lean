@@ -307,6 +307,82 @@ noncomputable def diagOpFin (s : ℝ) (hs : 1 < s) (N : ℕ) :
   LinearMap.mkContinuous (diagOpFinLinear s hs N) 1
     (fun ψ => by simpa using diagOpFin_norm_le s hs N ψ)
 
+/-! ## Section 4 (part 2): Operator-norm convergence -/
+
+/-- The diagonal kernel is antitone in n for s > 0. -/
+theorem diagKernel_antitone (s : ℝ) (hs : 0 < s) : Antitone (diagKernel s) := by
+  intro n m hnm
+  show ((m + 1 : ℕ) : ℝ) ^ (-s) ≤ ((n + 1 : ℕ) : ℝ) ^ (-s)
+  have hanti := Real.antitoneOn_rpow_Ioi_of_exponent_nonpos (r := -s) (by linarith : (-s) ≤ 0)
+  exact hanti (Set.mem_Ioi.mpr (by positivity)) (Set.mem_Ioi.mpr (by positivity))
+    (by exact_mod_cast Nat.add_le_add_right hnm 1)
+
+/-- Pointwise action of D_s. -/
+theorem diagOp_apply (s : ℝ) (hs : 1 < s) (ψ : L2Nat) (n : ℕ) :
+    (diagOp s hs ψ) n = (diagKernel s n : ℂ) * ψ n := rfl
+
+/-- Pointwise action of D_(s,N). -/
+theorem diagOpFin_apply (s : ℝ) (hs : 1 < s) (N : ℕ) (ψ : L2Nat) (n : ℕ) :
+    (diagOpFin s hs N ψ) n = (diagKernelFin s N n : ℂ) * ψ n := rfl
+
+/-- OPERATOR_NORM_CONVERGENCE (bound): ‖D_s - D_(s,N)‖ ≤ (N+1)^(-s).
+    The difference is the tail multiplier; its norm is the largest tail
+    entry K(s,N), since K(s,·) is antitone. -/
+theorem diagOp_sub_diagOpFin_norm_le (s : ℝ) (hs : 1 < s) (N : ℕ) :
+    ‖diagOp s hs - diagOpFin s hs N‖ ≤ ((N + 1 : ℕ) : ℝ) ^ (-s) := by
+  have hs0 : (0:ℝ) < s := by linarith
+  have hKN : (0:ℝ) ≤ ((N + 1 : ℕ) : ℝ) ^ (-s) := (diagKernel_pos s N).le
+  have h2 : (0:ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  apply ContinuousLinearMap.opNorm_le_bound _ hKN
+  intro ψ
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (mul_nonneg hKN (norm_nonneg _)) h2,
+    mul_rpow hKN (norm_nonneg _), lp.norm_rpow_eq_tsum h2, lp.norm_rpow_eq_tsum h2,
+    ← tsum_mul_left]
+  have hpt : ∀ i, ‖((diagOp s hs - diagOpFin s hs N) ψ) i‖ ^ (2:ℝ)
+      ≤ (((N + 1 : ℕ) : ℝ) ^ (-s)) ^ (2:ℝ) * ‖ψ i‖ ^ (2:ℝ) := by
+    intro i
+    rw [ContinuousLinearMap.sub_apply, lp.coeFn_sub, Pi.sub_apply, diagOp_apply,
+      diagOpFin_apply]
+    have hdiff : (diagKernel s i : ℂ) * ψ i - (diagKernelFin s N i : ℂ) * ψ i
+        = ((diagKernel s i - diagKernelFin s N i : ℝ) : ℂ) * ψ i := by
+      rw [← sub_mul, Complex.ofReal_sub]
+    rw [hdiff, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      mul_rpow (abs_nonneg _) (norm_nonneg _)]
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    apply Real.rpow_le_rpow (abs_nonneg _) _ (by norm_num : (0:ℝ) ≤ 2)
+    by_cases hi : i < N
+    · have hfin : diagKernelFin s N i = diagKernel s i := by
+        unfold diagKernelFin; rw [if_pos hi]
+      rw [hfin, sub_self, abs_zero]
+      exact (diagKernel_pos s N).le
+    · have hNi : N ≤ i := Nat.le_of_not_lt hi
+      have hfin : diagKernelFin s N i = 0 := by
+        unfold diagKernelFin; rw [if_neg hi]
+      rw [hfin, sub_zero, abs_of_nonneg (diagKernel_pos s i).le]
+      exact diagKernel_antitone s hs0 hNi
+  have hL : Summable fun i => ‖((diagOp s hs - diagOpFin s hs N) ψ) i‖ ^ (2:ℝ) := by
+    apply Summable.of_nonneg_of_le
+      (f := fun i => (((N + 1 : ℕ) : ℝ) ^ (-s)) ^ (2:ℝ) * ‖ψ i‖ ^ (2:ℝ))
+    · intro i; positivity
+    · intro i; exact hpt i
+    · exact (L2Nat_summable_norm_sq ψ).mul_left _
+  have hR : Summable fun i => (((N + 1 : ℕ) : ℝ) ^ (-s)) ^ (2:ℝ) * ‖ψ i‖ ^ (2:ℝ) :=
+    (L2Nat_summable_norm_sq ψ).mul_left _
+  exact hL.tsum_le_tsum (fun i => hpt i) hR
+
+/-- OPERATOR_NORM_CONVERGENCE: D_(s,N) → D_s in operator norm. -/
+theorem diagOp_tendsto_diagOpFin {s : ℝ} (hs : 1 < s) :
+    Tendsto (fun N => diagOpFin s hs N) atTop (𝓝 (diagOp s hs)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (diagKernel_tendsto_zero (by linarith : (0:ℝ) < s))
+  · intro N
+    exact norm_nonneg _
+  · intro N
+    show ‖diagOpFin s hs N - diagOp s hs‖ ≤ diagKernel s N
+    rw [norm_sub_rev]
+    exact diagOp_sub_diagOpFin_norm_le s hs N
+
 end Gate3B
 end PrimeGas
 end ReimannOperatorChecked
@@ -330,3 +406,6 @@ end ReimannOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_norm_le
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernelFin_norm_sq_le
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOpFin_norm_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernel_antitone
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_sub_diagOpFin_norm_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_tendsto_diagOpFin
