@@ -173,6 +173,41 @@ HamiltonianPencil ← {⟨mat, eta, eps⟩ ← 𝕩
 
 # 1-Modifier (Functor): Benner-Mitchell safeguarded secant root-finder
 # 𝔽 is a singular-value oracle; 𝕨 = ⟨mat, eps, omega, tol⟩; 𝕩 = ⟨etaL, etaR⟩
+# FIX (2026-11-29, OPEN-BQN-BM-001/002): the old body applied Step at
+# most ONCE (Step⍟(condition) applies Step 0 or 1 times — it is not a
+# repeat-until loop) and then returned the midpoint of the resulting
+# bracket, giving 1.675 instead of the true root 1.75 on the A7 test.
+# This body iterates Step in a fixed-count loop (100 steps) carrying a
+# converged flag in the state, so steps after convergence are no-ops
+# (Advance⍟0 is the identity and does NOT call the oracle) and the
+# loop always terminates. It stops early when |F(c)| < tol or the
+# bracket is narrower than tol, and collapses the bracket to the
+# converged point so the returned value IS that point, not a midpoint.
+# If the loop still has not converged after 100 steps it FAILS LOUDLY
+# (assertion) instead of silently returning a wrong value.
+# Also fixed: the old tiny-denominator fallback returned the NEGATIVE
+# midpoint ({¯0.5×+´la‿lb} = -(la+lb)/2); it is now the true midpoint
+# ({0.5×+´la‿lb}). It was masked before because the out-of-bracket
+# guard rescued it whenever the bracket was positive.
+# BRACKETING SIGN CONVENTION (OPEN-BQN-BM-002):
+#   F(eta) = sigma_min((eta + i*omega)I - mat) - eps. A bracket
+#   [lo,hi] is VALID iff F(lo) and F(hi) have OPPOSITE signs
+#   (F(lo)*F(hi) <= 0), i.e. F changes sign across the bracket and a
+#   root is bracketed; a bracket whose endpoint values have the SAME
+#   nonzero sign contains NO sign-change root and is REJECTED by
+#   assertion. Either orientation is accepted: the canonical A7
+#   orientation is DECREASING, F(lo) > 0 > F(hi) (root on the left
+#   flank of an eigenvalue), and the opposite orientation
+#   F(lo) < 0 < F(hi) (right flank) is equally valid. The update is
+#   orientation-independent: after evaluating F(c) at an interior
+#   point c, the new bracket is the half whose endpoint value has the
+#   OPPOSITE sign to F(c) — if sign(F(c)) = sign(F(lo)) the root lies
+#   in (c,hi) so lo <- c, else the root lies in (lo,c) so hi <- c.
+#   (The old Step hardcoded the F(lo)<0<F(hi) orientation, so on the
+#   A7 bracket it moved the WRONG endpoint and discarded the root.)
+#   An endpoint that is already a root (|F(lo)| < tol or |F(hi)| < tol,
+#   e.g. F = 0 exactly) is returned immediately; this also makes the
+#   check robust to the oracle's rounding at an exact root.
 _BennerMitchell ← {
   ⟨mat, eps, omega, tol⟩ ← 𝕨
   OracleFn ← 𝔽
@@ -182,14 +217,33 @@ _BennerMitchell ← {
   F ← {(⟨mat, 𝕩‿omega⟩ OracleFn v0) - eps}
   fa ← F a
   fb ← F b
-  Step ← {⟨la, lb, lfa, lfb⟩ ← 𝕩
-    c ← {¯0.5×+´la‿lb}⍟(tol > |lfb-lfa) ⊢ lb - lfb × (lb-la) ÷ lfb-lfa
-    c2 ← (0.5×la+lb) ⍟ ((c≤la) ∨ (c≥lb)) ⊢ c
-    fc ← F c2
-    (fc<0) ⊑ ⟨⟨la, c2, lfa, fc⟩, ⟨c2, lb, fc, lfb⟩⟩
+  # Endpoint already a root to tolerance, or a genuine sign change;
+  # anything else (same nonzero sign at both ends) is rejected.
+  endRoot ← (tol > |fa) ∨ (tol > |fb)
+  ! endRoot ∨ (0 ≥ fa×fb)
+  Step ← {
+    Advance ← {⟨la, lb, lfa, lfb, done⟩ ← 𝕩
+      c ← {0.5×+´la‿lb}⍟(tol > |lfb-lfa) ⊢ lb - lfb × (lb-la) ÷ lfb-lfa
+      c2 ← (0.5×la+lb) ⍟ ((c≤la) ∨ (c≥lb)) ⊢ c
+      fc ← F c2
+      conv ← (tol > |fc) ∨ (tol > |lb-la)
+      upd ← ((fc<0) = (lfa<0)) ⊑ ⟨⟨la, c2, lfa, fc, 0⟩, ⟨c2, lb, fc, lfb, 0⟩⟩
+      conv ⊑ ⟨upd, ⟨c2, c2, fc, fc, 1⟩⟩
+    }
+    # Apply Advance once, unless already converged; Advance⍟0 is the
+    # identity and does NOT call F, so converged iterations are free.
+    Advance⍟{¬(4⊑𝕩)} 𝕩
   }
-  ⟨ra, rb, rfa, rfb⟩ ← Step⍟({⟨la,lb,lfa,lfb⟩ ← 𝕩 ⋄ (tol < |lb-la) ∧ (tol < |lfa)} ) ⟨a, b, fa, fb⟩
-  0.5 × ra + rb
+  ⟨ra, rb, rfa, rfb, done⟩ ← Step⍟100 ⟨a, b, fa, fb, 0⟩
+  # Non-convergence after 100 steps is a loud failure, not a value —
+  # unless an endpoint was already a root (then the loop result is
+  # discarded below and no assertion is needed). (Warn must mention 𝕩:
+  # a block with no 𝕩 is immediate in CBQN and would print always.)
+  Warn ← {•Out "BennerMitchell: no convergence in 100 iterations" ⋄ 𝕩}
+  Warn⍟(¬(done ∨ endRoot)) 0
+  ! done ∨ endRoot
+  root ← 0.5 × ra + rb
+  (tol > |fa) ⊑ ⟨(tol > |fb) ⊑ ⟨root, b⟩, a⟩
 }
 
 # 1-Modifier (Functor): Classical BLO03 Criss-Cross with BM horizontal search
