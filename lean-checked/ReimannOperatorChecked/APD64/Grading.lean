@@ -13,14 +13,15 @@ theorem grade_involution {n : Nat} {α : Type*} [AddGroup α] (a : Fin n → α)
   · simp [h]
   · simp [h]
 
-theorem grade_add {n : Nat} {α : Type*} [AddGroup α] (a b : Fin n → α) :
+theorem grade_add {n : Nat} {α : Type*} [AddCommGroup α] (a b : Fin n → α) :
     grade (a + b) = grade a + grade b := by
   funext k
   unfold grade
   by_cases h : k.val % 2 = 0
   · simp [h, Pi.add_apply]
-  · -- After simp: goal is typically -b k + -a k = -a k + -b k
-    simp [h, Pi.add_apply, neg_add]
-    exact add_comm (-b k) (-a k)
+  · simp [h, Pi.add_apply]
+    -- -(a k + b k) = -a k + -b k  (and addition is commutative)
+    rw [neg_add]
+    abel
 
 end APD64
