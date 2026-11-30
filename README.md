@@ -144,6 +144,81 @@ Var(H) and C are new (not in the sedona-k log). The truncation certificates in `
 
 What the glass box does not do: it does not touch the zeros or the critical line, it does not admit the Riemann Hypothesis, and the spectral correspondence is a hypothesis, not a theorem. The prime-mode Hamiltonian is unbounded (eigenvalues k·ln p → ∞), so bounded-operator proofs do not apply to it. Evidence or silence.
 
+## The Parr functor and v1.1.0 proof-debt closure
+
+The novel contribution of this repository is the RED reference
+functor — the Parr functor. It is a minimal reference category
+whose semantics are explicit: objects are typed state spaces (a
+type together with a validation predicate, carried by the codec),
+morphisms are composable, validated state transformations
+(functions that respect the validation, transported along the
+codec), and identity and composition are the usual function
+identity and composition. The functor transport is proved in
+`lean-checked/ReimannOperatorChecked/APD64/Functor.lean` (on the
+F-compatible subcategory) and in
+`lean-checked/ReimannOperatorChecked/PrimeGas/RedReferenceFunctor.lean`.
+The reference functor establishes that a reference category exists
+with these semantics. It does NOT establish that the original
+Verilog-A circuit admits such a representation; the continuous
+circuit semantics remain a separate refinement obligation, and the
+RED continuous circuit (Verilog-A encoding) is not constructed.
+
+v1.0.0 was released with a PARTIAL verdict (64 theorems, ctest
+78/78, ADR-008). v1.1.0 is the proof-debt closure: every remaining
+tractable mathematical, computational, and implementation
+obligation, with v1.0.0 preserved as the immutable baseline. The
+debt is tracked in `research/red-functor/sovereign-finance/audit/proof-debt.jsonl`
+(500 total, 477 open, 23 closed) and in the APD-64 Phase V
+obligations (6 discharged, 2 remaining: ID 7, blocked on a
+validated equilibrium, and ID 8, not dischargeable as theorems).
+An obligation closes only by a kernel-checked proof with zero
+`sorry` or `Admitted` and no unverified axioms in `#print axioms`
+— never by author attestation. v1.1.0 is released only after the
+actual results are reviewed. The Gate 3B diagonal work is part of
+this closure: the diagonal-operator theorems are proved, the
+Hamiltonian trace identity is blocked on missing Mathlib
+infrastructure for unbounded self-adjoint and trace-class
+operators, and the G3-BRIDGE-001..004 bridges (self-adjointness
+of the maximal-domain diagonal Hamiltonian, the diagonal heat
+semigroup exp(−sH), trace class, and Tr = zeta(s)) close the
+remaining gaps one at a time. The RED equilibria are now proved
+nonlinearly Lyapunov stable (RED-STABILITY-001, A11). The two
+Gate 8 sorries in the legacy `lean/RiemannDiracOperator.lean`
+(lines 99 and 151, the Connes Trace Formula) remain open.
+
+## Sovereign finance, the Treasury Kernel, and the language registry
+
+`research/red-functor/sovereign-finance/` is the finance track:
+exact money (Q, never float), double-entry accounting, settlement
+conservation, and no-arbitrage identities, proved before any
+stochastic calculus. It is also the home of the Sovereign Treasury
+Kernel — the formally verified, multi-entity treasury operating
+system. v0.1 proves TR-001..TR-005 (conservation per currency,
+unauthorized transfers cannot change balances, insufficient funds
+prevent settlement, duplicate instructions cannot duplicate
+payments, atomic journal posting) in Coq, Lean, and Haskell, with
+a production registry kept separate from the 470 Parr-Folio
+research statements. v0.2 fixes eight v0.1 review findings and
+adds the FORGE asset model (FRG-001..FRG-003: supply invariant
+S_t = S_0 + M_t - B_t, reservation invariant, the universal asset
+type). SF-020 (KCL executed on ngn/k) and SF-021 (Haskell
+contracts, 37 checks) are closed. The full finance README is
+`research/red-functor/sovereign-finance/README.md`.
+
+`language-registry/` is the sovereign language registry: five
+proposed languages (ParrFolio, HKDSL, QAL, Sovereign Math, APD64),
+399 PF terms with permanent URIs, a SKOS ontology, and a draft
+EBNF grammar. `language-registry/provenance/` holds the canary
+watermarking: `canary.c` (SplitMix64 canary stream, LEB128
+1-bit-per-7-bit-immediate embed, IEEE-754 quiet-NaN payload
+carrier), `canary.php` (the SLENC001 signed-blob format, PHP CLI
+as the binary encoding engine), and `micro_soc.sh` (the POSIX
+shell SOC dispatcher). The Parr-Folio algebra
+(`research/red-functor/sovereign-finance/hkdsl/ParrFolioAlgebra.lean`)
+is the 500 open `ParrFabricationDebt_*` statements in the PF
+vocabulary, with the trivial model carved out; the Coq spec is
+`ParrFolioAlgebra.v` (11 lemmas, all Qed).
+
 ## Quick start
 
 ### Native engine (Fortran + C23 + Prolog tests)
@@ -231,6 +306,24 @@ The CRT and prime commands live in `src/ro_main.c` on top of `include/ro_crt.h` 
 | haskell | Cabal build and test of the ADR-007 MTC package (26 checks) | `haskell/` |
 
 The badge at the top of this file tracks the workflow on `main`. A PR is not merged until all four jobs pass.
+
+Verification here follows one rule: a commit's recorded fresh-clone
+verification stands. A full Lean/Mathlib compile or a full
+`verify.sh` is never re-run to second-guess work already verified
+on main; that is token burn, not diligence. A re-run is only for
+work with no recorded verification, or when the bytes on main
+changed since the last recorded run. Every completed implementation,
+proof, regression test, verification harness, and audit artifact
+must be committed and pushed to the remote repository — local-only
+work is insufficient for acceptance, because it cannot be seen or
+reproduced. The acceptance report for any such work lists the repo
+URL, the remote branch, the local and remote SHAs, the uncommitted
+and unpushed counts, the fresh-clone verification exit code, the
+verified theorem count, the regression results, and the outstanding
+technical and proof debt. An obligation closes only by a
+kernel-checked proof with zero `sorry` or `Admitted` and no
+unverified axioms in `#print axioms` — never by author attestation.
+Evidence or silence. If it is not on GitHub, it does not exist. Nothing stays local.
 
 ### Prolog
 ```bash
@@ -385,6 +478,16 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 ├── docs/quantum/quantum_approach.md # Quantum approach write-up
 ├── openqasm/                      # OpenQASM 3.0 block encodings
 ├── paper/                         # LaTeX paper, its draft and figure data
+├── research/red-functor/          # RED reference functor, APD-64, sovereign finance, proof debt
+│   ├── sovereign-finance/         # Exact money, Treasury Kernel, FORGE, proof-debt ledger
+│   │   ├── treasury/              # Sovereign Treasury Kernel (Coq/Lean/Haskell, TR-001..015)
+│   │   ├── audit/                 # proof-debt.jsonl, treasury-registry.jsonl, forge-registry.jsonl, receipts
+│   │   ├── hkdsl/                 # ParrFolioAlgebra.lean/.v (500 open PF debt statements)
+│   │   └── verify.sh              # Coq, Lean, Haskell, Prolog, Z3, treasury, FORGE, gates
+│   ├── handoffs/                  # Open work, VM-blocked work, novel-parts audit
+│   └── apd-64/                    # APD-64 obligations, discharge C code
+├── language-registry/             # Sovereign language registry (5 proposed languages, 399 PF terms)
+│   └── provenance/                # canary.c, canary.php (SLENC001), micro_soc.sh (SOC dispatcher)
 ├── tests/                         # Cases, fixtures, golden outputs, runners
 │   └── fixtures/zm02_residues.json # ZM-02 CRT fixture (moduli, residues, reconstruction)
 ├── CMakeLists.txt
