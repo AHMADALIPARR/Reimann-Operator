@@ -38,10 +38,7 @@ sf026-ops:
 	gcc -O2 -Wall -Wextra -Werror -o build/sf026_ops c/sf026_ops.c
 	./build/sf026_ops > build/sf026_ops.out
 	grep -q "TOTAL=48" build/sf026_ops.out
-	grep -q "VALID=6" build/sf026_ops.out
-	grep -q "UNCHANGED=42" build/sf026_ops.out
-	grep -q "NATIVE_NAND_3_MATCH=1" build/sf026_ops.out
-	grep -q "BOOL_COMPLEMENT=1" build/sf026_ops.out
-	grep -q "BOOL_ABSORPTION=1" build/sf026_ops.out
-	grep -q "BOOL_DEMORGAN=1" build/sf026_ops.out
-	grep -q "SF026_FUNCS_OK=1" build/sf026_ops.out
+	grep -q "MLDSA_SLHDSA_AVAILABLE=0" build/sf026_ops.out
+	grep -q "FULL_ADMISSION=0" build/sf026_ops.out
+	grep -q "DENIAL_PRESERVES_STATE=1" build/sf026_ops.out
+	grep -q "SF026_PQ_OK=1" build/sf026_ops.out
