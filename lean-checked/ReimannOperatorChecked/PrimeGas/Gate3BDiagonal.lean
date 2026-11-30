@@ -20,6 +20,7 @@
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -27,6 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import ReimannOperatorChecked.PrimeGas.TruncationBoundsGeneral
 
 open scoped BigOperators
+open scoped ENNReal
 open Real Filter Topology
 
 namespace ReimannOperatorChecked
@@ -176,6 +178,78 @@ theorem zeta_sub_tracePartial_le {s : ℝ} (hs : 1 < s) {N : ℕ} (hN : 1 ≤ N)
     rw [heq]
     exact tsum_tail_rpow_le hN hs
 
+/-! ## Section 3: Bounded diagonal operator D_s on lp (l2Space) -/
+
+/-- The ℓ² space over ℕ with complex values (l2Space lp). -/
+abbrev L2Nat : Type := lp (fun _ : ℕ => ℂ) 2
+
+/-- Helper: summability of ‖ψ‖^2 for ψ in L2Nat. -/
+theorem L2Nat_summable_norm_sq (ψ : L2Nat) :
+    Summable (fun n => ‖ψ n‖ ^ (2 : ℝ)) := by
+  have h2 : (0:ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  have h : Memℓp (↑ψ) 2 := ψ.2
+  rw [memℓp_gen_iff h2] at h
+  exact h
+
+/-- Helper: pointwise bound ‖K ψ‖^2 ≤ ‖ψ‖^2. -/
+theorem diagKernel_norm_sq_le (s : ℝ) (hs : 1 < s) (ψ : L2Nat) (n : ℕ) :
+    ‖(diagKernel s n : ℂ) * ψ n‖ ^ (2 : ℝ) ≤ ‖ψ n‖ ^ (2 : ℝ) := by
+  have hK0 : (0:ℝ) ≤ diagKernel s n := (diagKernel_pos s n).le
+  have hK1 : diagKernel s n ≤ 1 := diagKernel_le_one (by linarith : (0:ℝ) < s) n
+  have hnorm : ‖(diagKernel s n : ℂ) * ψ n‖ = diagKernel s n * ‖ψ n‖ := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hK0]
+  rw [hnorm, mul_rpow hK0 (norm_nonneg _)]
+  have hK2 : (diagKernel s n) ^ (2 : ℝ) ≤ 1 := by
+    have hle : (diagKernel s n) ^ (2 : ℝ) ≤ (1 : ℝ) ^ (2 : ℝ) :=
+      Real.rpow_le_rpow hK0 hK1 (by norm_num)
+    simpa using hle
+  calc (diagKernel s n) ^ (2 : ℝ) * ‖ψ n‖ ^ (2 : ℝ)
+      ≤ 1 * ‖ψ n‖ ^ (2 : ℝ) :=
+        mul_le_mul_of_nonneg_right hK2 (by positivity)
+    _ = ‖ψ n‖ ^ (2 : ℝ) := one_mul _
+
+/-- DIAGONAL_MULTIPLIER: the diagonal operator D_s as a linear map,
+    (D_s ψ)(n) = K(s,n) ψ(n). -/
+noncomputable def diagOpLinear (s : ℝ) (hs : 1 < s) :
+    L2Nat →ₗ[ℂ] L2Nat where
+  toFun ψ := ⟨fun n => (diagKernel s n : ℂ) * ψ n, by
+    apply memℓp_gen
+    show Summable fun i => ‖(diagKernel s i : ℂ) * ψ i‖ ^ (2 : ℝ)
+    apply Summable.of_nonneg_of_le (f := fun n => ‖ψ n‖ ^ (2 : ℝ))
+    · intro n
+      positivity
+    · intro n
+      exact diagKernel_norm_sq_le s hs ψ n
+    · exact L2Nat_summable_norm_sq ψ⟩
+  map_add' ψ φ := by
+    apply Subtype.ext
+    funext n
+    show (diagKernel s n : ℂ) * (ψ n + φ n)
+      = (diagKernel s n : ℂ) * ψ n + (diagKernel s n : ℂ) * φ n
+    rw [mul_add]
+  map_smul' c ψ := by
+    apply Subtype.ext
+    funext n
+    show (diagKernel s n : ℂ) * (c * ψ n)
+      = c * ((diagKernel s n : ℂ) * ψ n)
+    rw [mul_left_comm]
+
+/-- MULTIPLIER_BOUNDEDNESS: ‖D_s ψ‖ ≤ ‖ψ‖. -/
+theorem diagOp_norm_le (s : ℝ) (hs : 1 < s) (ψ : L2Nat) :
+    ‖diagOpLinear s hs ψ‖ ≤ ‖ψ‖ := by
+  have h2 : (0:ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  have hD := L2Nat_summable_norm_sq (diagOpLinear s hs ψ)
+  have hψ := L2Nat_summable_norm_sq ψ
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) h2,
+    lp.norm_rpow_eq_tsum h2, lp.norm_rpow_eq_tsum h2]
+  exact hD.tsum_le_tsum (fun n => diagKernel_norm_sq_le s hs ψ n) hψ
+
+/-- The bounded diagonal operator D_s as a continuous linear map. -/
+noncomputable def diagOp (s : ℝ) (hs : 1 < s) :
+    L2Nat →L[ℂ] L2Nat :=
+  LinearMap.mkContinuous (diagOpLinear s hs) 1
+    (fun ψ => by simpa using diagOp_norm_le s hs ψ)
+
 end Gate3B
 end PrimeGas
 end ReimannOperatorChecked
@@ -194,3 +268,6 @@ end ReimannOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.tracePartial_le_tsum
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.tracePartial_tendsto
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.zeta_sub_tracePartial_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.L2Nat_summable_norm_sq
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernel_norm_sq_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_norm_le
