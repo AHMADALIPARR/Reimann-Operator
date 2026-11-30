@@ -1,0 +1,33 @@
+-- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
+-- Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
+-- Extracted verbatim from research/red-functor/RED-INVERSE-ENGINEERING.md
+-- (q,i) inverse-engineering: Dex
+-- Source as given, not kernel-verified.
+C_base : Float = 1.0e-12
+L_base : Float = 1.0e-9
+c_const : Float = 2.0 * pi * exp 1.0
+
+def f_shift (v : Float) : Float = log (abs v / c_const + 1.0)
+def g_map   (v : Float) : Float = f_shift v * v
+def gp_map  (v : Float) : Float = f_shift v + abs v / (abs v + c_const)
+
+-- Vectorized over any index type n => (q, i)
+def v_from_q {n} (q : n => Float) : n => Float =
+  for idx.
+    y = q.idx / C_base
+    v0 = select (y >= 0.0) 1.0 (-1.0) * sqrt (c_const * abs y)
+    yield_state v0 \v_ref.
+      for _ : Fin 30.
+        v = get v_ref
+        v_ref := select (y == 0.0) 0.0 (v - (g_map v - y) / max (gp_map v) 1.0e-30)
+
+def rhs_qi {n} (x : n => Fin 2 => Float) : n => Fin 2 => Float =
+  v = v_from_q (for idx. x.idx.(0@_))
+  for idx. [x.idx.(1@_), v.idx * (1.0 - f_shift v.idx) / L_base]
+
+-- Regular equilibria Jacobian tensor: Fin 2 => Fin 2 => Fin 2 => Float
+v_reg : Fin 2 => Float = [(exp 1.0 - 1.0) * c_const, -(exp 1.0 - 1.0) * c_const]
+J_reg : Fin 2 => Fin 2 => Fin 2 => Float =
+  for k.
+    gpv = gp_map v_reg.k
+    [[0.0, 1.0 / (C_base * gpv)], [(1.0 - gpv) / L_base, 0.0]]
