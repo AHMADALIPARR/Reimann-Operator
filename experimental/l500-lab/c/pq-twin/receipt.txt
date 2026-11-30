@@ -1,0 +1,10 @@
+cc -std=c11 -O2 -Wall -Wextra -Werror $(pkg-config --cflags openssl) pq_twin.c -o pq_twin $(pkg-config --libs openssl)
+./pq_twin
+ML-DSA-65 signature=3309; SLH-DSA-SHA2-192s signature=16224
+BOOLEAN_CASES=48 ADMIT=6 DENY=42
+SYNTHETIC_POLICY_FIXTURES=PASS
+REPLAY_REJECTED=1
+PQTWIN_REFERENCE_OK=1
+
+OpenSSL runtime: OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+SMT: NOT RUN (solver unavailable)
