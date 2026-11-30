@@ -150,12 +150,29 @@ build-native:
 verify-native: build-native
 	./build/vanish-native/test_poly > build/vanish-native/test_poly.out
 	./build/vanish-native/ampl_check > build/vanish-native/ampl_check.out
-	./build/vanish-native/vanish_vm > build/vanish-native/vanish_vm.out 2>&1 || true
-	./build/vanish-native/vanish_elf > build/vanish-native/vanish_elf.out 2>&1 || true
-	./build/vanish-native/vanish_load > build/vanish-native/vanish_load.out 2>&1 || true
-	./build/vanish-native/vanish_link > build/vanish-native/vanish_link.out 2>&1 || true
 	@echo "==== tool detection ===="
 	@for t in racket emacs xsltproc lean lake ampl; do \
 	  if command -v $$t >/dev/null 2>&1; then echo "$$t: PRESENT"; else echo "$$t: ABSENT"; fi; \
 	done
 	@echo "NATIVE_BUILD_OK=1"
+
+verify-elf-pipeline: build-native
+	mkdir -p build/elf-pipeline
+	# Extract inputs from committed certificates
+	sed -n 's/.*\(<program>.*<\/program>\).*/\1/p' \
+	  vanishing-calculator-upstream/vanish-lisp/certificates/ex1.cert.xml > build/elf-pipeline/program.xml
+	sed -n 's/.*<target>\(<vanish>.*<\/vanish>\)<\/target>.*/\1/p' \
+	  vanishing-calculator-upstream/vanish-lisp/certificates/ex1.cert.xml > build/elf-pipeline/ast.xml
+	cp vanishing-calculator-upstream/vanish-lisp/certificates/ex1.cert.xml build/elf-pipeline/cert.xml
+	# Seal
+	./build/vanish-native/vanish_elf -o build/elf-pipeline/ex1.elf \
+	  build/elf-pipeline/program.xml build/elf-pipeline/ast.xml build/elf-pipeline/cert.xml
+	# Load and VM
+	./build/vanish-native/vanish_load build/elf-pipeline/ex1.elf
+	./build/vanish-native/vanish_vm build/elf-pipeline/ex1.elf
+	# Corrupt and expect exit 1
+	cp build/elf-pipeline/ex1.elf build/elf-pipeline/corrupt.elf
+	printf '\x00' | dd of=build/elf-pipeline/corrupt.elf bs=1 seek=100 conv=notrunc status=none
+	./build/vanish-native/vanish_load build/elf-pipeline/corrupt.elf; test $$? -eq 1
+	./build/vanish-native/vanish_vm build/elf-pipeline/corrupt.elf; test $$? -eq 1
+	@echo "ELF_PIPELINE_OK=1"
