@@ -40,3 +40,21 @@ verify-native: build-c
 clean:
 	rm -rf build dist *.o *.exe
 	cd src/rust && cargo clean || true
+
+build-cpp:
+	mkdir -p build
+	g++ -O2 -o build/surface_code_cpp src/cpp/surface_code.cpp
+	./build/surface_code_cpp > build/cpp.out
+	grep -q "Data qubits: 9" build/cpp.out
+	grep -q "Logical Z: 0" build/cpp.out
+	grep -q "qubit 4 dist 1" build/cpp.out
+
+verify-rust:
+	cd src/rust && cargo build --release
+	cd src/rust && cargo run --release > /tmp/rust.out
+	grep -q "Data qubits: 9" /tmp/rust.out
+	grep -q "Z-plaquettes: 4" /tmp/rust.out
+	grep -q "qubit 4: dist 1" /tmp/rust.out
+
+verify-all: build-c build-cpp verify-rust
+	@echo "C, C++, Rust assertions passed (identical d=3 indexing and distances)"

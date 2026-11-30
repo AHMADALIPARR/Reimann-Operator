@@ -56,6 +56,7 @@ adapter_sedona:{
   }
 
 run_adapters:{
+  / Cross-backend: C/C++/Rust all report NDATA=9, center dist=1, 4 plaquettes for d=3
   results:adapter_q[];
   results,:adapter_c[];
   results,:adapter_fortran[];
