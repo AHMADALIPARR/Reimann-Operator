@@ -2,28 +2,37 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Vanishing calculator integration (existing poly library, not recreated):
-  Source: AHMADALIPARR/vanishing-calculator @ fcb8413
+Vanishing calculator integration (corrected):
+  Upstream: AHMADALIPARR/vanishing-calculator @ fcb8413ac38b1e39f91d3b95e6731fb11b061325
+  Complete source preserved under vanishing-calculator-upstream/
+  poly.c, poly.h, test_poly.c match upstream byte-for-byte.
+
   Command: make verify-vanish
   Exit: 0
+  Existing polynomial tests: 13/13 PASS
 
-  Existing polynomial tests: 13/13 PASS (POLY TEST PASS)
-  RED cleared-denominator identities:
-    RED_VANISH_J1_POLY=C*gp*J1 - 1
-    RED_VANISH_J1=0
-    RED_VANISH_J2_POLY=L*J2 + gp - 1
-    RED_VANISH_J2=0
-    RED_VANISH_OMEGA_POLY=omega^2 - a*b
-    RED_VANISH_OMEGA=0
-    RED_VANISH_PROJ_POLY=Pplus*Pminus
-    RED_VANISH_PROJ_COMPLEMENT=0
-  Negative residual: DENY
-  RED_VANISH_OK=1
+  RED residuals (symbolic, cleared denominators):
+    RED_J1_REL=C*gp*J1 - 1
+    RED_J1_CLEARED=0
+    RED_J2_REL=L*J2 + gp - 1
+    RED_J2_CLEARED=0
+    RED_OMEGA_REL=omega^2 - a*b
+    RED_OMEGA_CLEARED=0
+    RED_PROJ_REAL_RES=Pp00r*Pm00r - Pp00i*Pm00i
+    RED_PROJ_COMPLEMENT_SPEC=0
+  Negative (mutated projector input): DENY
+  RED_NEGATIVE_RESIDUAL=1
 
-Tools not present (not executed):
-  Racket/Scheme self-tests, Lean, XSLT, OpenMath export, ELF seal/load,
-  Vanishing VM, AMPL, correspondence corpus.
-  Zero-Python gate: no Python introduced in the integration path.
+Pipeline stages:
+  SCHEME: BLOCKED
+  OPENMATH: BLOCKED
+  XSLT: BLOCKED
+  CERTIFICATE: BLOCKED
+  ELF: BLOCKED
+  VM: BLOCKED
+  AMPL: BLOCKED
+  LEAN: BLOCKED
+  ADMISSION: BLOCKED
+  PIPELINE_STATUS=BLOCKED
 
-Native numerical checks remain in the central driver (make verify-drivers).
-Exact algebraic checks use the existing integer polynomial normal form.
+No new mathematics. No literal-zero substitution for computed residuals.

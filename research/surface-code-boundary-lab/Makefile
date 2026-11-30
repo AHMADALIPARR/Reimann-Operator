@@ -91,10 +91,22 @@ verify-vanish:
 	mkdir -p build
 	gcc -O2 -Wall -Wextra -Werror -o build/red_vanish vanish/red_vanish.c vanish/poly.c
 	./build/red_vanish > build/vanish.out
-	grep -q "RED_VANISH_J1=0" build/vanish.out
-	grep -q "RED_VANISH_J2=0" build/vanish.out
-	grep -q "RED_VANISH_OMEGA=0" build/vanish.out
+	grep -q "RED_J1_CLEARED=0" build/vanish.out
+	grep -q "RED_J2_CLEARED=0" build/vanish.out
+	grep -q "RED_OMEGA_CLEARED=0" build/vanish.out
 	grep -q "DENY" build/vanish.out
 	grep -q "RED_VANISH_OK=1" build/vanish.out
 	gcc -O2 -Wall -Wextra -Werror -o build/test_poly vanish/test_poly.c vanish/poly.c
 	./build/test_poly
+
+verify-pipeline:
+	@echo "SCHEME: BLOCKED (racket not installed)"
+	@echo "OPENMATH: BLOCKED (xsltproc not installed)"
+	@echo "XSLT: BLOCKED (xsltproc not installed)"
+	@echo "CERTIFICATE: BLOCKED (xsltproc not installed)"
+	@echo "ELF: BLOCKED (full toolchain not exercised)"
+	@echo "VM: BLOCKED (vanish-vm not built)"
+	@echo "AMPL: BLOCKED (ampl not installed)"
+	@echo "LEAN: BLOCKED (lake/lean not installed)"
+	@echo "ADMISSION: BLOCKED (upstream verify.sh requires lake/emacs)"
+	@echo "PIPELINE_STATUS=BLOCKED"
