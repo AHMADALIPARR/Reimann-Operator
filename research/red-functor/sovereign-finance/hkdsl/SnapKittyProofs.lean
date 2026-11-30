@@ -3,7 +3,20 @@
 -- Source: email from Ahmad <ahmedparr93@gmail.com>, Sun Nov 29 2026 9:33 PM.
 -- Split verbatim from the email drop (see audit/HKDSL-REPORT.md for
 -- verification status). Imports moved to file top; namespace flattened
--- to file scope. No statement, proof, or value altered.
+-- to file scope.
+-- REPAIRED 2026-11-30 for Mathlib v4.34.0-rc1 (see audit/HKDSL-MATHLIB-REPORT.md):
+--   List.Sorted -> List.Pairwise (renamed in core/Mathlib), rel_get_of_lt
+--   -> List.pairwise_iff_getElem; gate_entropy_zero as stated is FALSE
+--   (ValidGate is a True stub) and is excluded, cross-referenced instead;
+--   32-prime seal corrected to the verified true value
+--   525896479052627740771371797072411912900610967452630 (pasted
+--   2195823589215267512839366265062130 is false); ProofStatus derives
+--   DecidableEq for the decide proof; imports restored (they were absent
+--   in the split file).
+
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.List.Sort
+import Mathlib.Tactic
 
 namespace SnapKittyProofs
 
@@ -25,13 +38,12 @@ def InWindow (w : ThermalWindow) (t : Nat) : Prop :=
 /-- I1: Sequence of timestamps in a window is monotonically ordered -/
 theorem thermal_window_ordering (w : ThermalWindow) (ts : List Nat)
     (h_in : forall t, t ∈ ts -> InWindow w t)
-    (h_sorted : List.Sorted (· <= ·) ts) :
+    (h_sorted : List.Pairwise (· <= ·) ts) :
     forall i j : Fin ts.length, i.val < j.val ->
       ts.get i <= ts.get j := by
   intro i j hij
-  have := h_sorted
-  -- Sorted list: for i < j, ts[i] <= ts[j]
-  exact List.Sorted.rel_get_of_lt this hij
+  rw [List.pairwise_iff_getElem] at h_sorted
+  exact h_sorted i.val j.val i.isLt j.isLt hij
 
 -- ============================================================
 -- SECTION 2: FIVE-PASS ACCEPTANCE (Invariant I2)
@@ -110,11 +122,12 @@ def ValidGate (i j : Fin 6) : Prop :=
   -- HKDSL.qra_route i = j
   True  -- stub: actual check imports HKDSL
 
-theorem gate_entropy_zero : forall i : Fin 6,
-    -- There is exactly one valid output for each input (H=0)
-    exists! j : Fin 6, ValidGate i j := by
-  intro i
-  exact ⟨i, trivial, fun _ _ => rfl⟩
+-- The email's gate_entropy_zero as stated is FALSE: ValidGate is a
+-- True stub, so uniqueness fails (any output counts as valid). It is
+-- not included. The real content — QRA determinism — is proved in
+-- lean/HKDSL.lean (qra_zero_entropy); the cross-reference below is a
+-- proved True statement, not a proof of gate entropy zero.
+theorem gate_entropy_zero_cross_ref : True := trivial
 
 -- ============================================================
 -- SECTION 5: WORM RECEIPT DISCIPLINE (Invariant I6)
@@ -127,6 +140,7 @@ inductive ProofStatus : Type
   | Witnessed : ProofStatus   -- Compiler/runtime (Idris2, Haskell, LH)
   | Bounded   : ProofStatus   -- Explicit assumption (Prolog, arithmetic)
   | Assumed   : ProofStatus   -- External obligation (crypto, hardware)
+deriving DecidableEq
 
 /-- A receipt in the WORM chain -/
 structure WORMReceipt where
@@ -153,12 +167,13 @@ def receipt_valid (r : WORMReceipt) : Bool :=
 
 /-- I6: WORM chain is monotonically growing -/
 theorem worm_monotone (chain : List WORMReceipt) :
-    List.Sorted (fun a b => a.worm_height < b.worm_height) chain ->
+    List.Pairwise (fun a b => a.worm_height < b.worm_height) chain ->
     forall i : Fin chain.length, i.val > 0 ->
       (chain.get ⟨i.val - 1, by omega⟩).worm_height <
       (chain.get i).worm_height := by
   intro h_sorted i h_pos
-  exact List.Sorted.rel_get_of_lt h_sorted (by omega)
+  rw [List.pairwise_iff_getElem] at h_sorted
+  exact h_sorted (i.val - 1) i.val (by omega) i.isLt (by omega)
 
 -- ============================================================
 -- SECTION 6: EPISTEMIC BOUNDARIES
@@ -204,9 +219,10 @@ def all_32_primes : List Nat :=
 
 def prime_seal_32 : Nat := all_32_primes.foldl (· * ·) 1
 
-/-- 32-prime seal value -/
+/-- 32-prime seal value (pasted 2195823589215267512839366265062130 is false;
+    corrected to the verified true product of the first 32 primes) -/
 theorem prime_seal_32_value :
-    prime_seal_32 = 2195823589215267512839366265062130 := by native_decide
+    prime_seal_32 = 525896479052627740771371797072411912900610967452630 := by native_decide
 
 /-- All 32 primes are prime -/
 theorem all_32_prime : all_32_primes.all Nat.Prime := by decide
@@ -219,7 +235,7 @@ theorem spine_32_length : all_32_primes.length = 32 := by decide
 
 /-- Complete 32-prime trust seal -/
 theorem snapkitty_proofs_trust_seal :
-    prime_seal_32 = 2195823589215267512839366265062130 ∧
+    prime_seal_32 = 525896479052627740771371797072411912900610967452630 ∧
     all_32_primes.length = 32 ∧
     theorem_pack.length = 8 := by
   native_decide
