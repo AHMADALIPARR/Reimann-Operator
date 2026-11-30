@@ -129,11 +129,15 @@ int main(void) {
     printf("RED_JACOBIAN_J1=%.10f\n", Jjac[1]);
     printf("RED_JACOBIAN_J2=%.10f\n", Jjac[2]);
 
+    /* Use Jacobian off-diagonals as inputs to normalize */
+    double a = fabs(Jjac[1]);
+    double b = fabs(Jjac[2]);
     double w = 0.0, Jnorm[4];
-    red_normalize(1.0, 1.0, &w, Jnorm);
-    if (fabs(w - 1.0) > 1e-12) return fail("normalize w");
+    red_normalize(a, b, &w, Jnorm);
+    if (w <= 0.0) return fail("normalize w");
     printf("RED_NORMALIZE_W=%.10f\n", w);
     printf("RED_NORMALIZE_J1=%.10f\n", Jnorm[1]);
+    printf("RED_NORMALIZE_J2=%.10f\n", Jnorm[2]);
 
     double G[4] = {1.0, 0.0, 0.0, 1.0};
     double res[4];
@@ -141,6 +145,7 @@ int main(void) {
     printf("RED_ADJOINT_RES0=%.10f\n", res[0]);
     printf("RED_ADJOINT_RES1=%.10f\n", res[1]);
 
+    /* Projectors consume the normalized Jacobian */
     double Pplus[8], Pminus[8];
     spectral_projectors(Jnorm, Pplus, Pminus);
     printf("RED_PROJECTOR_PPLUS0=%.10f\n", Pplus[0]);

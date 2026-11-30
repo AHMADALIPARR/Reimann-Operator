@@ -66,7 +66,7 @@ verify-drivers: build-drivers
 	grep -q "RED_SIGMA_MIN=1.0000000000" build/drivers.out
 	grep -q "RED_BIN_ENERGY_COUNT=1" build/drivers.out
 	grep -q "RED_JACOBIAN_J1=0.5000000000" build/drivers.out
-	grep -q "RED_NORMALIZE_W=1.0000000000" build/drivers.out
+	grep -q "RED_NORMALIZE_W=0.7071067812" build/drivers.out
 	grep -q "RED_PROJECTOR_PPLUS0=0.5000000000" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 

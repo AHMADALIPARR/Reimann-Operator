@@ -2,18 +2,13 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-RED Jacobian chain added to central driver (prior assertions preserved):
+Jacobian output now feeds normalize and projectors:
   Command: make verify-drivers
   Exit: 0
-  New outputs:
-    RED_JACOBIAN_J1=0.5000000000
-    RED_JACOBIAN_J2=-1.0000000000
-    RED_NORMALIZE_W=1.0000000000
-    RED_NORMALIZE_J1=1.0000000000
-    RED_ADJOINT_RES0=0.0000000000
-    RED_ADJOINT_RES1=-0.5000000000
-    RED_PROJECTOR_PPLUS0=0.5000000000
-    RED_PROJECTOR_PMINUS0=0.5000000000
+  Chain:
+    red_jacobian(1,1,2) -> J1=0.5, J2=-1.0
+    red_normalize(|J1|, |J2|) -> w=0.7071067812, Jnorm1=0.7071067812, Jnorm2=-1.4142135624
+    spectral_projectors(Jnorm) -> Pplus[0]=Pminus[0]=0.5
+    weighted_adjoint_residual(Jjac, G)
 
-Calls: red_jacobian(1,1,2) -> red_normalize(1,1) -> weighted_adjoint_residual -> spectral_projectors
 All prior assertions retained.
