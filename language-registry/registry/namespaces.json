@@ -1,0 +1,487 @@
+{
+  "namespaces": [
+    {
+      "namespace": "(top level)",
+      "fields": 318,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/RiemannDiracOperator_checked.lean",
+        "lean-checked/ReimannOperatorChecked/RiemannGas/WeilBound.lean",
+        "lean-checked/ReimannOperatorChecked/RiemannGas/ZetaTruncationProof.lean",
+        "research/red-functor/sovereign-finance/audit/MythosDebtRecovery.lean",
+        "research/red-functor/sovereign-finance/hkdsl/BooleE7GKN.lean",
+        "research/red-functor/sovereign-finance/lean/BlackScholes.lean",
+        "research/red-functor/sovereign-finance/lean/ConvexPortfolio.lean",
+        "research/red-functor/sovereign-finance/lean/Evolve.lean",
+        "research/red-functor/sovereign-finance/lean/HKDSL.lean",
+        "research/red-functor/sovereign-finance/lean/ItoCalculus.lean",
+        "research/red-functor/sovereign-finance/lean/Martingale.lean",
+        "research/red-functor/sovereign-finance/lean/RiskMeasures.lean",
+        "research/red-functor/sovereign-finance/lean/SF024.lean",
+        "research/red-functor/sovereign-finance/lean/SF025.lean",
+        "research/red-functor/sovereign-finance/lean/SF026.lean",
+        "research/red-functor/sovereign-finance/lean/Transfer.lean",
+        "riemann-gas/lean/DMZ_F2_Decomposition.lean",
+        "riemann-gas/lean/Red2Functor.lean",
+        "riemann-gas/lean/ZetaTruncationProof.lean"
+      ],
+      "kinds": {
+        "theorem": 165,
+        "def": 78,
+        "inductive": 3,
+        "abbrev": 4,
+        "structure": 15,
+        "structure_field": 53
+      }
+    },
+    {
+      "namespace": "APD64",
+      "fields": 60,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/APD64/Circuit.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/Differentiability.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/Fin9.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/Functor.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/Grading.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/SymbolicArray.lean",
+        "lean-checked/ReimannOperatorChecked/APD64/Token.lean"
+      ],
+      "kinds": {
+        "structure": 2,
+        "structure_field": 11,
+        "theorem": 38,
+        "abbrev": 1,
+        "def": 8
+      }
+    },
+    {
+      "namespace": "APD64.FailureMode",
+      "fields": 2,
+      "files": [
+        "research/red-functor/apd-64/failure-modes/GradingSimpStall.lean"
+      ],
+      "kinds": {
+        "def": 1,
+        "theorem": 1
+      }
+    },
+    {
+      "namespace": "AlloyCounter",
+      "fields": 10,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/L500_L510_Proofs.lean"
+      ],
+      "kinds": {
+        "structure": 2,
+        "structure_field": 5,
+        "def": 1,
+        "theorem": 2
+      }
+    },
+    {
+      "namespace": "BooleE7GKN",
+      "fields": 34,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/BooleE7GKN.lean",
+        "research/red-functor/sovereign-finance/lean/SF026.lean"
+      ],
+      "kinds": {
+        "theorem": 21,
+        "structure": 1,
+        "structure_field": 4,
+        "def": 8
+      }
+    },
+    {
+      "namespace": "EllipticExact",
+      "fields": 5,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/L500_L510_Proofs.lean"
+      ],
+      "kinds": {
+        "theorem": 5
+      }
+    },
+    {
+      "namespace": "ExperimentalL500",
+      "fields": 27,
+      "files": [
+        "experimental/l500-lab/lean/RecursiveClosure.lean"
+      ],
+      "kinds": {
+        "def": 6,
+        "theorem": 13,
+        "structure": 2,
+        "structure_field": 6
+      }
+    },
+    {
+      "namespace": "ExperimentalQuantumLambda",
+      "fields": 3,
+      "files": [
+        "experimental/l500-lab/lean/QuantumLambda.lean"
+      ],
+      "kinds": {
+        "inductive": 2,
+        "def": 1
+      }
+    },
+    {
+      "namespace": "FinAlgebra",
+      "fields": 4,
+      "files": [
+        "research/red-functor/sovereign-finance/lean/Martingale.lean"
+      ],
+      "kinds": {
+        "theorem": 4
+      }
+    },
+    {
+      "namespace": "FinPartition",
+      "fields": 4,
+      "files": [
+        "research/red-functor/sovereign-finance/lean/ItoCalculus.lean",
+        "research/red-functor/sovereign-finance/lean/Martingale.lean"
+      ],
+      "kinds": {
+        "theorem": 2,
+        "def": 2
+      }
+    },
+    {
+      "namespace": "HKDSL",
+      "fields": 45,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/T7Rat.lean",
+        "research/red-functor/sovereign-finance/lean/HKDSL.lean"
+      ],
+      "kinds": {
+        "theorem": 17,
+        "def": 21,
+        "structure": 1,
+        "structure_field": 6
+      }
+    },
+    {
+      "namespace": "Mythos",
+      "fields": 296,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/Mythos.lean",
+        "research/red-functor/sovereign-finance/lean/SF026.lean"
+      ],
+      "kinds": {
+        "inductive": 12,
+        "def": 35,
+        "theorem": 65,
+        "structure": 20,
+        "structure_field": 164
+      }
+    },
+    {
+      "namespace": "Mythos14R",
+      "fields": 6,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/Mythos14R.lean"
+      ],
+      "kinds": {
+        "theorem": 6
+      }
+    },
+    {
+      "namespace": "MythosCryptanalysis",
+      "fields": 38,
+      "files": [
+        "research/red-functor/sovereign-finance/lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean"
+      ],
+      "kinds": {
+        "structure": 4,
+        "structure_field": 19,
+        "def": 6,
+        "theorem": 7,
+        "abbrev": 1,
+        "inductive": 1
+      }
+    },
+    {
+      "namespace": "MythosDebtRecovery",
+      "fields": 23,
+      "files": [
+        "research/red-functor/sovereign-finance/audit/MythosDebtRecovery.lean"
+      ],
+      "kinds": {
+        "def": 4,
+        "theorem": 19
+      }
+    },
+    {
+      "namespace": "ParrFolio",
+      "fields": 1768,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/ParrFolio.lean",
+        "research/red-functor/sovereign-finance/hkdsl/ParrFolioAlgebra.lean"
+      ],
+      "kinds": {
+        "axiom": 798,
+        "def": 970
+      }
+    },
+    {
+      "namespace": "ParrPapers",
+      "fields": 41,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/ParrPapers.lean",
+        "research/red-functor/sovereign-finance/lean/SF025.lean"
+      ],
+      "kinds": {
+        "theorem": 19,
+        "structure": 3,
+        "structure_field": 9,
+        "def": 10
+      }
+    },
+    {
+      "namespace": "Premidoral",
+      "fields": 7,
+      "files": [
+        "research/premidoral/lean/Premidoral.lean"
+      ],
+      "kinds": {
+        "theorem": 7
+      }
+    },
+    {
+      "namespace": "ProofDebtAudit",
+      "fields": 30,
+      "files": [
+        "research/red-functor/sovereign-finance/audit/ProofDebtAudit.lean"
+      ],
+      "kinds": {
+        "inductive": 3,
+        "structure": 2,
+        "structure_field": 17,
+        "def": 2,
+        "theorem": 6
+      }
+    },
+    {
+      "namespace": "QAL",
+      "fields": 52,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/QAL.lean",
+        "research/red-functor/sovereign-finance/lean/SF025.lean"
+      ],
+      "kinds": {
+        "def": 13,
+        "structure": 5,
+        "structure_field": 13,
+        "theorem": 21
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.Arithmetic",
+      "fields": 24,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/Arithmetic/CRT.lean",
+        "lean-checked/ReimannOperatorChecked/Arithmetic/ResidueEquivalence.lean",
+        "lean-checked/ReimannOperatorChecked/Arithmetic/WordSemantics.lean"
+      ],
+      "kinds": {
+        "def": 2,
+        "theorem": 22
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.Operator",
+      "fields": 17,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/Operator/CorrespondenceObligations.lean",
+        "lean-checked/ReimannOperatorChecked/Operator/ResidueUnitary.lean",
+        "lean-checked/ReimannOperatorChecked/Operator/SpectralPreservation.lean"
+      ],
+      "kinds": {
+        "structure": 1,
+        "structure_field": 7,
+        "def": 2,
+        "theorem": 7
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.PrimeGas",
+      "fields": 123,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/PrimeGas/EulerFactors.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/Hamiltonian.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/HamiltonianDiagonal.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/PartitionFunction.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/PrimeSpectrum.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/RedEnergyConservation.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/RedEquilibriumMinima.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/ThermodynamicDifferentiation.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/Thermodynamics.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/TruncationBounds.lean",
+        "lean-checked/ReimannOperatorChecked/PrimeGas/TruncationBoundsGeneral.lean"
+      ],
+      "kinds": {
+        "theorem": 120,
+        "def": 3
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT",
+      "fields": 8,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/PrimeGas/FiniteDimensionalCRT.lean"
+      ],
+      "kinds": {
+        "theorem": 8
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.PrimeGas.Gate3B",
+      "fields": 27,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/PrimeGas/Gate3BDiagonal.lean"
+      ],
+      "kinds": {
+        "theorem": 25,
+        "abbrev": 1,
+        "def": 1
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.PrimeGas.RedReferenceFunctor",
+      "fields": 16,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/PrimeGas/RedReferenceFunctor.lean"
+      ],
+      "kinds": {
+        "structure": 1,
+        "structure_field": 4,
+        "theorem": 6,
+        "abbrev": 1,
+        "def": 4
+      }
+    },
+    {
+      "namespace": "ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow",
+      "fields": 13,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/PrimeGas/ResolventBoundedBelow.lean"
+      ],
+      "kinds": {
+        "theorem": 13
+      }
+    },
+    {
+      "namespace": "RiemannDiracOperator",
+      "fields": 12,
+      "files": [
+        "lean/RiemannDiracOperator.lean"
+      ],
+      "kinds": {
+        "def": 2,
+        "structure": 2,
+        "structure_field": 4,
+        "theorem": 4
+      }
+    },
+    {
+      "namespace": "RiemannDiracOperatorChecked",
+      "fields": 17,
+      "files": [
+        "lean-checked/ReimannOperatorChecked/RiemannDiracOperator_checked.lean"
+      ],
+      "kinds": {
+        "structure": 2,
+        "structure_field": 4,
+        "def": 3,
+        "theorem": 8
+      }
+    },
+    {
+      "namespace": "SequenceValidation",
+      "fields": 8,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/L500_L510_Proofs.lean"
+      ],
+      "kinds": {
+        "def": 5,
+        "inductive": 1,
+        "theorem": 2
+      }
+    },
+    {
+      "namespace": "SnapKittyProofs",
+      "fields": 92,
+      "files": [
+        "research/red-functor/sovereign-finance/hkdsl/SnapKittyProofs.lean",
+        "research/red-functor/sovereign-finance/lean/SF026.lean"
+      ],
+      "kinds": {
+        "structure": 8,
+        "structure_field": 42,
+        "def": 16,
+        "theorem": 22,
+        "inductive": 4
+      }
+    },
+    {
+      "namespace": "SovereignRHLock",
+      "fields": 54,
+      "files": [
+        "lean/SovereignRHLock.lean",
+        "quantum/sovereign_rh_quantum_encodings_and_lemmas.lean"
+      ],
+      "kinds": {
+        "inductive": 4,
+        "structure": 4,
+        "structure_field": 24,
+        "def": 8,
+        "theorem": 14
+      }
+    },
+    {
+      "namespace": "Vanish",
+      "fields": 66,
+      "files": [
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Certificate.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Correspondence.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Ideals.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Pipeline.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Semantics.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Soundness.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Syntax.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish/Termination.lean"
+      ],
+      "kinds": {
+        "structure": 1,
+        "structure_field": 4,
+        "def": 21,
+        "theorem": 32,
+        "inductive": 7,
+        "abbrev": 1
+      }
+    },
+    {
+      "namespace": "VanishExamples",
+      "fields": 3,
+      "files": [
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/lean/Vanish.lean"
+      ],
+      "kinds": {
+        "theorem": 3
+      }
+    },
+    {
+      "namespace": "VanishTests",
+      "fields": 3,
+      "files": [
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/tests/certificates/CertificateTests.lean",
+        "research/surface-code-boundary-lab/vanishing-calculator-upstream/vanish-lisp/tests/lean-cross-check.lean"
+      ],
+      "kinds": {
+        "def": 2,
+        "theorem": 1
+      }
+    }
+  ]
+}

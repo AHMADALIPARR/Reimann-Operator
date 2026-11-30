@@ -1,0 +1,44 @@
+{
+  "languages": [
+    {
+      "name": "ParrFolio",
+      "extension": ".pf",
+      "grammar_namespace": "source.parrfolio",
+      "status": "proposed",
+      "specification": "language-registry/grammar/parrfolio.ebnf",
+      "formal": "research/red-functor/sovereign-finance/hkdsl/ParrFolioAlgebra.lean",
+      "description": "Number-free proof-debt calculus (Parr-Folio Algebra)."
+    },
+    {
+      "name": "HKDSL",
+      "extension": ".hkdsl",
+      "grammar_namespace": "source.hkdsl",
+      "status": "proposed",
+      "formal": "research/red-functor/sovereign-finance/lean/HKDSL.lean",
+      "description": "Holographic Kernel DSL (T1-T8, trust seal, NAND kernel)."
+    },
+    {
+      "name": "QAL",
+      "extension": ".qal",
+      "grammar_namespace": "source.qal",
+      "status": "proposed",
+      "formal": "research/red-functor/sovereign-finance/hkdsl/QAL.lean",
+      "description": "Quantum Algorithmic Language (Mathlib)."
+    },
+    {
+      "name": "Sovereign Math",
+      "extension": ".svmath",
+      "grammar_namespace": "source.sovereignmath",
+      "status": "proposed",
+      "description": "Sovereign mathematics notation."
+    },
+    {
+      "name": "APD64",
+      "extension": ".apd64",
+      "grammar_namespace": "source.apd64",
+      "status": "proposed",
+      "formal": "research/apd64",
+      "description": "APD-64 proof-debt obligations."
+    }
+  ]
+}

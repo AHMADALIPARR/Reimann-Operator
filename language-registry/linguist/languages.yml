@@ -1,0 +1,12 @@
+# Draft Linguist entry for ParrFolio — PROPOSED, not submitted.
+# Linguist requires >= 2000 indexed source files and genuine usage across
+# independent public repositories before a language is accepted upstream.
+# This file is the draft only; do not submit it as-is.
+ParrFolio:
+  type: programming
+  color: "#6e4a7e"
+  extensions:
+    - .pf
+  tm_scope: source.parrfolio
+  ace_mode: text
+  language_id: 999999001

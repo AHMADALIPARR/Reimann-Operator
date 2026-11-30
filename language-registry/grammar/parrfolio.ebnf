@@ -1,0 +1,20 @@
+(* ParrFolio EBNF — draft specification, derived from the Lean formalisation
+   research/red-functor/sovereign-finance/hkdsl/ParrFolioAlgebra.lean.
+   Number-free: no numeric digits in identifiers or syntax. *)
+
+ParrFolioFile   = { Declaration } ;
+Declaration    = VocabularyDecl | LemmaDecl ;
+VocabularyDecl = ( "abbrev" | "axiom" ) , Identifier , Binders , ":" , "Prop" , [ ":=" , PropExpr ] ;
+LemmaDecl      = "def" , LemmaName , ":" , "Prop" , ":=" , PropExpr ;
+LemmaName      = "ParrFabricationDebt_" , FolioWord ;
+FolioWord      = Letter , Letter , Letter , Letter , Letter ;
+Letter         = "a" | "b" | "c" | "d" | "e" ;
+Binders        = { Binder } ;
+Binder         = "(" , Identifier , ":" , "Prop" , [ ":=" , "True" ] , ")" ;
+PropExpr       = Quantified | Implication | Application | Conjunction | Negation | Identifier | "True" | "False" ;
+Quantified     = "∀" , "(" , Identifier , Identifier , ":" , "Prop" , ")" , "," , PropExpr ;
+Implication    = PropExpr , "→" , PropExpr ;
+Application    = Identifier , { PropExpr } ;
+Conjunction    = PropExpr , "∧" , PropExpr ;
+Negation       = "¬" , PropExpr ;
+Identifier     = Letter , { Letter | "_" } ;
