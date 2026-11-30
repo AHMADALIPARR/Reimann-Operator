@@ -88,7 +88,7 @@ Cutoff ← { 2⋆(63-𝕩) }
 Admissible ← {
   l ← 𝕨 ⋄ v ← 𝕩
   c ← Cutoff l
-  (0 = ≢⊑v) ⊑ ⟨1, (c ≥ ⌈´ (1⊑v))⟩
+  (0 = ≢⊑v) ⊑ ⟨(c ≥ ⌈´ (1⊑v)), 1⟩
 }
 # Zero-padding embedding l -> l+1: returns ⟨admissible?, vector⟩.
 # The vector is unchanged when admissible; otherwise the flag is 0
