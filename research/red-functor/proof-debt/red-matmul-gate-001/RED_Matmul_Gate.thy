@@ -17,13 +17,26 @@ lemma tokenInv_involutive: "x < 9 ==> tokenInv (tokenInv x) = x"
   by (simp add: tokenInv_def)
 
 lemma tokenInv_fixed: "x < 9 ==> (tokenInv x = x) = (x = 4)"
-  by (simp add: tokenInv_def) (linarith)
+  by (simp add: tokenInv_def; presburger)
 
-(* Matmul index bound *)
+(* Matmul index bound: PROVED (was failing: simp + linarith cannot
+   close the nonlinear product i * K + k < M * K).
+   Arithmetic verified by Z3 first: the negation is UNSAT (QF_NIA).
+   Proof: i*K + k < i*K + K = (i+1)*K \<le> M*K. *)
 lemma matmul_index_bound:
+  fixes i k K M :: nat
   assumes "i < M" "k < K" "M > 0" "K > 0"
   shows "i * K + k < M * K"
-  using assms by (simp add: less_imp_le_nat) (linarith)
+proof -
+  have h1: "i * K + k < i * K + K" using assms(2) by presburger
+  have h2: "i * K + K = (i + 1) * K" by (simp add: algebra_simps)
+  have h3: "(i + 1) * K \<le> M * K"
+  proof (rule mult_le_mono)
+    show "i + 1 \<le> M" using assms(1) by simp
+    show "K \<le> K" by simp
+  qed
+  show "i * K + k < M * K" using h1 h2 h3 by presburger
+qed
 
 (* Grade sign *)
 definition grade_sign :: "nat => int" where
@@ -44,11 +57,11 @@ definition orbitRep :: "nat => nat" where
   "orbitRep x = (if x <= 8 - x then x else 8 - x)"
 
 lemma orbitRep_involutive: "x < 9 ==> orbitRep (tokenInv x) = orbitRep x"
-  by (simp add: orbitRep_def tokenInv_def) (linarith)
+  by (simp add: orbitRep_def tokenInv_def)
 
 (* Gate *)
 theorem gate_closed:
-  "debt_after >= debt_before &
+  "debt_after >= debt_before \<and>
    (ALL x. x < 9 --> tokenInv (tokenInv x) = x)"
   by (auto simp: debt_non_decreasing tokenInv_involutive)
 

@@ -7,6 +7,6 @@ MatMul ← +˝∘×⎉1‿∞
 ShapeOK ← { (1⊑≢𝕨) ≡ ⊑≢𝕩 }
 
 # Example
-A ← 2‿3 ⥊ ↕6
-B ← 3‿2 ⥊ ↕6
-C ← A MatMul B
+a ← 2‿3 ⥊ ↕6
+b ← 3‿2 ⥊ ↕6
+c ← a MatMul b

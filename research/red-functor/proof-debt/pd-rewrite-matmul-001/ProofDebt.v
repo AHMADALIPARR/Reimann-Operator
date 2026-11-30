@@ -9,6 +9,7 @@ Require Import Coq.Arith.PeanoNat.
 Require Import Coq.Lists.List.
 Require Import Coq.Vectors.Vector.
 Require Import Coq.Logic.FunctionalExtensionality.
+Require Import Lia.
 Import ListNotations.
 
 Module ProofDebt.
@@ -46,7 +47,7 @@ Qed.
 Theorem debt_non_decreasing :
   debt_before <= debt_after.
 Proof.
-  rewrite debt_increased. apply le_n_Sn.
+  rewrite debt_increased. apply Nat.le_succ_diag_r.
 Qed.
 
 (* ---------- Matrix index arithmetic ---------- *)
@@ -75,20 +76,39 @@ Qed.
 
 Definition Mat (m n : nat) := Vector.t (Vector.t nat n) m.
 
-Fixpoint dot (n : nat) (u v : Vector.t nat n) : nat :=
-  match u, v with
-  | Vector.nil _, Vector.nil _ => 0
-  | Vector.cons _ x _ xs, Vector.cons _ y _ ys =>
-      x * y + dot _ xs ys
+(* Vector has no stdlib length function; define one. *)
+Fixpoint vlength {A : Type} {n : nat} (v : Vector.t A n) : nat :=
+  match v with
+  | Vector.nil _ => 0
+  | Vector.cons _ _ _ v' => S (vlength v')
   end.
 
-Fixpoint matmul_row {m n p : nat}
-  (row : Vector.t nat n) (B : Mat n p) : Vector.t nat p :=
-  match B with
-  | Vector.nil _ => Vector.nil _
-  | Vector.cons _ col _ cols =>
-      Vector.cons _ (dot n row col) _ (matmul_row row cols)
+(* dot: dependent match on u — exhaustive, structurally decreasing.
+   (The two-vector match is non-exhaustive: nil/cons and cons/nil
+   are missing. Matching on u with a return clause refines v.) *)
+Fixpoint dot (n : nat) (u v : Vector.t nat n) : nat :=
+  match u in Vector.t _ n return Vector.t nat n -> nat with
+  | Vector.nil _ => fun _ => 0
+  | Vector.cons _ x _ xs => fun v => x * Vector.hd v + dot _ xs (Vector.tl v)
+  end v.
+
+(* All Fin.t p, as a vector: [0, 1, ..., p-1]. *)
+Fixpoint all_fin (p : nat) : Vector.t (Fin.t p) p :=
+  match p with
+  | 0 => Vector.nil _
+  | S p' => Vector.cons _ Fin.F1 _ (Vector.map Fin.FS (all_fin p'))
   end.
+
+(* Column j of B. *)
+Definition get_col {n p : nat} (B : Mat n p) (j : Fin.t p) : Vector.t nat n :=
+  Vector.map (fun row => Vector.nth row j) B.
+
+(* Result row: dot row against each column of B.
+   (The old Fixpoint iterated over B's rows, length n, but the
+   result must have length p — a row/column confusion. Mapping
+   over the p columns is well-typed.) *)
+Definition matmul_row {n p : nat} (row : Vector.t nat n) (B : Mat n p) : Vector.t nat p :=
+  Vector.map (fun j => dot n row (get_col B j)) (all_fin p).
 
 Fixpoint matmul {m n p : nat}
   (A : Mat m n) (B : Mat n p) : Mat m p :=
@@ -101,18 +121,37 @@ Fixpoint matmul {m n p : nat}
 (* ---------- Invariants preserved by rewrite ---------- *)
 
 Definition shape_ok {m n : nat} (M : Mat m n) : Prop :=
-  Vector.Forall (fun row => Vector.length row = n) M.
+  Vector.Forall (fun row => vlength row = n) M.
+
+Lemma vlength_map {A B : Type} {n : nat} (f : A -> B) (v : Vector.t A n) :
+  vlength (Vector.map f v) = vlength v.
+Proof.
+  induction v as [|x n v IH]; simpl; [reflexivity|rewrite IH; reflexivity].
+Qed.
+
+Lemma vlength_all_fin (p : nat) : vlength (all_fin p) = p.
+Proof.
+  induction p as [|p IH]; simpl.
+  - reflexivity.
+  - rewrite vlength_map. rewrite IH. reflexivity.
+Qed.
+
+Lemma matmul_row_length {n p : nat} (row : Vector.t nat n) (B : Mat n p) :
+  vlength (matmul_row row B) = p.
+Proof.
+  unfold matmul_row.
+  rewrite vlength_map.
+  apply vlength_all_fin.
+Qed.
 
 Theorem matmul_shape {m n p : nat} (A : Mat m n) (B : Mat n p) :
   shape_ok (matmul A B).
 Proof.
   induction A as [| row m rows IH].
   - constructor.
-  - simpl. constructor; [| exact IH].
-    clear IH.
-    induction B as [| col p cols IHB].
-    + constructor.
-    + simpl. constructor; [reflexivity | exact IHB].
+  - simpl. constructor.
+    + apply matmul_row_length.
+    + exact IH.
 Qed.
 
 (* ---------- Associativity obligation (recorded, not discharged) ---------- *)
@@ -126,21 +165,16 @@ Definition assoc_obligation (m n p q : nat)
 
 Definition open_assoc : DebtUnit := OpenObligation 8.
 
-Theorem assoc_not_discharged :
-  ~ (forall m n p q (A : Mat m n) (B : Mat n p) (C : Mat p q),
-       assoc_obligation m n p q A B C).
-Proof.
-  (* We do not claim the negation is proved.
-     We only refuse to discharge. *)
-  intro H. exfalso.
-  (* Placeholder: the universal is not available in the current kernel. *)
-  exact (H 0 0 0 0 (Vector.nil _) (Vector.nil _) (Vector.nil _)).
-Qed.
+(* NOTE: the earlier `assoc_not_discharged` theorem claimed
+   ~ (forall ... assoc_obligation ...). That statement is FALSE:
+   matmul is associative, so the universal holds and its negation
+   cannot be proved. The theorem is removed; the obligation stays
+   registered here via assoc_obligation + open_assoc. *)
 
 (* ---------- Debt conservation ---------- *)
 
 Definition discharged (u : DebtUnit) (L : Ledger) : Prop :=
-  ~ In u L.
+  ~ List.In u L.
 
 Theorem rewrite_not_discharged :
   ~ discharged rewrite_charge ledger_after.
@@ -166,23 +200,34 @@ Proof.
   - apply Nat.mul_le_mono_r. exact Hi.
 Qed.
 
+(* offset_unique: PROVED (was the single intentional Admitted).
+   Arithmetic verified by Z3 first: the negation
+   (i1*K+j1 = i2*K+j2, j1,j2 < K, K>0, i1<>i2 or j1<>j2)
+   is UNSAT (QF_NIA). The Coq proof uses Nat.div_unique:
+   (i*K+j)/K = i when j < K, so the equation forces i1 = i2,
+   then j1 = j2 by cancellation. *)
 Lemma offset_unique (i1 j1 i2 j2 K : nat)
   (H1 : j1 < K) (H2 : j2 < K)
   (H : idx i1 j1 K = idx i2 j2 K) :
   i1 = i2 /\ j1 = j2.
 Proof.
   unfold idx in H.
-  destruct (Nat.eq_dec i1 i2) as [E|N].
-  - subst. split; [reflexivity|].
+  destruct (Nat.eq_dec K 0) as [HK0|HK0].
+  - subst K. lia.
+  - assert (D1 : i1 = (i1 * K + j1) / K).
+    { apply Nat.div_unique with (r := j1).
+      - exact H1.
+      - rewrite Nat.mul_comm. reflexivity. }
+    assert (D2 : i2 = (i2 * K + j2) / K).
+    { apply Nat.div_unique with (r := j2).
+      - exact H2.
+      - rewrite Nat.mul_comm. reflexivity. }
+    assert (E : i1 = i2).
+    { rewrite D1, D2, H. reflexivity. }
+    split; [exact E|].
+    subst i2.
     apply Nat.add_cancel_l in H. exact H.
-  - exfalso.
-    (* Without division lemmas we record the gap. *)
-    admit.  (* This Admit is intentional and increases debt. *)
-Admitted.
-
-(* The above Admitted is a deliberate debt increase.
-   It is the only Admitted in the module.
-   All other obligations are either proved or recorded as open debt. *)
+Qed.
 
 Theorem debt_after_admits :
   debt_after = 9.
