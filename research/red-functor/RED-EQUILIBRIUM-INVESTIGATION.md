@@ -146,4 +146,12 @@ applies ONLY at the regular nonzero equilibria.
   NOT the zero state, unless the singular DAE structure at 0 is
   separately resolved.
 
+## Related work
+
+- [sovereign-finance](https://github.com/AHMADALIPARR/sovereign-finance) —
+  exact monetary arithmetic (Q), double-entry accounting, settlement
+  conservation, and no-arbitrage identities (Coq, KCL, Haskell, Z3).
+  The mathematical concepts are cloned into this repository at
+  `research/red-functor/sovereign-finance/`.
+
 **Recorded:** 2026-11-29.
