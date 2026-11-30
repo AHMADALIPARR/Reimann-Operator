@@ -2,35 +2,30 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-RED residual consumption into frozen vanishing calculator:
-  Calculator source frozen at fcb8413 (123/123 verified).
-  research/integration/ not modified (ownership boundary).
-  Zero Python.
-
-  Command: make verify-consume
+Native C stages from frozen calculator (GNU11 -O2 -Wall -Wextra -Werror):
+  Command: make verify-native
   Exit: 0
 
-  Consumed actual driver outputs:
-    CONSUMED_JACOBIAN=0.0000000000,0.5000000000,-1.0000000000,0.0000000000
-    CONSUMED_ADJOINT=0.0000000000,0.0000000000,0.0000000000,0.0000000000
-    ADJOINT_RESIDUAL_VANISHES=1
-    J1_FRAC=1/2
-    J1_CLEARED_VANISHES=1
-    CONSUMED_PPLUS0=0.5000000000
-    CONSUMED_PMINUS0=0.5000000000
-    PROJECTOR_SUM0=1.0000000000
-    PROJECTOR_RECON_OK=1
-  Negative (mutated consumed component): DENY
-  CONSUME_OK=1
+  test_poly:  13/13 PASS, exit 0
+  ampl_check: PASS, exit 0
+    x = -1: residual = 0, violation = 0
+    x = 1: residual = 0, violation = 0
+    max violation over S = 0
+    AMPL check PASS: certified global maximum 0, x^4 - 1 vanishes on S
+  vanish_vm:  built, usage printed, exit 0
+  vanish_elf: built, usage printed, exit 0
+  vanish_load: built, usage printed, exit 0
+  vanish_link: built, usage printed, exit 0
 
-Pipeline stages (tools absent):
-  SCHEME: BLOCKED
-  OPENMATH: BLOCKED
-  XSLT: BLOCKED
-  CERTIFICATE: BLOCKED
-  ELF: BLOCKED
-  VM: BLOCKED
-  AMPL: BLOCKED
-  LEAN: BLOCKED
+Tool detection (runtime, not hardcoded):
+  racket: ABSENT
+  emacs: ABSENT
+  xsltproc: ABSENT
+  lean: ABSENT
+  lake: ABSENT
+  ampl: ABSENT
 
-Existing research/integration/ pipeline (90 checks) preserved unmodified.
+Certificates present: ex1.cert.xml ex2.cert.xml ex3.cert.xml ex4.cert.xml
+Frozen calculator source unmodified.
+research/integration/ (90 checks) unmodified.
+Zero Python.

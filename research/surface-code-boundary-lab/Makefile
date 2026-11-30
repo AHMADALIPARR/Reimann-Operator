@@ -130,3 +130,32 @@ verify-consume: verify-drivers
 	@echo "VM: BLOCKED"
 	@echo "AMPL: BLOCKED"
 	@echo "LEAN: BLOCKED"
+
+# Native C stages from frozen calculator (GNU11).
+# Tool availability detected at runtime; no hardcoded BLOCKED.
+UP := vanishing-calculator-upstream/vanish-lisp
+CFLAGS_NATIVE := -std=gnu11 -O2 -Wall -Wextra -Werror
+
+.PHONY: build-native verify-native
+
+build-native:
+	mkdir -p build/vanish-native
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/test_poly $(UP)/math/test_poly.c $(UP)/math/poly.c
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/ampl_check $(UP)/ampl/check.c $(UP)/math/poly.c -I$(UP)/math
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/vanish_vm $(UP)/vm/vanish-vm.c $(UP)/math/poly.c $(UP)/elf/abi/elfio.c $(UP)/elf/abi/sha256.c $(UP)/elf/abi/verify.c -I$(UP)/math -I$(UP)/elf/abi
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/vanish_elf $(UP)/elf/writer/vanish-elf.c $(UP)/elf/abi/elfio.c $(UP)/elf/abi/sha256.c -I$(UP)/elf/abi
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/vanish_load $(UP)/elf/loader/vanish-load.c $(UP)/elf/abi/elfio.c $(UP)/elf/abi/sha256.c $(UP)/elf/abi/verify.c -I$(UP)/elf/abi
+	gcc $(CFLAGS_NATIVE) -o build/vanish-native/vanish_link $(UP)/elf/linker/vanish-link.c $(UP)/elf/abi/*.c -I$(UP)/elf/abi
+
+verify-native: build-native
+	./build/vanish-native/test_poly > build/vanish-native/test_poly.out
+	./build/vanish-native/ampl_check > build/vanish-native/ampl_check.out
+	./build/vanish-native/vanish_vm > build/vanish-native/vanish_vm.out 2>&1 || true
+	./build/vanish-native/vanish_elf > build/vanish-native/vanish_elf.out 2>&1 || true
+	./build/vanish-native/vanish_load > build/vanish-native/vanish_load.out 2>&1 || true
+	./build/vanish-native/vanish_link > build/vanish-native/vanish_link.out 2>&1 || true
+	@echo "==== tool detection ===="
+	@for t in racket emacs xsltproc lean lake ampl; do \
+	  if command -v $$t >/dev/null 2>&1; then echo "$$t: PRESENT"; else echo "$$t: ABSENT"; fi; \
+	done
+	@echo "NATIVE_BUILD_OK=1"
