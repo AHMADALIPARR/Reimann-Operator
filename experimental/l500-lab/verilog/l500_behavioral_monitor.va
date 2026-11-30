@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
+// Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
+// Experimental Recursive Proof Laboratory — L500+
+// Verilog-A behavioral verification monitor.
+// Not claimed synthesizable. Voltage thresholds and clock-triggered sampling.
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module l500_behavioral_monitor (
+    input electrical clk,
+    input electrical reset,
+    input electrical auth_valid,
+    input electrical temporal_valid,
+    input electrical vm_valid,
+    input electrical accounting_valid,
+    input electrical entropy_valid,
+    output electrical admission,
+    output electrical state_obs
+);
+
+parameter real VTH = 0.5;          // voltage threshold for logical 1
+parameter real VDD = 1.0;
+
+real clk_val, rst_val, auth, temp, vm, acc, ent;
+integer admitted;
+
+analog begin
+    @(cross(V(clk) - VTH, +1)) begin
+        clk_val = V(clk);
+        rst_val = V(reset);
+        auth = V(auth_valid);
+        temp = V(temporal_valid);
+        vm = V(vm_valid);
+        acc = V(accounting_valid);
+        ent = V(entropy_valid);
+
+        if (rst_val > VTH) begin
+            admitted = 0;
+        end else begin
+            admitted = (auth > VTH) && (temp > VTH) && (vm > VTH) &&
+                       (acc > VTH) && (ent > VTH);
+        end
+
+        V(admission) <+ admitted ? VDD : 0.0;
+        V(state_obs) <+ admitted ? 1.0 : 0.0;
+    end
+end
+
+endmodule
