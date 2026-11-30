@@ -40,11 +40,11 @@
   SF-025 42/12/30 (QAL + ParrPapers provable fragments; the 30 open
   are the C/Matrix/R items, 3 email sorries, 7 True placeholders,
   parr_conjecture, 3 jacobian statements, and the as-stated R forms
-  of the 3 Nat restatements); SF-026 76/68/8 (Mythos 33 field-value
-  identities + SnapKitty 12 + Boole 16 + 2 helpers + Prolog 5
-  settled; the 8 open are the Mythos trust scalar, gate_entropy_zero
+  of the 3 Nat restatements); SF-026 76/69/7 (Mythos 33 field-value
+  identities + SnapKitty 12 + Boole 16 + 2 helpers + Prolog 6
+  settled; the 7 open are the Mythos trust scalar, gate_entropy_zero
   and trace_symmetry as stated (both contradicted), the general
-  Huntington and FTS56 forms, and 3 Prolog defects).
+  Huntington and FTS56 forms, and 2 Prolog defects).
 *)
 
 From Coq Require Import QArith Qring List String.
@@ -320,7 +320,7 @@ Definition sf026_obligations : list obligation :=
   ; ("BooleE7GKN FTS56 general CommRing Units form", false)
   ; ("Prolog thermal_window_ordered undefined thermal_window/2", false)
   ; ("Prolog five_pass undefined artifact/1", false)
-  ; ("Prolog prime_seal_32 fact false value", false)
+  ; ("Prolog prime_seal_32 fact true value", true)
   ].
 
 Theorem sf026_opened :
@@ -328,11 +328,11 @@ Theorem sf026_opened :
 Proof. vm_compute. reflexivity. Qed.
 
 Theorem sf026_settled :
-  (debt_settled sf026_obligations == 68)%Q.
+  (debt_settled sf026_obligations == 69)%Q.
 Proof. vm_compute. reflexivity. Qed.
 
 Theorem sf026_outstanding :
-  (debt_outstanding sf026_obligations == 8)%Q.
+  (debt_outstanding sf026_obligations == 7)%Q.
 Proof. vm_compute. reflexivity. Qed.
 
 Print Assumptions debt_conservation.

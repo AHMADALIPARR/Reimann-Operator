@@ -4,9 +4,11 @@
 %
 % Run by verify.sh: swipl -s prolog/checks.pl -g run_checks -t halt
 % (from the prolog/ directory). Exits 0 iff every working check passes.
-% The three KNOWN-BROKEN items are documented defects, not failures:
+% The two KNOWN-BROKEN items are documented defects, not failures:
 % they are printed as KNOWN-BROKEN lines and never fail the run. They
 % are tracked as open items in audit/proof-debt.jsonl (SF-026).
+% (A third, prime_seal_32, was fixed 2026-11-30: the fact now states the
+% true product and is checked as a PASS below.)
 :- use_module(snapkitty_proofs).
 
 :- dynamic failures/1.
@@ -83,14 +85,10 @@ run_checks :-
     expect_error('five_pass calls undefined artifact/1',
         snapkitty_proofs:five_pass(_),
         error(existence_error(procedure, snapkitty_proofs:artifact/1), _)),
-    % KNOWN-BROKEN 3: the prime_seal_32 fact states the false value.
+    % prime_seal_32 fact states the true product (fixed 2026-11-30).
     snapkitty_proofs:prime_seal_32(Fact),
     product_list(L, True),
-    (   Fact =\= True
-    ->  format('KNOWN-BROKEN: prime_seal_32 fact ~w is false; true product ~w~n', [Fact, True])
-    ;   format('FAIL: prime_seal_32 fact unexpectedly equals true product~n'),
-        retract(failures(N)), N1 is N + 1, assertz(failures(N1))
-    ),
+    check('prime_seal_32 fact equals true product', Fact =:= True),
     failures(N),
     (   N =:= 0
     ->  format('PROLOG: PASS~n'), halt(0)
