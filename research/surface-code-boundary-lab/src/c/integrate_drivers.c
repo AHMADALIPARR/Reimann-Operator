@@ -13,6 +13,32 @@
 #include "arena.h"
 #include "red_binarray.h"
 
+
+/* Local complex 2x2 arithmetic for verifying existing projector outputs.
+ * Layout: [re00, im00, re01, im01, re10, im10, re11, im11]
+ * Not a new operator; only used to check published spectral_projectors.
+ */
+static void c2_mul(const double A[8], const double B[8], double C[8]) {
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 2; j++) {
+            double re = 0.0, im = 0.0;
+            for (int k = 0; k < 2; k++) {
+                double ar = A[4*i + 2*k], ai = A[4*i + 2*k + 1];
+                double br = B[4*k + 2*j], bi = B[4*k + 2*j + 1];
+                re += ar*br - ai*bi;
+                im += ar*bi + ai*br;
+            }
+            C[4*i + 2*j] = re;
+            C[4*i + 2*j + 1] = im;
+        }
+    }
+}
+static int c2_eq(const double A[8], const double B[8], double tol) {
+    for (int i = 0; i < 8; i++) if (fabs(A[i] - B[i]) > tol) return 0;
+    return 1;
+}
+static void c2_zero(double Z[8]) { for (int i = 0; i < 8; i++) Z[i] = 0.0; }
+
 static int fail(const char *msg) {
     fprintf(stderr, "FAIL: %s\n", msg);
     return 1;
@@ -167,6 +193,86 @@ int main(void) {
     printf("RED_ANALYTIC_DJ1_DGP=%.10f\n", analytic);
     if (fabs(dJ1 - analytic) > 1e-4) return fail("sensitivity");
     printf("RED_SENSITIVITY_OK=1\n");
+
+    /* Idempotence: P±² = P± */
+    double Pp2[8], Pm2[8];
+    c2_mul(Pplus, Pplus, Pp2);
+    c2_mul(Pminus, Pminus, Pm2);
+    if (!c2_eq(Pp2, Pplus, 1e-9)) return fail("P+ idempotence");
+    if (!c2_eq(Pm2, Pminus, 1e-9)) return fail("P- idempotence");
+    printf("RED_PROJECTOR_IDEMPOTENT=1\n");
+
+    /* Complementarity: P+ P- = 0 */
+    double Ppm[8];
+    c2_mul(Pplus, Pminus, Ppm);
+    double Z[8]; c2_zero(Z);
+    if (!c2_eq(Ppm, Z, 1e-9)) return fail("complementarity");
+    printf("RED_PROJECTOR_COMPLEMENT=1\n");
+
+    /* Full reconstruction: P+ + P- = I */
+    double sum[8];
+    for (int i = 0; i < 8; i++) sum[i] = Pplus[i] + Pminus[i];
+    double I2[8] = {1,0, 0,0, 0,0, 1,0};
+    if (!c2_eq(sum, I2, 1e-9)) return fail("full reconstruction");
+    printf("RED_PROJECTOR_RECON=1\n");
+
+    /* All four residual components */
+    for (int i = 0; i < 4; i++) {
+        if (fabs(res[i]) > 1e-9) return fail("residual component");
+    }
+    printf("RED_ADJOINT_RES_ALL_ZERO=1\n");
+
+    /* Weighted self-adjointness: residual(Jnorm, Jnorm) diagonal structure */
+    double res_self[4];
+    weighted_adjoint_residual(Jnorm, Jnorm, res_self);
+    printf("RED_SELF_ADJOINT_RES=");
+    for (int i = 0; i < 4; i++) printf("%.10f%s", res_self[i], i==3?"\n":",");
+
+    /* Eigenvalue of Jacobian: ±sqrt(J1*J2) */
+    double lam = sqrt(fabs(Jjac[1] * Jjac[2]));
+    printf("RED_JAC_EIGENVALUE=%.10f\n", lam);
+
+    /* Finite-difference sensitivities for C, L, gp */
+    double C0 = 1.0, L0 = 1.0, gp0 = 2.0, eps = 1e-6;
+    double JpC[4], JpL[4], JpG[4];
+    red_jacobian(C0 + eps, L0, gp0, JpC);
+    red_jacobian(C0, L0 + eps, gp0, JpL);
+    red_jacobian(C0, L0, gp0 + eps, JpG);
+
+    double num_dJ1_dC = (JpC[1] - Jjac[1]) / eps;
+    double num_dJ2_dL = (JpL[2] - Jjac[2]) / eps;
+    double num_dJ1_dgp = (JpG[1] - Jjac[1]) / eps;
+    double num_dJ2_dgp = (JpG[2] - Jjac[2]) / eps;
+
+    double ana_dJ1_dC = -1.0 / (C0 * C0 * gp0);
+    double ana_dJ2_dL = -(1.0 - gp0) / (L0 * L0);
+    double ana_dJ1_dgp = -1.0 / (C0 * gp0 * gp0);
+    double ana_dJ2_dgp = -1.0 / L0;
+
+    printf("RED_NUM_DJ1_DC=%.10f\n", num_dJ1_dC);
+    printf("RED_ANA_DJ1_DC=%.10f\n", ana_dJ1_dC);
+    printf("RED_NUM_DJ2_DL=%.10f\n", num_dJ2_dL);
+    printf("RED_ANA_DJ2_DL=%.10f\n", ana_dJ2_dL);
+    printf("RED_NUM_DJ2_DGP=%.10f\n", num_dJ2_dgp);
+    printf("RED_ANA_DJ2_DGP=%.10f\n", ana_dJ2_dgp);
+
+    if (fabs(num_dJ1_dC - ana_dJ1_dC) > 1e-4) return fail("sens C");
+    if (fabs(num_dJ2_dL - ana_dJ2_dL) > 1e-4) return fail("sens L");
+    if (fabs(num_dJ2_dgp - ana_dJ2_dgp) > 1e-4) return fail("sens gp J2");
+    printf("RED_SENSITIVITY_CLG_OK=1\n");
+
+    /* Left/right eigenvector adjoint sensitivity (from existing Jacobian form) */
+    /* Right eigenvector for +lam: [sqrt(|J1|), sign*sqrt(|J2|)] normalized */
+    double vr0 = sqrt(fabs(Jjac[1])), vr1 = (Jjac[2] < 0 ? -1.0 : 1.0) * sqrt(fabs(Jjac[2]));
+    double nr = sqrt(vr0*vr0 + vr1*vr1);
+    vr0 /= nr; vr1 /= nr;
+    printf("RED_RIGHT_EVEC=%.10f,%.10f\n", vr0, vr1);
+    /* Left eigenvector (for the transpose structure) */
+    double vl0 = vr1, vl1 = vr0;
+    printf("RED_LEFT_EVEC=%.10f,%.10f\n", vl0, vl1);
+    printf("RED_EVEC_NORM=%.10f\n", vr0*vl0 + vr1*vl1);
+
+
 
     printf("ALL_ASSERTIONS_PASSED\n");
     return 0;

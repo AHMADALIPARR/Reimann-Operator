@@ -70,6 +70,11 @@ verify-drivers: build-drivers
 	grep -q "RED_PROJECTOR_SUM_OK=1" build/drivers.out
 	grep -q "RED_SENSITIVITY_OK=1" build/drivers.out
 	grep -q "RED_ADJOINT_RES=0.0000000000,0.0000000000,0.0000000000,0.0000000000" build/drivers.out
+	grep -q "RED_PROJECTOR_IDEMPOTENT=1" build/drivers.out
+	grep -q "RED_PROJECTOR_COMPLEMENT=1" build/drivers.out
+	grep -q "RED_PROJECTOR_RECON=1" build/drivers.out
+	grep -q "RED_ADJOINT_RES_ALL_ZERO=1" build/drivers.out
+	grep -q "RED_SENSITIVITY_CLG_OK=1" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:

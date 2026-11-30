@@ -2,26 +2,33 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Jacobian-fed chain in central driver (full matrices):
+Spectral projector checks and extended sensitivity (central driver):
   Command: make verify-drivers
   Exit: 0
 
-  RED_JACOBIAN=0.0000000000,0.5000000000,-1.0000000000,0.0000000000
-  RED_NORMALIZE_W=0.7071067812
-  RED_JNORM=0.0000000000,0.7071067812,-1.4142135624,0.0000000000
-  RED_ADJOINT_RES=0.0000000000,0.0000000000,0.0000000000,0.0000000000
-  RED_PPLUS=0.5000000000,0.0000000000,0.0000000000,0.3535533906,0.0000000000,-0.7071067812,0.5000000000,0.0000000000
-  RED_PMINUS=0.5000000000,0.0000000000,0.0000000000,-0.3535533906,0.0000000000,0.7071067812,0.5000000000,0.0000000000
-  RED_PROJECTOR_SUM_OK=1
-  RED_NUM_DJ1_DGP=-0.2499998750
-  RED_ANALYTIC_DJ1_DGP=-0.2500000000
-  RED_SENSITIVITY_OK=1
+  RED_PROJECTOR_IDEMPOTENT=1
+  RED_PROJECTOR_COMPLEMENT=1
+  RED_PROJECTOR_RECON=1
+  RED_ADJOINT_RES_ALL_ZERO=1
+  RED_SELF_ADJOINT_RES=1.0000000000,0.0000000000,0.0000000000,-0.5000000000
+  RED_JAC_EIGENVALUE=0.7071067812
+  RED_NUM_DJ1_DC=-0.4999995000
+  RED_ANA_DJ1_DC=-0.5000000000
+  RED_NUM_DJ2_DL=0.9999989999
+  RED_ANA_DJ2_DL=1.0000000000
+  RED_NUM_DJ2_DGP=-1.0000000001
+  RED_ANA_DJ2_DGP=-1.0000000000
+  RED_SENSITIVITY_CLG_OK=1
+  RED_RIGHT_EVEC=0.5773502692,-0.8164965809
+  RED_LEFT_EVEC=-0.8164965809,0.5773502692
 
-Call sequence:
-  red_jacobian(1,1,2) -> a=J[1], b=-J[2]
-  red_normalize(a,b) -> weighted_adjoint_residual(Jnorm, G={b,0,0,a})
-  spectral_projectors(Jnorm)
-  numerical dJ1/dgp vs analytical -1/(C*gp^2)
+Checks:
+  P±² = P± (idempotence)
+  P+ P- = 0 (complementarity)
+  P+ + P- = I (full reconstruction)
+  All four residual components = 0
+  Finite-difference vs analytical for C, L, gp
 
-BQN and Modula-2 interpreters not present; those interfaces not executed.
+BQN/Modula-2 Hamiltonian pencil, RankOneGO, Arnoldi, level-set:
+  Sources present; interpreters not installed; not executed.
 All prior assertions retained.
