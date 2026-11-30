@@ -250,6 +250,63 @@ noncomputable def diagOp (s : ℝ) (hs : 1 < s) :
   LinearMap.mkContinuous (diagOpLinear s hs) 1
     (fun ψ => by simpa using diagOp_norm_le s hs ψ)
 
+/-! ## Section 4: Finite-rank approximation D_(s,N) -/
+
+/-- Truncated kernel: K(s,n) for n < N, 0 otherwise. -/
+noncomputable def diagKernelFin (s : ℝ) (N : ℕ) (n : ℕ) : ℝ :=
+  if n < N then diagKernel s n else 0
+
+/-- Pointwise bound for the truncated kernel: ‖K_fin ψ‖^2 ≤ ‖ψ‖^2. -/
+theorem diagKernelFin_norm_sq_le (s : ℝ) (hs : 1 < s) (N : ℕ) (ψ : L2Nat) (n : ℕ) :
+    ‖(diagKernelFin s N n : ℂ) * ψ n‖ ^ (2 : ℝ) ≤ ‖ψ n‖ ^ (2 : ℝ) := by
+  unfold diagKernelFin
+  by_cases h : n < N
+  · rw [if_pos h]
+    exact diagKernel_norm_sq_le s hs ψ n
+  · rw [if_neg h]
+    simp
+
+/-- FINITE_RANK_APPROXIMATION (linear map): D_(s,N) as a linear map. -/
+noncomputable def diagOpFinLinear (s : ℝ) (hs : 1 < s) (N : ℕ) :
+    L2Nat →ₗ[ℂ] L2Nat where
+  toFun ψ := ⟨fun n => (diagKernelFin s N n : ℂ) * ψ n, by
+    apply memℓp_gen
+    show Summable fun i => ‖(diagKernelFin s N i : ℂ) * ψ i‖ ^ (2 : ℝ)
+    apply Summable.of_nonneg_of_le (f := fun n => ‖ψ n‖ ^ (2 : ℝ))
+    · intro n
+      positivity
+    · intro n
+      exact diagKernelFin_norm_sq_le s hs N ψ n
+    · exact L2Nat_summable_norm_sq ψ⟩
+  map_add' ψ φ := by
+    apply Subtype.ext
+    funext n
+    show (diagKernelFin s N n : ℂ) * (ψ n + φ n)
+      = (diagKernelFin s N n : ℂ) * ψ n + (diagKernelFin s N n : ℂ) * φ n
+    rw [mul_add]
+  map_smul' c ψ := by
+    apply Subtype.ext
+    funext n
+    show (diagKernelFin s N n : ℂ) * (c * ψ n)
+      = c * ((diagKernelFin s N n : ℂ) * ψ n)
+    rw [mul_left_comm]
+
+/-- ‖D_(s,N) ψ‖ ≤ ‖ψ‖. -/
+theorem diagOpFin_norm_le (s : ℝ) (hs : 1 < s) (N : ℕ) (ψ : L2Nat) :
+    ‖diagOpFinLinear s hs N ψ‖ ≤ ‖ψ‖ := by
+  have h2 : (0:ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  have hD := L2Nat_summable_norm_sq (diagOpFinLinear s hs N ψ)
+  have hψ := L2Nat_summable_norm_sq ψ
+  rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) h2,
+    lp.norm_rpow_eq_tsum h2, lp.norm_rpow_eq_tsum h2]
+  exact hD.tsum_le_tsum (fun n => diagKernelFin_norm_sq_le s hs N ψ n) hψ
+
+/-- The truncated diagonal operator as a continuous linear map. -/
+noncomputable def diagOpFin (s : ℝ) (hs : 1 < s) (N : ℕ) :
+    L2Nat →L[ℂ] L2Nat :=
+  LinearMap.mkContinuous (diagOpFinLinear s hs N) 1
+    (fun ψ => by simpa using diagOpFin_norm_le s hs N ψ)
+
 end Gate3B
 end PrimeGas
 end ReimannOperatorChecked
@@ -271,3 +328,5 @@ end ReimannOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.L2Nat_summable_norm_sq
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernel_norm_sq_le
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_norm_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernelFin_norm_sq_le
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOpFin_norm_le
