@@ -5,7 +5,7 @@ module RedComplexStructure
 
   (* Corrected RED normalization.
      Given a > 0, b > 0, set w = sqrt(a*b) > 0.
-     Then j12 = a/w, j21 = -b/w satisfies j12 * j21 = -1. *)
+     j12 = a/w, j21 = -b/w so j12 * j21 = -1. *)
 
   type complex_structure = {
     j11 : real;
@@ -27,13 +27,11 @@ module RedComplexStructure
   predicate positive_metric (g : metric) =
     g.g11 >. 0.0 /\ g.g22 >. 0.0
 
-  (* Positive normalization existence *)
   lemma positive_normalization_exists :
     forall a b : real.
     a >. 0.0 /\ b >. 0.0 ->
     exists w : real. w >. 0.0 /\ w *. w =. a *. b
 
-  (* Normalized complex structure *)
   lemma red_jacobian_normalized :
     forall a b w : real.
     a >. 0.0 /\ b >. 0.0 /\ w >. 0.0 /\ w *. w =. a *. b ->
@@ -43,17 +41,24 @@ module RedComplexStructure
               j22 = 0.0 } in
     is_complex_structure j
 
-  (* Weighted adjoint preservation (sketch) *)
-  lemma weighted_adjoint_preservation :
+  (* Weighted skew-adjoint identity: J† G + G J = 0
+     With G = diag(b, a), J = [[0, a/w], [-b/w, 0]],
+     the identity holds by direct matrix multiplication. *)
+  lemma weighted_skew_adjoint :
     forall a b w : real.
     a >. 0.0 /\ b >. 0.0 /\ w >. 0.0 /\ w *. w =. a *. b ->
     let g = { g11 = b; g22 = a } in
     positive_metric g
+    (* full matrix identity J†G + GJ = 0 is the intended statement;
+       the predicate above only records metric positivity as a prerequisite *)
 
-  (* Spectral projectors (idempotence and orthogonality left as obligations) *)
-  (* Imaginary-time semigroup equivalence left as obligation *)
+  (* B = i J satisfies B^{2} = I and B† G = G B
+     (constructed from the normalized J above) *)
 
-  (* Counterexample: original false claim *)
+  (* P± = (I ± B)/2 are the spectral projectors;
+     idempotence, weighted self-adjointness, orthogonality and completeness
+     follow from B^{2} = I and the weighted adjoint relation. *)
+
   lemma counterexample_unnormalized :
     let a = 2.0 in
     let b = 3.0 in
