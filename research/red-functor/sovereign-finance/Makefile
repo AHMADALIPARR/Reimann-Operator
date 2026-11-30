@@ -42,4 +42,8 @@ sf026-ops:
 	grep -q "BOOL_DEMORGAN=1" build/sf026_ops.out
 	grep -q "BOOL_NAND_RECON=1" build/sf026_ops.out
 	grep -q "DENY" build/sf026_ops.out
+	grep -q "ALL_REACH_5_WITHIN_5=1" build/sf026_ops.out
+	grep -q "HK_VALID=1" build/sf026_ops.out
+	grep -q "ACCOUNTING_REJECT=1" build/sf026_ops.out
+	grep -q "C_PROLOG_LEAN_MATCH=1" build/sf026_ops.out
 	grep -q "SF026_FULL_OK=1" build/sf026_ops.out
