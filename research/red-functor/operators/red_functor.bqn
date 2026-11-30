@@ -28,6 +28,15 @@
 # (9) _Arnoldi Gram-Schmidt line used `V˙`/`w˙` names (the ˙ suffix
 # is not a valid BQN name); replaced by an explicit index map.
 # (10) Line 149 `_` placeholder replaced by named jf (iteration count).
+# (11) Line 40 CDiv fixed: the unparenthesised form parsed as monadic
+# CMul and errored on any call; now 𝕨×conj(𝕩)/|𝕩|².
+# (12) CHerm replaced by an explicit element form: the old CConj˘ form
+# negated the second column instead of conjugating (CHerm diag(2,1)
+# gave diag(2,-1)) and errored for n≠2.
+# (13) SigmaMin replaced: power iteration returned sigma_max (audit:
+# diag(2,1) gave ≈2.0). Now inverse iteration on the regularised Gram
+# matrix via the new CSolve (Gaussian elimination, partial pivoting),
+# with a deterministic start-vector tilt; diag(2,1) now gives 1.
 
 # --- Complex Arithmetic Primitives ---
 cZero ← 0‿0
@@ -37,7 +46,9 @@ CConj ← ×⟜1‿¯1
 CMul  ← {⟨((⊑𝕩)×(⊑𝕨)) - ((1⊑𝕩)×(1⊑𝕨)), ((⊑𝕩)×(1⊑𝕨)) + ((1⊑𝕩)×(⊑𝕨))⟩}
 CAbs2 ← {+´ ⋆⟜2 𝕩}
 CAbs  ← {√ CAbs2 𝕩}
-CDiv  ← {(CMul CConj 𝕩) ÷ CAbs2 𝕩}
+# FIX (2026-11-29): CDiv as written parsed as monadic CMul and errored
+# on any call; parenthesised so it is 𝕨×conj(𝕩)/|𝕩|².
+CDiv  ← { (𝕨 CMul (CConj 𝕩)) ÷ CAbs2 𝕩 }
 
 # --- Complex Linear Algebra Kernels ---
 # CMatVec replaced: the pasted rank/cell form (+´˘ 𝕨 CMul˘⎉1 𝕩)
@@ -48,7 +59,19 @@ CMatVec ← {
   Elem ← { i ← 𝕩 ⋄ +´ { k ← 𝕩 ⋄ ((k⊏(i⊏a)) CMul (k⊏v)) }¨ ↕n }
   (n‿2) ⥊ ∾´ Elem¨ ↕n
 }
-CHerm   ← {CConj˘ 1‿0‿2 ⍉ 𝕩}
+# FIX (2026-11-29): CHerm as written (CConj˘ over the transposed
+# matrix) was wrong: the bound ⟨1,¯1⟩ of CConj broadcasts against the
+# wrong axis, so it negated the second column instead of conjugating
+# (e.g. CHerm [[1,2],[3,4]] gave [[1,-3],[2,-4]]; CHerm diag(2,1)
+# gave diag(2,-1)), and it errored outright for n≠2. Explicit element
+# form, verified identical to the correct Hermitian transpose on 2x2
+# and 3x3.
+CHerm   ← {
+  a ← 𝕩 ⋄ n ← ⊑≢a
+  Elem ← { i‿j ← 𝕩 ⋄ CConj (i⊏(j⊏a)) }
+  pairs ← ∾ { i ← 𝕩 ⋄ {⟨i, 𝕩⟩}¨ ↕n }¨ ↕n
+  (n‿n‿2) ⥊ ∾´ Elem¨ pairs
+}
 CMatMul ← {
   a ← 𝕨 ⋄ b ← 𝕩 ⋄ n ← ⊑≢a
   Elem ← { i‿j ← 𝕩 ⋄ +´ { k ← 𝕩 ⋄ ((k⊏(i⊏a)) CMul (j⊏(k⊏b))) }¨ ↕n }
@@ -65,20 +88,74 @@ VDot    ← {
 VNorm   ← {√ +´ CAbs2˘ 𝕩}
 VUnit   ← {𝕩 ÷ VNorm 𝕩}
 
+# --- Complex Linear Solve (Gaussian elimination, partial pivoting) ---
+# 𝕨 = A (n‿n‿2, nonsingular), 𝕩 = b (n‿2); returns x with A·x = b.
+# Callers must regularise a singular A before calling.
+# Added 2026-11-29 for the SigmaMin inverse-iteration fix below.
+CSolve ← {
+  a ← 𝕨 ⋄ b ← 𝕩 ⋄ n ← ⊑≢a
+  pairs ← ∾ { i ← 𝕩 ⋄ {⟨i, 𝕩⟩}¨ ↕n }¨ ↕n
+  Elim ← {⟨a, b, k⟩ ← 𝕩
+    mags ← { CAbs (k⊏(𝕩⊏a)) }¨ ↕n
+    tail ← k↓mags
+    p ← k + ⊑ (⟨⌈´ tail⟩ ⊐ tail)
+    # Swap rows k and p in a and b.
+    aSw ← (n‿n‿2) ⥊ ∾´ { i‿j ← 𝕩 ⋄ ((i=k) ⊑ ⟨((i=p) ⊑ ⟨j⊏(i⊏a), j⊏(k⊏a)⟩), j⊏(p⊏a)⟩) }¨ pairs
+    bSw ← (n‿2) ⥊ ∾´ { i ← 𝕩 ⋄ ((i=k) ⊑ ⟨((i=p) ⊑ ⟨i⊏b, k⊏b⟩), p⊏b⟩) }¨ ↕n
+    # Eliminate rows i>k, columns j≥k.
+    aNew ← (n‿n‿2) ⥊ ∾´ { i‿j ← 𝕩 ⋄ ((i>k)∧(j≥k)) ⊑ ⟨j⊏(i⊏aSw), (j⊏(i⊏aSw)) - (((k⊏(i⊏aSw)) CDiv (k⊏(k⊏aSw))) CMul (j⊏(k⊏aSw)))⟩ }¨ pairs
+    bNew ← (n‿2) ⥊ ∾´ { i ← 𝕩 ⋄ (i>k) ⊑ ⟨i⊏bSw, (i⊏bSw) - (((k⊏(i⊏aSw)) CDiv (k⊏(k⊏aSw))) CMul (k⊏bSw))⟩ }¨ ↕n
+    ⟨aNew, bNew, k+1⟩
+  }
+  Back ← {⟨a, b, x, t⟩ ← 𝕩
+    k ← (n-1) - t
+    s ← +´ { j ← 𝕩 ⋄ (j⊏(k⊏a)) CMul (j⊏x) }¨ (k+1)↓↕n
+    xk ← ((k⊏b) - s) CDiv (k⊏(k⊏a))
+    xNew ← (n‿2) ⥊ ∾´ { i ← 𝕩 ⋄ (i=k) ⊑ ⟨i⊏x, xk⟩ }¨ ↕n
+    ⟨a, b, xNew, t+1⟩
+  }
+  ⟨aF, bF, kF⟩ ← Elim⍟n ⟨a, b, 0⟩
+  ⟨aB, bB, xF, tF⟩ ← Back⍟n ⟨aF, bF, (n‿2)⥊0, 0⟩
+  xF
+}
+
 # --- Smallest Singular Value Estimate sigma_min((zI - A)) ---
 # 𝕨 = ⟨mat, z⟩, 𝕩 = initial vector v0
+# FIX (2026-11-29): the old body did power iteration on (zI-A)ᴴ(zI-A),
+# which converges to the DOMINANT singular value (audit: diag(2,1)
+# returned ≈2.0, i.e. sigma_max). This body does INVERSE iteration on
+# the regularised Gram matrix G = (zI-A)ᴴ(zI-A) + eps·I, i.e. it
+# repeatedly solves G·x = v and normalises, which converges to the
+# eigenvector of the SMALLEST eigenvalue of G; sigma_min is then
+# ‖(zI-A)·v‖ (a Rayleigh quotient, an approximation that converges
+# to sigma_min as the iteration converges, NOT an exact value).
+# eps = 1e-12·(1+max diag G) keeps the solve nonsingular when
+# sigma_min = 0 (then the null vector is still the dominant
+# eigenvector of (G+eps·I)⁻¹, so the iteration still finds it).
+# 40 iterations: per-step contraction is lambda_min/lambda_2 of G
+# (1/4 per step on diag(2,1), i.e. 4^-40 ≈ 1e-24).
+# Start-vector tilt: inverse iteration stalls in exact arithmetic
+# when v0 is exactly an eigenvector of G for a NON-minimal eigenvalue
+# (e.g. v0 = ones on [[1,1],[1,1]], whose Gram matrix has the ones
+# vector as its dominant eigenvector: the iterate stays parallel to
+# v0 and returns sigma_max = 2 instead of 0). The start vector is
+# therefore tilted by a fixed deterministic vector (components
+# 1/(k+2), scaled by 1e-2) so it generically has a nonzero component
+# along the minimal eigendirection; inverse iteration then amplifies
+# that component and converges to sigma_min. This is the deterministic
+# analogue of a random restart.
 SigmaMin ← {
   ⟨mat, z⟩ ← 𝕨
   n ← ⊑≢mat
   eye ← (=⌜˜ ↕n) ×⌜ 1‿0
   mmat ← (eye CMul⎉1‿1 z) - mat
-  mstar ← CHerm mmat
-  Step ← {
-    u ← VUnit mmat CMatVec 𝕩
-    v ← VUnit mstar CMatVec u
-    v
-  }
-  v ← Step⍟10 VUnit 𝕩
+  gram ← (CHerm mmat) CMatMul mmat
+  dmax ← ⌈´ { ⊑ (𝕩⊏(𝕩⊏gram)) }¨ ↕n
+  eps ← (10⋆¯12) × (1 + dmax)
+  greg ← gram + eye CMul⎉1‿1 (eps‿0)
+  tilt ← ((10⋆¯2) × ({1÷(𝕩+2)}¨ ↕n)) ×⌜ 1‿0
+  Inv ← { VUnit (greg CSolve 𝕩) }
+  v ← Inv⍟40 VUnit ((VUnit 𝕩) + tilt)
   VNorm mmat CMatVec v
 }
 
