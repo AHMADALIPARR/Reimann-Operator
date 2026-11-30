@@ -82,7 +82,7 @@ A codec `Codec RedToken (List ℕ)` is NOT bijective on ALL lists:
 have no preimage). The bijective codec must target the SUBTYPE of
 valid token arrays (one-element lists with value < 9). Constructing
 that subtype codec is a refinement obligation; it is NOT assumed
-here and NOT papered over with a sorry.
+here and is left open (no incomplete proof).
 
 The abstract functor above is complete and correct for any bijective
 codec. The continuous circuit state (v, i) is NOT encoded here.
