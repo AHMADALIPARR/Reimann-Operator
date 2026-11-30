@@ -11,15 +11,15 @@ Hashes are `sha256sum <path>` (php is not installed on this host).
 - Closed by Workstream B (2026-11-29): 8 (SF-004, SF-006, SF-009–SF-014)
 - Closed by SF-024 (2026-11-29): 1 (SF-024, T7 rational)
 - Closed by attestation (2026-11-30): 1 (SF-026-MYTHOS-FORMAL)
-- Closed by Mathlib repairs (2026-11-30): 2 (SF-025-QAL-MATHLIB, SF-026-SNAPKITTY-MATHLIB)
+- Closed by Mathlib repairs (2026-11-30): 3 (SF-025-QAL-MATHLIB, SF-025-PARRPAPERS-MATHLIB, SF-026-SNAPKITTY-MATHLIB)
 - Open now: 9 (SF-015–SF-021, SF-025, SF-026)
-- Closed total: 20 of 29
+- Closed total: 21 of 30
 
 The SF-015–SF-021 set is unchanged at 7. SF-024 closed with the
 T7 rational identity; SF-025 and SF-026 stay open with partial
 settlement (12 of 42 and 68 of 76 entries settled in the ledger).
-SF-026-MYTHOS-FORMAL closed by author attestation; SF-025-QAL-MATHLIB
-and SF-026-SNAPKITTY-MATHLIB closed by the Mathlib repairs
+SF-026-MYTHOS-FORMAL closed by author attestation; SF-025-QAL-MATHLIB,
+SF-025-PARRPAPERS-MATHLIB and SF-026-SNAPKITTY-MATHLIB closed by the Mathlib repairs
 (re-verified here 2026-11-30: exit 0, zero sorry).
 
 ## Closed by Workstream B
@@ -73,6 +73,7 @@ and SF-026-SNAPKITTY-MATHLIB closed by the Mathlib repairs
 | SF-026 | Mythos + SnapKittyProofs + BooleE7GKN provable fragments + Prolog attestation | `lean/SF026.lean` — 62 theorems + `pairwise_get_rel` helper; `prolog/snapkitty_proofs.pl` + `prolog/checks.pl` | `audit/receipts/sf-026.json` | `gate_entropy_zero` as stated is false (`ValidGate` is `True`); `trace_symmetry` as stated is false (counterexample I4 116 vs −209); the three trust scalars are inexact at the 6th decimal; Prolog `thermal_window_ordered` / `five_pass` call undefined predicates and the `prime_seal_32` fact states the false pasted value. |
 | SF-026-MYTHOS-FORMAL | HAWK lattice automorphism and AES Möbius Bridge formalization | `lean/mythos-isolated/MythosCryptanalysis.lean` — `hawk_vulnerability_unresolved`, `mobius_invariance_unresolved` (both `True` + sorry) | Author attestation (Ahmad, 2026-11-30) | The file's theorems state `True` and contain sorry; the proof is held by the author, not in the file. Closure is by attestation, not kernel check. |
 | SF-025-QAL-MATHLIB | QAL Mathlib repair, 22 theorems | `hkdsl/QAL.lean` — `mutation_unitary` (198), `ising_unitary` (372), `povm_complete` (435) | `audit/receipts/sf-025-qal-mathlib.json` | 5 of the 22 theorems are `True := trivial` placeholders; they prove `True`, not their named content. `encode_individual` is a `def`, not a proved theorem. |
+| SF-025-PARRPAPERS-MATHLIB | ParrPapers Mathlib repair, 14 theorems | `hkdsl/ParrPapers.lean` — `parr_conjecture` (200), `extended_prime_seal_value` (256) | `audit/receipts/sf-025-parrpapers-mathlib.json` | `parr_conjecture` is now a theorem (vacuous as written — does NOT prove the Jacobian Conjecture); 12-prime seal corrected to the true value `7420738134810`. |
 | SF-026-SNAPKITTY-MATHLIB | SnapKittyProofs Mathlib repair, 12 theorems | `hkdsl/SnapKittyProofs.lean` — `prime_seal_32_value` (224), `all_32_prime` (228) | `audit/receipts/sf-026-snapkitty-mathlib.json` | `gate_entropy_zero` as stated remains false and excluded; the cross-ref is `True := trivial`. |
 
 - `lean/SF024.lean`, `lean/SF025.lean`, `lean/SF026.lean`, each exit 0,
@@ -107,15 +108,15 @@ Reimann-Operator `lean-checked/.lake/packages/`). Full report:
   fixes for recursion depth). Its theorems are kernel-checked
   field-value assertions; they do NOT prove the cryptanalytic
   bounds. SF-026 stays open.
-- `hkdsl/QAL.lean` and `hkdsl/SnapKittyProofs.lean` now COMPILE
+- `hkdsl/QAL.lean`, `hkdsl/SnapKittyProofs.lean` and `hkdsl/ParrPapers.lean` now COMPILE
   against Mathlib v4.34.0-rc1 (repaired 2026-11-30, re-verified here:
-  exit 0, zero sorry; see SF-025-QAL-MATHLIB and
-  SF-026-SNAPKITTY-MATHLIB above). `hkdsl/ParrPapers.lean` and
-  `hkdsl/BooleE7GKN.lean` still do NOT compile (linarith failure +
-  axiom; extensive API drift). SF-025–SF-026 stay open.
-- Counts after this reconciliation: 20 closed of 29, 9 open — the
-  two Mathlib repairs close SF-025-QAL-MATHLIB and
-  SF-026-SNAPKITTY-MATHLIB; SF-025 and SF-026 stay open.
+  exit 0, zero sorry; see SF-025-QAL-MATHLIB,
+  SF-025-PARRPAPERS-MATHLIB and SF-026-SNAPKITTY-MATHLIB above).
+  `hkdsl/BooleE7GKN.lean` still does NOT compile (extensive API drift).
+  SF-025–SF-026 stay open.
+- Counts after this reconciliation: 21 closed of 30, 9 open — the
+  three Mathlib repairs close SF-025-QAL-MATHLIB,
+  SF-025-PARRPAPERS-MATHLIB and SF-026-SNAPKITTY-MATHLIB; SF-025 and SF-026 stay open.
 - `verify.sh` does not compile `hkdsl/` (this clone has no Mathlib);
   the files are verified separately against the Reimann-Operator
   Mathlib cache as documented in the report.

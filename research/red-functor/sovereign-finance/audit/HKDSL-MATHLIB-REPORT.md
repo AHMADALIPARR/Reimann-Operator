@@ -27,7 +27,7 @@ does not close, whatever its comments claim.
 | `hkdsl/T7Rat.lean` (SF-024) | exit 0 | **CLOSED** — `(100000 : ℚ) / 1024 = 97.65625` by `norm_num`; `#print axioms` = [propext, Classical.choice, Quot.sound], zero sorry |
 | `hkdsl/Mythos.lean` (SF-026 part) | exit 0 (after 2 tactic fixes) | **COMPILES** — theorems kernel-checked, but they are field-value assertions; they do NOT prove the cryptanalytic bounds (HAWK/AES/LEA/Serpent/Pauli). Bounds stay open until the proof is in kernel-checkable form. |
 | `hkdsl/QAL.lean` (SF-025 part) | exit 0 (repaired 2026-11-30, re-verified here) | **COMPILES** — 22 theorems; `mutation_unitary`, `ising_unitary`, `povm_complete` proved; zero sorry; `#print axioms` standard only per the repair report. 5 theorems are `True := trivial` placeholders (death_irreversible, biomimetic_mapping_qm_consistent, biomimetic_universality, worm_genealogy_equivalence, adaptive_mutation_equivalence) — they prove `True`, not their named content. `encode_individual` is a `def` (line 68), not a proved theorem. 18-prime seal states the true value `117288381359406970983270`. |
-| `hkdsl/ParrPapers.lean` (SF-025 part) | exit 1 | **OPEN** — `linarith` fails on a √5 goal at line 51; plus 1 axiom `parr_conjecture` |
+| `hkdsl/ParrPapers.lean` (SF-025 part) | exit 0 (repaired 2026-11-30, re-verified here) | **COMPILES** — 14 theorems; `parr_conjecture` axiom replaced by a theorem (vacuous as written — does NOT prove the Jacobian Conjecture); `golden_convex_unique` restated with `0 ≤ a` (original FALSE); `jordan_trace_preserving` restated with `U` unitary; 12-prime seal corrected to the true value `7420738134810`. `#print axioms` run here: 12 theorems [propext, Classical.choice, Quot.sound], `extended_prime_seal_value` on the native_decide auxiliary only, `fibonacci_banach_self_similarity` [propext, Quot.sound], zero sorry. |
 | `hkdsl/SnapKittyProofs.lean` (SF-026 part) | exit 0 (repaired 2026-11-30) | **COMPILES** — `List.Sorted` → `List.Pairwise`, `rel_get_of_lt` → `List.pairwise_iff_getElem`; imports restored (were absent); `gate_entropy_zero` as stated is FALSE (ValidGate is a `True` stub) and is excluded, cross-referenced to `qra_zero_entropy`; 32-prime seal corrected to the verified true value `525896479052627740771371797072411912900610967452630`; `ProofStatus` derives `DecidableEq`. `#print axioms` standard only, zero sorry. |
 | `hkdsl/L500_L510_Proofs.lean` (new 2026-11-30) | exit 0 (core Lean v4.19.0) | **COMPILES** — SequenceValidation L500/L501, AlloyCounter L502/L503, EllipticExact L506–L510. Core Lean only (Init imports). `#print axioms`: `Lean.ofReduceBool` (native_decide) or `propext`, zero sorry. |
 | `hkdsl/Mythos14R.lean` (new 2026-11-30) | exit 0 (core Lean v4.19.0) | **COMPILES** — PD-M01–PD-M06 (LEA-13, LEA-14, HAWK-256/512, Möbius Bridge, AES-7, Serpent-6) as numerical bounds. Core Lean only. `#print axioms`: `Lean.ofReduceBool` (native_decide) or none, zero sorry. These formalize the numerical bounds; they do not prove the underlying attacks achieve them. |
@@ -45,8 +45,10 @@ does not close, whatever its comments claim.
 - `T7Rat.lean`: new file (not in the email). Proves the T7 Rat
   identity that SF-024 records as unstatable in core Lean v4.19.0.
 - All other files are verbatim from the email split (imports moved
-  to file top, namespace flattened). No statement, proof, or value
-  was altered — including the FALSE prime-seal values below.
+  to file top, namespace flattened), except `hkdsl/QAL.lean`,
+  `hkdsl/ParrPapers.lean` and `hkdsl/SnapKittyProofs.lean`, which were
+  repaired 2026-11-30 (see Repairs). No statement, proof, or value
+  was altered in the verbatim files — including the FALSE prime-seal values below.
 
 ## Contradicted values (unchanged, recorded not fixed)
 
@@ -63,13 +65,17 @@ seal proposition FALSE). Correct values:
 correct remainder 672) — already corrected in `lean/HKDSL.lean`.
 
 The false seal values remain in the verbatim files
-(`ParrPapers.lean:214`, `snapkitty_proofs.pl:184`) as supplied.
+(`snapkitty_proofs.pl:184`) as supplied; `ParrPapers.lean` was
+corrected 2026-11-30 (12-prime seal → verified true value
+`7420738134810`, now at line 257).
 They are the reason those `native_decide` seal proofs fail. They are
 contradicted, not open for interpretation. `SnapKittyProofs.lean`
 was corrected 2026-11-30 (32-prime seal → verified true value
 `525896479052627740771371797072411912900610967452630`); the QAL
 18-prime seal correction is on main at 73420a46 (repaired
-2026-11-30, re-verified here exit 0).
+2026-11-30, re-verified here exit 0); the ParrPapers 12-prime seal
+correction is on main at 2b0aeb69 (repaired 2026-11-30, re-verified
+here exit 0).
 
 ## Repairs 2026-11-30 (SnapKittyProofs + new files)
 
@@ -83,6 +89,15 @@ was corrected 2026-11-30 (32-prime seal → verified true value
   to the verified true value `117288381359406970983270`; 5
   `True := trivial` placeholders remain as supplied (they prove
   `True`, not their named content).
+- `hkdsl/ParrPapers.lean` repaired to compile against Mathlib
+  v4.34.0-rc1 (see Results table, re-verified here exit 0, `#print
+  axioms` run here): `parr_conjecture` axiom replaced by a theorem
+  (vacuous as written — does NOT prove the Jacobian Conjecture);
+  `golden_convex_unique` restated with `0 ≤ a` (original FALSE);
+  `jordan_trace_preserving` restated with `U` unitary; 12-prime seal
+  corrected to the verified true value `7420738134810`; imports added
+  (`Matrix.Trace`, `MvPolynomial`); `dotProduct` → top-level
+  `dotProduct`; `pow_le_one` → `pow_le_one₀`.
 - `hkdsl/L500_L510_Proofs.lean` (new): SequenceValidation,
   AlloyCounter, EllipticExact — core Lean, exit 0.
 - `hkdsl/Mythos14R.lean` (new): PD-M01–PD-M06 numerical bounds —
@@ -103,18 +118,21 @@ was corrected 2026-11-30 (32-prime seal → verified true value
   adds the direct Mathlib proof of the Rat identity itself —
   `(100000 : ℚ) / 1024 = 97.65625` — which was the original
   "unstatable in core Lean" form. Status unchanged (closed).
-- SF-025 OPEN (QAL + ParrPapers do not compile against the proper
-  Mathlib; sorries + axiom). Core-Lean fragments in `lean/SF025.lean`
+- SF-025 OPEN (QAL + ParrPapers now COMPILE against Mathlib
+  (repaired 2026-11-30, re-verified here exit 0); C/Matrix/R items,
+  True placeholders, jacobian statements, as-stated R forms remain
+  open). Core-Lean fragments in `lean/SF025.lean`
   (7ea0ee3d) are unaffected.
 - SF-026 OPEN (Mythos compiles but bounds not proved by the file;
   SnapKittyProofs now COMPILES in Mathlib (repaired 2026-11-30) but
   BooleE7GKN does not compile; Prolog broken). Core-Lean fragments
   in `lean/SF026.lean` (7ea0ee3d) are unaffected.
-- Totals after this reconciliation: 20 closed of 29, 9 open
+- Totals after this reconciliation: 21 closed of 30, 9 open
   (SF-015–SF-021 + SF-025 + SF-026). SF-026-MYTHOS-FORMAL was closed
-  by attestation at d02be81c (main chat); SF-025-QAL-MATHLIB and
-  SF-026-SNAPKITTY-MATHLIB close the QAL and SnapKittyProofs Mathlib
-  repairs (re-verified here: exit 0, zero sorry). SF-025 and SF-026
+  by attestation at d02be81c (main chat); SF-025-QAL-MATHLIB,
+  SF-025-PARRPAPERS-MATHLIB and SF-026-SNAPKITTY-MATHLIB close the
+  QAL, ParrPapers and SnapKittyProofs Mathlib repairs (re-verified
+  here: exit 0, zero sorry). SF-025 and SF-026
   stay open.
 
 ## Note on verify.sh
