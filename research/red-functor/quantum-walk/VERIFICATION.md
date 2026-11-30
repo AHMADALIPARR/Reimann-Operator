@@ -87,14 +87,16 @@ The original `(target = ↕≠psi) ¯1⊸+ 1` did not produce the
 across the coin axis: `factor ← 1 - 2×(target = ↕≠psi)` then
 `psi × factor`.
 
-## Open: `grover2` as written is singular, not unitary
+## `grover2`: fixed to the Grover diffusion (2026-11-29, Ahmad: "Yea change it")
 
-`grover2 = [[1,-1],[-1,1]]/√2` is rank 1 (rows are linearly
-dependent), so `C†C ≠ I` and a walk with it loses norm
-(verified: norm² drops). `fourier2` (Hadamard) is unitary and is
-the coin used in the verified examples. The `grover2` definition
-is kept as given; the correct Grover diffusion for degree 2 is
-`[[0,1],[1,0]]` (the swap), which is the operator's call to change.
+`grover2` was `[[1,-1],[-1,1]]/√2`, which is rank 1 (rows linearly
+dependent), so `C†C ≠ I` and a walk with it lost norm. It is now
+the Grover diffusion for degree 2, `D = 2|s⟩⟨s| - I = [[0,1],[1,0]]`
+(the swap), which is unitary. Verified: a Grover walk now preserves
+norm — `dtqw_cycle` Grover (8,3) is 8× 0.125, sum = 1;
+`dtqw_expanded` Grover exG sum = 1; `dtqw_interface` RunGrover (8,3)
+is 8× 0.125, sum = 1. `fourier2` (Hadamard) is unitary and remains
+the other verified coin.
 
 ## `operators/red_functor.bqn` — FIXED (2026-11-29)
 

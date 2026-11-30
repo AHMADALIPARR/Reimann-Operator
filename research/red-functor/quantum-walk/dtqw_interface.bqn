@@ -5,8 +5,10 @@
 # FIXED (2026-11-29): CBQN naming (lowercase values), flat coin lists,
 # explicit 2x2 coin application with BQN precedence parentheses,
 # per-row sum of squares for Measure, 1/sqrt(2n) normalisation.
-# NOTE: grover2 as written ([[1,-1],[-1,1]]/sqrt2) is singular, NOT
-# unitary. fourier2 (Hadamard) is unitary and verified below.
+# grover2 is the Grover diffusion for degree 2: D = 2|s⟩⟨s| - I =
+# [[0,1],[1,0]] (the swap), which is unitary. (The earlier
+# [[1,-1],[-1,1]]/√2 was singular, not unitary; fixed 2026-11-29.)
+# fourier2 (Hadamard) is unitary and verified below.
 
 # Interface contract
 #   Coin     : coin×coin matrix (or higher for degree > 2)
@@ -56,7 +58,7 @@ CycleShift ← {
 Shift ← CycleShift
 
 # --- Standard coins ---
-grover2   ← 2‿2⥊⟨1,¯1,¯1,1⟩÷√2
+grover2   ← 2‿2⥊⟨0,1,1,0⟩
 fourier2  ← 2‿2⥊⟨1,1,1,¯1⟩÷√2
 
 # Uniform start
