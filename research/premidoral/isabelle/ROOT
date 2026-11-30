@@ -1,0 +1,3 @@
+session PremidoralRepo = "HOL-Computational_Algebra" +
+  theories
+    Premidoral
