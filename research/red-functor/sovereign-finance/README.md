@@ -17,6 +17,8 @@ https://github.com/AHMADALIPARR/sovereign-finance
    portfolio variance, Kelly criterion. (Open proof debt.)
 3. Stochastic calculus: Black-Scholes, Ito calculus, martingales,
    convex portfolios, risk measures. (Open proof debt, last.)
+4. HK-DSL: Ahmad's handwritten mathematics (T1–T8, validity, NAND
+   kernel), core Lean only, closed. See HK-DSL below.
 
 ## Representations
 
@@ -36,9 +38,13 @@ Money is exact rational arithmetic (Q), never float.
   put-call parity identities, `HolographicLedger.v` the holographic
   ledger: any sub-ledger of balanced transactions sums to zero,
   settled + outstanding = opened, seeded with the Reimann-Operator
-  obligations (13 opened, 6 settled, 7 outstanding).
+  obligations (13 opened, 6 settled, 7 outstanding) plus an HK-DSL
+  sub-ledger (17 opened, 17 settled, 0 outstanding).
 - `lean/` — `Transfer.lean` proves transfer over `Int` with core Lean
-  only (no Mathlib). The stochastic Lean files are open.
+  only (no Mathlib). `HKDSL.lean` is Ahmad's handwritten HK-DSL
+  mathematics (T1–T8, validity, NAND kernel), also core Lean only:
+  17 theorems + 1 helper, `lean` exit 0, no `sorryAx`. The stochastic
+  Lean files are open.
 - `haskell/` — `Currency.hs`, `Ledger.hs`, `Settlement.hs` are the
   executable `Rational` mirror; `HoloLedger.hs` is the holographic
   ledger mirror; `Check.hs` runs the checks.
@@ -46,6 +52,49 @@ Money is exact rational arithmetic (Q), never float.
   constraint-consistency check, not a formal proof; the proofs are Coq.
 - `audit/` — theorem registry, assumptions, proof debt. Open items are
   listed there, not hidden.
+
+## HK-DSL
+
+Ahmad's handwritten HK-DSL mathematics (email 2026-11-29), integrated
+as `lean/HKDSL.lean`: self-contained core Lean v4.19.0, no imports,
+no Mathlib. Statements are his verbatim; proofs were repaired to
+core-only tactics where the pasted proofs used Mathlib tactics
+(`nlinarith`, `norm_num`, `ring`).
+
+- T1: `x0^2 + x1^2 + x2^2 = 1` over Z has exactly 6 integer solutions
+  (`qlg_canonical_solves`, `qlg_six_complete`).
+- T2: SLA homomorphism `phi` and its diagonal kernel
+  (`sla_homomorphism`, `sla_kernel_diagonal`).
+- T3: QRA deterministic routing, zero entropy
+  (`qra_is_deterministic`, `qra_zero_entropy`).
+- T4: tripartite isomorphism (`tripartite_isomorphism`).
+- T5: JWT witness evolution reaches absorbing in <= 36 steps
+  (`jwt_bounded_lifetime`, witness n = 2).
+- T6: Jordan contraction cross-reference
+  (`jordan_contraction_rate_cross_ref`) — a proved `True` statement,
+  a cross-reference placeholder, not a proved contraction rate.
+- T7: scaling factor arithmetic (`scaling_factor_alt`).
+- T8: 25-prime seal (`hkdsl_prime_seal_value`, `hkdsl_all_prime`).
+- Validity decomposition (`validity_decomposition`), NAND kernel
+  (`nand_not`, `nand_and`, `nand_or`), trust seal (`hkdsl_trust_seal`).
+
+Two pasted numbers were incorrect and are corrected in the theorems
+(the pasted values were refuted by `native_decide` / `decide` before
+correction; see `audit/receipts/sf-023.json`): the 25-prime seal is
+2305567963945518424753102147331756070 (not
+6170769903263737367820073580), and the T7-alt remainder is 672 (not
+512: 1024 * 97 + 512 = 99840). The T7 rational form
+`(100000 : Rat) / 1024 = 97.65625` cannot be stated in core Lean
+v4.19.0 (`Rat` does not exist there); its content is the proved Nat
+identity. `Function.Injective` / `Surjective` / `Bijective`,
+`Nat.Prime` and `ExistsUnique` likewise do not exist in core Lean
+v4.19.0 and are carried in the file as local standard definitions.
+
+The email's remaining namespaces (QAL, ParrPapers, Mythos,
+SnapKittyProofs, BooleE7GKN) and its Prolog attestation are not in
+this file: QAL and ParrPapers need Mathlib and contain `sorry`;
+Mythos and BooleE7GKN carry Mathlib imports. They are registered as
+open proof debt SF-024–SF-026.
 
 ## KCL exactness bound
 

@@ -20,3 +20,24 @@
 {"theorem":"seed_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
 {"theorem":"seed_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
 {"theorem":"qsum_app","file":"coq/DoubleEntry.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"Nat.prime_iff_bounded","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qlg_canonical_solves","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qlg_six_complete","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.sla_homomorphism","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.sla_kernel_diagonal","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qra_is_deterministic","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qra_zero_entropy","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.tripartite_isomorphism","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.jwt_bounded_lifetime","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.jordan_contraction_rate_cross_ref","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.scaling_factor_alt","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_prime_seal_value","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_all_prime","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.validity_decomposition","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_not","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_and","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_or","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_trust_seal","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"hkdsl_seed_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"hkdsl_seed_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"hkdsl_seed_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}

@@ -12,6 +12,15 @@
   to "outstanding" if still open. Settled + outstanding = opened.
   Seed statuses are as attested in the 2026-11-29 audit (main chat) and
   the RED record in this repo; nothing else is claimed.
+  HK-DSL sub-ledger (2026-11-29): Ahmad's handwritten HK-DSL theorems,
+  proved in lean/HKDSL.lean (core Lean v4.19.0, no Mathlib, exit 0,
+  no sorryAx). They form their own sub-ledger — 17 opened, 17 settled,
+  0 outstanding — and by debt_conservation satisfy the same law as the
+  Reimann seed, without touching it. One entry (T6, the Jordan
+  contraction cross-reference) is a proved `True` statement, a
+  cross-reference placeholder, not a proved contraction rate; it is
+  listed as settled because its Lean statement is proved, and the
+  caveat is recorded in lean/HKDSL.lean and audit/proof-debt.jsonl.
 *)
 
 From Coq Require Import QArith Qring List String.
@@ -106,6 +115,39 @@ Theorem seed_outstanding :
   (debt_outstanding reimann_obligations == 7)%Q.
 Proof. vm_compute. reflexivity. Qed.
 
+Definition hkdsl_obligations : list obligation :=
+  [ ("T1a qlg_canonical_solves", true)
+  ; ("T1b qlg_six_complete", true)
+  ; ("T2 sla_homomorphism", true)
+  ; ("T2b sla_kernel_diagonal", true)
+  ; ("QRA qra_is_deterministic", true)
+  ; ("T3 qra_zero_entropy", true)
+  ; ("T4 tripartite_isomorphism", true)
+  ; ("T5 jwt_bounded_lifetime", true)
+  ; ("T6 jordan_contraction_rate_cross_ref", true)
+  ; ("T7 scaling_factor_alt", true)
+  ; ("T8 hkdsl_prime_seal_value", true)
+  ; ("T8 hkdsl_all_prime", true)
+  ; ("validity_decomposition", true)
+  ; ("NAND nand_not", true)
+  ; ("NAND nand_and", true)
+  ; ("NAND nand_or", true)
+  ; ("hkdsl_trust_seal", true)
+  ].
+
+Theorem hkdsl_seed_opened :
+  (debt_opened hkdsl_obligations == 17)%Q.
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem hkdsl_seed_settled :
+  (debt_settled hkdsl_obligations == 17)%Q.
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem hkdsl_seed_outstanding :
+  (debt_outstanding hkdsl_obligations == 0)%Q.
+Proof. vm_compute. reflexivity. Qed.
+
 Print Assumptions debt_conservation.
 Print Assumptions holographic_subledger.
 Print Assumptions seed_outstanding.
+Print Assumptions hkdsl_seed_outstanding.

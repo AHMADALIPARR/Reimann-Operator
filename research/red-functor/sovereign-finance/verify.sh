@@ -30,6 +30,8 @@ done
 step "lean"
 lean lean/Transfer.lean
 echo "ok: lean/Transfer.lean"
+lean lean/HKDSL.lean
+echo "ok: lean/HKDSL.lean"
 
 step "haskell"
 (cd haskell && runghc Check.hs)

@@ -15,6 +15,7 @@ coq:
 
 lean:
 	lean lean/Transfer.lean
+	lean lean/HKDSL.lean
 
 haskell:
 	cd haskell && runghc Check.hs

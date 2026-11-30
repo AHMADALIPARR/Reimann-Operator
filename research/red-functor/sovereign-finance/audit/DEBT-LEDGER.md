@@ -9,8 +9,12 @@ Hashes are `php -r 'echo hash_file("sha256", "<path>"), PHP_EOL;'`.
 
 - Initial open: 15 (SF-004, SF-006, SF-009–SF-021)
 - Closed by Workstream B (2026-11-29): 8 (SF-004, SF-006, SF-009–SF-014)
-- Open now: 7 (SF-015–SF-021) — target ≤ 7 **met**
-- Closed total: 15 of 22
+- Open now: 10 (SF-015–SF-021, SF-024–SF-026)
+- Closed total: 16 of 26
+
+The SF-015–SF-021 set is unchanged at 7. The three new open items
+(SF-024–SF-026) register the remainder of Ahmad's HK-DSL email that
+could not be integrated as core Lean.
 
 ## Closed by Workstream B
 
@@ -37,6 +41,23 @@ Hashes are `php -r 'echo hash_file("sha256", "<path>"), PHP_EOL;'`.
   `Classical_Prop.classic` — and nothing else. No ad-hoc axioms anywhere.
   See `audit/receipts/sf-014.json`.
 
+## HK-DSL integration (SF-023, 2026-11-29)
+
+| SF | Obligation | File + theorem | Receipt | Negative test |
+|----|------------|----------------|---------|---------------|
+| SF-023 | HK-DSL T1–T8 + validity + NAND, core Lean only | `lean/HKDSL.lean` — 17 theorems + `Nat.prime_iff_bounded` helper | `audit/receipts/sf-023.json` | Pasted 25-prime seal 6170769903263737367820073580 evaluated false by `native_decide`; pasted T7-alt remainder 512 proved false by `decide` (1024 * 97 + 512 = 99840). True values in the theorems: seal 2305567963945518424753102147331756070, remainder 672. |
+
+- `lean/HKDSL.lean`, exit 0, no `sorryAx`. `#print axioms` on all 18
+  theorems: standard axioms only (`propext`, `Quot.sound`,
+  `Classical.choice`, `Lean.ofReduceBool` from `native_decide`).
+- T6 `jordan_contraction_rate_cross_ref` is a proved `True`
+  cross-reference, not a proved contraction rate.
+- The HK-DSL theorems are also the holographic ledger's second
+  sub-ledger (`coq/HolographicLedger.v`: `hkdsl_obligations`,
+  `hkdsl_seed_opened` / `hkdsl_seed_settled` /
+  `hkdsl_seed_outstanding`, 17/17/0, closed under the global context).
+  The Reimann seed (13/6/7) is untouched.
+
 ## Helper: qsum_app (already registered)
 
 `qsum_app` was proved earlier in `coq/DoubleEntry.v` (line 15, induction + ring)
@@ -57,6 +78,9 @@ Receipt: `audit/receipts/qsum_app.json`.
 | SF-019 | Risk measures | `lean/RiskMeasures.lean` |
 | SF-020 | KCL execution on ngn/k (no binary on this host) | `k/money.k, k/ledger.k, k/holographic.k` |
 | SF-021 | Contracts (Haskell) | `haskell/Contracts.hs` |
+| SF-024 | T7 rational identity — unstatable in core Lean (no `Rat`) | `lean/HKDSL.lean` (excluded; see header note) |
+| SF-025 | QAL + ParrPapers — Mathlib-dependent, contain `sorry` | (email: `namespace QAL`, `namespace ParrPapers`) |
+| SF-026 | Mythos + SnapKittyProofs + BooleE7GKN + Prolog — not yet integrated | (email: `namespace Mythos`, `namespace SnapKittyProofs`, `namespace BooleE7GKN`; Prolog tail) |
 
 ## Notes
 

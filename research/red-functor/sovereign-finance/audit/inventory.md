@@ -1,6 +1,6 @@
 # Inventory — sovereign-finance
 
-40 files, 2,046 lines total (1,385 excluding the 661-line LICENSE).
+52 files, 6,556 lines total (5,895 excluding the 661-line LICENSE).
 Generated from the tree on disk; statuses match `audit/proof-debt.jsonl`.
 
 ## Root
@@ -8,9 +8,9 @@ Generated from the tree on disk; statuses match `audit/proof-debt.jsonl`.
 | File | Lines | Contents | Status |
 |---|---|---|---|
 | LICENSE | 661 | Full canonical AGPLv3 text, sha256 `8486a10c…07ef` | — |
-| README.md | 64 | Order of work, representations, KCL bound, verify | — |
-| Makefile | 27 | verify/coq/lean/haskell/smt/clean targets | — |
-| verify.sh | 49 | Zero-Python + sorry/admit gates, Coq, Lean, Haskell, Z3 | PASS, exit 0 |
+| README.md | 113 | Order of work, representations, KCL bound, verify | — |
+| Makefile | 28 | verify/coq/lean/haskell/smt/clean targets | — |
+| verify.sh | 51 | Zero-Python + sorry/admit gates, Coq, Lean, Haskell, Z3 | PASS, exit 0 |
 | lean-toolchain | 1 | `leanprover/lean4:v4.19.0` | — |
 
 ## k/ — KCL (ngn/k) semantics, not executed on this host
@@ -28,7 +28,7 @@ Generated from the tree on disk; statuses match `audit/proof-debt.jsonl`.
 |---|---|---|---|
 | coq/LedgerConservation.v | 66 | transfer Z (verbatim as given) + Q; conservation, no-overdraft | 4 theorems, closed |
 | coq/DoubleEntry.v | 47 | qsum, balanced, qsum_app, ledger_conservation | 2 theorems, closed |
-| coq/HolographicLedger.v | 111 | debt_conservation, holographic_subledger, Reimann seed 13/6/7 | 5 theorems, closed |
+| coq/HolographicLedger.v | 153 | debt_conservation, holographic_subledger, Reimann seed 13/6/7 + HK-DSL sub-ledger 17/17/0 | 8 theorems, closed |
 | coq/Settlement.v | 30 | settle_step, settle_batch (Z), batch conservation | 1 theorem, closed |
 | coq/RoundingBounds.v | 34 | Q exactness: add/sub cancel, mul/div cancel, zero transfer error | 4 theorems, closed |
 | coq/NoArbitrage.v | 41 | fx_roundtrip, fx_no_profit, put_call_parity identity | 3 theorems, closed |
@@ -44,6 +44,7 @@ Generated from the tree on disk; statuses match `audit/proof-debt.jsonl`.
 | File | Lines | Contents | Status |
 |---|---|---|---|
 | lean/Transfer.lean | 17 | transfer over Int, conservation + no-overdraft | Closed, exit 0 |
+| lean/HKDSL.lean | 382 | HK-DSL T1–T8, validity, NAND kernel, trust seal; core Lean only | 17 theorems + 1 helper, closed, exit 0 |
 | lean/BlackScholes.lean | 5 | OPEN proof obligation only | Open |
 | lean/ItoCalculus.lean | 4 | OPEN proof obligation only | Open |
 | lean/Martingale.lean | 4 | OPEN proof obligation only | Open |
