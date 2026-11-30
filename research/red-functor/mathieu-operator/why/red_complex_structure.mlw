@@ -1,0 +1,27 @@
+module RedComplexStructure
+
+  use real.Real
+  use int.Int
+
+  (* Normalized RED Jacobian at regular nonzero equilibrium *)
+  (* J^2 = -ω0^2 I, so J_norm = J/ω0 satisfies J_norm^2 = -I *)
+
+  type complex_structure = {
+    j11 : real;
+    j12 : real;
+    j21 : real;
+    j22 : real;
+  }
+
+  predicate is_complex_structure (j : complex_structure) =
+    j.j11 = 0.0 /\
+    j.j22 = 0.0 /\
+    j.j12 *. j.j21 =. -1.0
+
+  lemma red_jacobian_normalized :
+    forall a b : real.
+    a >. 0.0 /\ b >. 0.0 ->
+    let j = { j11 = 0.0; j12 = a; j21 = -. b; j22 = 0.0 } in
+    is_complex_structure j
+
+end
