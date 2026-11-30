@@ -27,3 +27,4 @@ import ReimannOperatorChecked.Operator.CorrespondenceObligations
 import ReimannOperatorChecked.APD64.Token
 import ReimannOperatorChecked.APD64.Grading
 import ReimannOperatorChecked.APD64.Fin9
+import ReimannOperatorChecked.APD64.Differentiability
