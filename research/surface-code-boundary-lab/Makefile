@@ -86,3 +86,15 @@ verify-q:
 clean:
 	rm -rf build
 	cd src/rust && cargo clean
+
+verify-vanish:
+	mkdir -p build
+	gcc -O2 -Wall -Wextra -Werror -o build/red_vanish vanish/red_vanish.c vanish/poly.c
+	./build/red_vanish > build/vanish.out
+	grep -q "RED_VANISH_J1=0" build/vanish.out
+	grep -q "RED_VANISH_J2=0" build/vanish.out
+	grep -q "RED_VANISH_OMEGA=0" build/vanish.out
+	grep -q "DENY" build/vanish.out
+	grep -q "RED_VANISH_OK=1" build/vanish.out
+	gcc -O2 -Wall -Wextra -Werror -o build/test_poly vanish/test_poly.c vanish/poly.c
+	./build/test_poly

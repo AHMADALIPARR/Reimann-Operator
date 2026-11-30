@@ -2,24 +2,28 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Corrections to eigenvector and weighted self-adjointness:
-  Command: make verify-drivers
+Vanishing calculator integration (existing poly library, not recreated):
+  Source: AHMADALIPARR/vanishing-calculator @ fcb8413
+  Command: make verify-vanish
   Exit: 0
 
-  RED_WEIGHTED_SELF_ADJOINT=1
-  RED_JAC_EIGENVALUE_IMAG=0.7071067812
-  RED_RIGHT_EVEC_RE=0.5773502692,0.0000000000
-  RED_RIGHT_EVEC_IM=0.0000000000,0.8164965809
-  RED_RIGHT_EVEC_OK=1
-  RED_LEFT_EVEC_RE=0.8164965809,0.0000000000
-  RED_LEFT_EVEC_IM=0.0000000000,-0.5773502692
-  RED_BIORTH=0.9428090416
-  RED_EVEC_BIORTH_OK=1
+  Existing polynomial tests: 13/13 PASS (POLY TEST PASS)
+  RED cleared-denominator identities:
+    RED_VANISH_J1_POLY=C*gp*J1 - 1
+    RED_VANISH_J1=0
+    RED_VANISH_J2_POLY=L*J2 + gp - 1
+    RED_VANISH_J2=0
+    RED_VANISH_OMEGA_POLY=omega^2 - a*b
+    RED_VANISH_OMEGA=0
+    RED_VANISH_PROJ_POLY=Pplus*Pminus
+    RED_VANISH_PROJ_COMPLEMENT=0
+  Negative residual: DENY
+  RED_VANISH_OK=1
 
-Corrections:
-  1. Eigenvalues of [[0, 0.5], [-1, 0]] are ±i/√2 (product negative).
-     Right eigenvector equation Jv = λv verified by direct multiplication.
-  2. Weighted self-adjointness is residual(J, G) = 0 for the proper weight,
-     not residual(J, J). All four components asserted zero.
+Tools not present (not executed):
+  Racket/Scheme self-tests, Lean, XSLT, OpenMath export, ELF seal/load,
+  Vanishing VM, AMPL, correspondence corpus.
+  Zero-Python gate: no Python introduced in the integration path.
 
-All prior assertions retained.
+Native numerical checks remain in the central driver (make verify-drivers).
+Exact algebraic checks use the existing integer polynomial normal form.
