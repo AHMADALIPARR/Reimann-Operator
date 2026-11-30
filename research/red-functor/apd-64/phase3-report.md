@@ -1,5 +1,8 @@
 # APD-64 Phase III Acceptance
 
+SOURCE_BLOB: 5da7eaa1e6a77412d5375f69dc0808af76139ee4
+SOURCE_BYTES: 5384
+
 RESOLVED_ROOTS: 8
 TYPED_PROPOSITIONS: 2
 DEPENDENCY_EDGES: 0
@@ -14,14 +17,19 @@ LEDGER_ROOT: (none)
 AXIOM_AUDIT: n/a
 REGRESSION_FAILURES: 0
 
-Reconciliation: receipt for token involution rebound from span (2350,382) to (2732,408). Prior binding preserved as rejected transaction (WRONG_SOURCE_SPAN).
+Reconciliation:
+- Prior receipt incorrectly bound to (2350,382) reopened (WRONG_SOURCE_SPAN).
+- Receipt rebound to (2732,408) with tier 0x04.
+- Rejected transaction preserved in phase3-obligations.json.
 
-Discharged propositions:
-- G0–G2 (token involution on Fin 9) by exhaustive arithmetic.
-- G3 (grading involution) by coefficient arithmetic.
+Discharged (runtime exhaustive arithmetic only):
+- G0–G2: ι : Fin 9 → Fin 9, ι(x) = 8 − x (identity, injectivity, surjectivity).
+- G3: Γ ∘ Γ = id on finite coefficient vectors.
 
-BQN encoding equivalence remains a separate unresolved obligation.
-Differentiability (G6–G7) not yet kernel-checked in this phase.
-No Lean elaboration performed (no existing checked Lean project located in repository).
+Open:
+- G4–G5 (grading linearity) not yet discharged.
+- G6–G7 (differentiability of f(v) = v log(1 + |v|/c)) not kernel-checked.
+- BQN encoding equivalence remains a separate unresolved obligation.
+- No existing checked Lean project in the repository; kernel receipts remain 0.
 
 Evidence or Silence.
