@@ -15,3 +15,70 @@ import * as THREE from 'three'
 const LATTICE_SIZE = 1000; 
 const tempObject = new THREE.Object3D();
 const tempColor = new THREE.Color();
+
+export function QuantumLattice({ coordinates }) {
+  const meshRef = useRef();
+  const [activeDefects, setActiveDefects] = useState(new Set());
+  const [errorPaths, setErrorPaths] = useState([]);
+
+  useEffect(() => {
+    const ws = new WebSocket("ws://localhost:8765");
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === "MWPM_TELEMETRY") {
+        setActiveDefects(new Set(data.metrics.active_defects));
+        setErrorPaths(data.routing_paths);
+      }
+    };
+    return () => ws.close();
+  }, []);
+
+  useFrame(() => {
+    if (!meshRef.current) return;
+    
+    coordinates.forEach((coord, i) => {
+      tempObject.position.set(coord.x, coord.y, 0);
+      tempObject.updateMatrix();
+      meshRef.current.setMatrixAt(i, tempObject.matrix);
+      
+      const isActive = activeDefects.has(i);
+      tempColor.set(isActive ? '#ff0044' : '#0044ff');
+      meshRef.current.setColorAt(i, tempColor);
+    });
+    
+    meshRef.current.instanceMatrix.needsUpdate = true;
+    if (meshRef.current.instanceColor) meshRef.current.instanceColor.needsUpdate = true;
+  });
+
+  return (
+    <group>
+      <instancedMesh ref={meshRef} args={[null, null, LATTICE_SIZE]}>
+        <sphereGeometry args={[0.2, 16, 16]} />
+        <meshBasicMaterial toneMapped={false} />
+      </instancedMesh>
+
+      {errorPaths.map((path, index) => (
+        <Line 
+          key={index}
+          points={path.map(id => [coordinates[id].x, coordinates[id].y, 0])} 
+          color="#ffcc00" 
+          lineWidth={3} 
+        />
+      ))}
+    </group>
+  )
+}
+
+export default function App() {
+  const coordinates = Array.from({ length: 49 }, (_, i) => ({
+    x: (i % 7) * 1.5 - 4.5,
+    y: Math.floor(i / 7) * 1.5 - 4.5,
+  }));
+
+  return (
+    <Canvas camera={{ position: [0, 0, 15], fov: 50 }}>
+      <ambientLight intensity={0.5} />
+      <QuantumLattice coordinates={coordinates} />
+    </Canvas>
+  );
+}
