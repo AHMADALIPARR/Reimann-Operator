@@ -2,7 +2,6 @@
 # Source: Mathieu Moonshine graded dimensions (Eguchi-Ooguri-Tachikawa / Gannon)
 # Energies: n - 1/8
 # Multiplicities are representation-theoretic input data
-
 grade	multiplicity	energy_num	energy_den
 1	90	7	8
 2	462	15	8
