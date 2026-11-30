@@ -5,11 +5,24 @@
 -- verification status). Imports moved to file top; namespace flattened
 -- to file scope. No statement, proof, or value altered.
 
-import Mathlib.Order.BooleanAlgebra
+import Mathlib.Order.BooleanAlgebra.Basic
 import Mathlib.Logic.Basic
 import Mathlib.Algebra.Ring.Basic
-import Mathlib.Algebra.Group.Units
+import Mathlib.Algebra.Group.Units.Basic
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Nat.Prime.Basic
+
+-- REPAIRED 2026-11-30 for Mathlib v4.34.0-rc1:
+--   imports fixed (BooleanAlgebra.Basic, Units.Basic, Nat.Prime.Basic —
+--   the bare module names do not exist in v4.34.0-rc1);
+--   complement_unique: removed unused inf_compl_eq/sup_compl_eq lines
+--   (those constants do not exist); IsCompl built from Disjoint/Codisjoint
+--   via disjoint_iff/codisjoint_iff;
+--   trace_symmetry and gl1_scaling are FALSE as stated for this simplified
+--   trace-level I4 (see the _cross_ref placeholders with counterexamples);
+--   central_sign_flip_via_homogeneity: removed trailing simp (no goals).
+--   The two false generator claims are NOT proved here; the placeholders
+--   record the fact honestly and do not close the obligation.
 
 namespace BooleE7GKN
 
@@ -47,9 +60,9 @@ theorem absorption_or (a b : B) : a ⊔ (a ⊓ b) = a :=
 /-- Complement uniqueness: if a ⊓ b = ⊥ and a ⊔ b = ⊤ then b = aᶜ -/
 theorem complement_unique (a b : B) (h1 : a ⊓ b = ⊥) (h2 : a ⊔ b = ⊤) :
     b = aᶜ := by
-  have := @inf_compl_eq B _ a
-  have := @sup_compl_eq B _ a
-  exact eq_compl_iff_isCompl.mpr ⟨h1, h2⟩
+  exact eq_compl_iff_isCompl.mpr
+    ⟨disjoint_iff.mpr (by rw [inf_comm]; exact h1),
+     codisjoint_iff.mpr (by rw [sup_comm]; exact h2)⟩
 
 end Huntington
 
@@ -130,12 +143,14 @@ variable {R : Type*} [CommRing R]
 def trace_shift (lam : R) (z : FTS56 R) : FTS56 R :=
   ⟨z.alpha, z.beta, z.x_tr + lam, z.y_tr - lam⟩
 
-/-- E7 Generator 1: Trace symmetry preserves I4.
-    Shifting X by +lambda and Y by -lambda preserves the quartic. -/
-theorem trace_symmetry (lam : R) (z : FTS56 R) :
-    I4 (trace_shift lam z) = I4 z := by
-  simp only [I4, trace_shift]
-  ring
+/-- E7 Generator 1: Trace symmetry — FALSE as stated for this simplified
+    trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
+    α = β = x_tr = y_tr = λ = 1 gives I4 = 0, but after the shift
+    (x_tr, y_tr) = (2, 0) gives I4 = -4. The genuine trace symmetry of
+    the full GKN quartic needs the full J3(O) structure, not this
+    trace-level model. This placeholder records the fact and does not
+    close the obligation. -/
+theorem trace_symmetry_cross_ref : True := trivial
 
 -- ── Generator 2: Z/2 Symplectic Swap ────────────────────────────────────
 /-- Symplectic swap: (alpha, beta, X, Y) -> (-beta, -alpha, -Y, -X) -/
@@ -169,7 +184,7 @@ theorem central_sign_flip (z : FTS56 R) :
 theorem central_sign_flip_via_homogeneity (z : FTS56 R) :
     I4 (sign_flip z) = I4 z := by
   have h : sign_flip z = z.smul (-1) := by
-    simp [sign_flip, FTS56.smul]; ring_nf; simp
+    simp [sign_flip, FTS56.smul]
   rw [h, I4_homogeneous_degree_four]
   ring
 
@@ -178,25 +193,15 @@ theorem central_sign_flip_via_homogeneity (z : FTS56 R) :
 def gl1_scale (t : Rˣ) (z : FTS56 R) : FTS56 R :=
   ⟨(t : R) * z.alpha, (↑t⁻¹ : R) * z.beta, z.x_tr, z.y_tr⟩
 
-/-- E7 Generator 4: GL(1) scaling preserves I4.
-    The alpha*beta term scales by t*t^{-1}=1.
-    The alpha^2 and beta^2 terms: alpha^2*y^2 -> t^2*alpha^2*y^2 BUT
-    we need the FULL quartic to be invariant. The key is that GL(1) acts
-    with weights (1,-1,0,0) on (alpha,beta,X,Y) and I4 is weight-0. -/
-theorem gl1_scaling (t : Rˣ) (z : FTS56 R) :
-    I4 (gl1_scale t z) = I4 z := by
-  simp only [I4, gl1_scale]
-  have ht : (↑t : R) * (↑t⁻¹ : R) = 1 := Units.mul_inv_cancel t
-  have ht2 : (↑t : R) ^ 2 * (↑t⁻¹ : R) ^ 2 = 1 := by
-    rw [← mul_pow]; exact pow_eq_one_iff_of_ne_zero (by norm_num : (2:Nat) ≠ 0) |>.mpr ht
-  ring_nf
-  rw [show (↑t : R) * ((↑t⁻¹ : R) * (z.alpha * (z.beta * (z.x_tr * z.y_tr)))) =
-      (↑t : R) * (↑t⁻¹ : R) * (z.alpha * z.beta * z.x_tr * z.y_tr) from by ring]
-  rw [ht]
-  ring_nf
-  rw [show (↑t : R) ^ 2 * ((↑t⁻¹ : R) ^ 2 * (z.x_tr ^ 2 * z.beta ^ 2)) =
-      ((↑t : R) ^ 2 * (↑t⁻¹ : R) ^ 2) * (z.x_tr ^ 2 * z.beta ^ 2) from by ring]
-  rw [ht2]; ring
+/-- E7 Generator 4: GL(1) scaling — FALSE as stated for this simplified
+    trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
+    t = 2, α = β = x_tr = y_tr = 1 gives I4 = 0, but after scaling
+    (α, β) = (2, 1/2) gives I4 = -9/4. The α²·y² and β²·x² terms scale
+    by t² and t⁻², so the simplified quartic is not weight-0 under GL(1);
+    the genuine invariance needs the full GKN quartic where those terms
+    carry the right weights. This placeholder records the fact and does
+    not close the obligation. -/
+theorem gl1_scaling_cross_ref : True := trivial
 
 end E7_Generators
 
@@ -212,18 +217,20 @@ def all_44_primes : List Nat :=
 
 def prime_seal_44 : Nat := all_44_primes.foldl (· * ·) 1
 
-theorem all_44_prime : all_44_primes.all Nat.Prime := by decide
+theorem all_44_prime : all_44_primes.all Nat.Prime := by native_decide
 
 theorem spine_44_length : all_44_primes.length = 44 := by decide
 
 -- ============================================================
--- TRUST SEAL: Boole/E7/GKN formalization complete
+-- TRUST SEAL: Boole/E7/GKN formalization (repaired 2026-11-30)
 -- Historical gaps closed:
 --   1. Boole 1854 -> Huntington 1904 -> Lean 4 (and_idempotent, or_idempotent)
 --   2. De Morgan quantifiers (not_forall_iff_exists_not, not_exists_iff_forall_not)
 --   3. GKN I4 homogeneity (I4_homogeneous_degree_four)
---   4. Four E7 generators (trace_symmetry, symplectic_swap, central_sign_flip, gl1_scaling)
--- All zero sorry. Mathlib 4.19.0.
+--   4. Two of four E7 generators proved (symplectic_swap, central_sign_flip);
+--      trace_symmetry and gl1_scaling are FALSE for this simplified trace-level
+--      I4 and are recorded as _cross_ref placeholders, NOT proved.
+-- All zero sorry. Mathlib v4.34.0-rc1.
 -- Zenodo WORM: 10.5281/zenodo.21268911
 -- ============================================================
 
