@@ -73,3 +73,81 @@ open RiemannDiracOperatorChecked
 #print axioms ReimannOperatorChecked.Operator.eigenvalue_unitary_conj
 #print axioms ReimannOperatorChecked.Operator.unitary_inv
 #print axioms ReimannOperatorChecked.Operator.correspondence_is_conditional
+
+-- v1.1.0 proof-debt closure: Gate 1 (thermodynamic differentiation).
+#print axioms ReimannOperatorChecked.PrimeGas.rpow_neg_lt_one_gen
+#print axioms ReimannOperatorChecked.PrimeGas.Zgen_pos
+#print axioms ReimannOperatorChecked.PrimeGas.logZgen_eq_log
+#print axioms ReimannOperatorChecked.PrimeGas.logZgen_pos
+#print axioms ReimannOperatorChecked.PrimeGas.eulerLog_deriv_simplify
+#print axioms ReimannOperatorChecked.PrimeGas.hasDerivAt_eulerLog_term
+#print axioms ReimannOperatorChecked.PrimeGas.hasDerivAt_logZgen
+#print axioms ReimannOperatorChecked.PrimeGas.Ugen_eq_neg_deriv_logZgen
+#print axioms ReimannOperatorChecked.PrimeGas.hasDerivAt_Ugen_term
+#print axioms ReimannOperatorChecked.PrimeGas.hasDerivAt_Ugen
+#print axioms ReimannOperatorChecked.PrimeGas.deriv2_logZgen_eq_Vargen
+#print axioms ReimannOperatorChecked.PrimeGas.Vargen_pos
+#print axioms ReimannOperatorChecked.PrimeGas.Cgen_nonneg
+#print axioms ReimannOperatorChecked.PrimeGas.Cgen_eq
+#print axioms ReimannOperatorChecked.PrimeGas.Fgen_eq
+#print axioms ReimannOperatorChecked.PrimeGas.Sgen_eq
+#print axioms ReimannOperatorChecked.PrimeGas.Sgen_pos
+
+-- v1.1.0 proof-debt closure: Gate 2 (truncation bounds, general).
+#print axioms ReimannOperatorChecked.PrimeGas.summable_nat_rpow_neg
+#print axioms ReimannOperatorChecked.PrimeGas.integrableOn_Ioi_one_rpow_neg
+#print axioms ReimannOperatorChecked.PrimeGas.integral_Ioi_rpow_neg
+#print axioms ReimannOperatorChecked.PrimeGas.tsum_tail_rpow_le
+#print axioms ReimannOperatorChecked.PrimeGas.neg_log_le_div
+#print axioms ReimannOperatorChecked.PrimeGas.logZgen_eq_sum
+#print axioms ReimannOperatorChecked.PrimeGas.logZgen_mono
+#print axioms ReimannOperatorChecked.PrimeGas.Zgen_mono
+#print axioms ReimannOperatorChecked.PrimeGas.tsum_indicator_tail_rpow_eq
+#print axioms ReimannOperatorChecked.PrimeGas.tsum_indicator_tail_rpow_le
+#print axioms ReimannOperatorChecked.PrimeGas.prime_tail_le_int_tail
+#print axioms ReimannOperatorChecked.PrimeGas.prime_tail_rpow_le
+#print axioms ReimannOperatorChecked.PrimeGas.log_tail_le
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_summable
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_eq_add_tail
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_le
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_ge_logZgen
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_2
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_3
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_4
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_2_num
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_3_num
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_sub_logZgen_311_4_num
+#print axioms ReimannOperatorChecked.PrimeGas.logZeta_eq_log_riemannZeta
+#print axioms ReimannOperatorChecked.PrimeGas.riemannZeta_re_pos
+#print axioms ReimannOperatorChecked.PrimeGas.Zgen_le_riemannZeta
+#print axioms ReimannOperatorChecked.PrimeGas.Zgen_le_riemannZeta_exp
+
+-- v1.1.0 proof-debt closure: Gate 3 H1-H4 (diagonal Hamiltonian).
+#print axioms ReimannOperatorChecked.PrimeGas.energy_eq
+#print axioms ReimannOperatorChecked.PrimeGas.energy_nonneg
+#print axioms ReimannOperatorChecked.PrimeGas.energy_pos_of_two_le
+#print axioms ReimannOperatorChecked.PrimeGas.energy_one
+#print axioms ReimannOperatorChecked.PrimeGas.energy_summable_of_finite_support
+#print axioms ReimannOperatorChecked.PrimeGas.energy_weighted_summable_of_finite_support
+#print axioms ReimannOperatorChecked.PrimeGas.finite_support_in_maximal_domain
+#print axioms ReimannOperatorChecked.PrimeGas.mem_l2_of_finite_support
+
+-- v1.1.0 proof-debt closure: RED reference functor.
+#print axioms ReimannOperatorChecked.PrimeGas.RedReferenceFunctor.transport_id
+#print axioms ReimannOperatorChecked.PrimeGas.RedReferenceFunctor.transport_comp
+
+-- v1.1.0 proof-debt closure: Gate 6 finite-dimensional CRT.
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crtIndexEquiv_bijective
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crt_basis_bijection
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crt_inner_preservation
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crtUnitary_norm
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crtUnitary_surjective
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crt_eigenvalue_conjugation
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crt_kernel_conjugation
+#print axioms ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT.crt_range_conjugation
+
+-- v1.1.0 proof-debt closure: Gate 8 resolvent core.
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.inner_self_adjoint_real
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.sub_real_smul_self_adjoint
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.norm_identity
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.bounded_below_of_nonreal
