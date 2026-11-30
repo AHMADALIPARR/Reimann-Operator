@@ -2,28 +2,23 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Extended driver (REDB, heat_trace, Sedona constants; prior assertions preserved):
+Further operator connections (same driver, prior assertions preserved):
   Command: make verify-drivers
   Exit: 0
-  Output:
-    PREMIDORAL_FACTORS=3
-    PREMIDORAL_RECON=360
-    PREMIDORAL_ENERGY=5.8861040315
-    PREMIDORAL_PSI_RE=360.0000000000
-    PREMIDORAL_PSI_IM=0.0000000000
-    PREMIDORAL_BOUNDARY_RT=1
-    RED_RESOLVED_ROOTS=8
-    PREMIDORAL_REDB_RT=360
-    RED_HEAT_TRACE=0.0027777778
-    SEDONA_P64_LEN=64
-    SEDONA_GOLDILOCKS_LEN=20
-    ALL_ASSERTIONS_PASSED
+  Additional outputs:
+    PREMIDORAL_PHI_RE=360.0000000000
+    PREMIDORAL_THETA=0.0000000000
+    PREMIDORAL_LOGMAG=5.8861040315
+    PREMIDORAL_FUSE_Q_NOT_PRESERVED=1
+    PREMIDORAL_SAME_Q=1
+    RED_SIGMA_MIN=1.0000000000
+    RED_TRUNCATION_BOUND=2.2712777292e-17
+    RED_BIN_ENERGY_COUNT=1
 
-Downstream connections:
-  factor result -> pm_bin_encode_multvec / pm_bin_decode_multvec -> reconstruct 360
-  energy -> heat_trace(beta=1) = 0.0027777778
-  Sedona published P64 length and goldilocks string length asserted
+Downstream:
+  energy -> pm_phi / pm_logmag / pm_theta
+  energy -> bin_encode_f64 / bin_decode_header
+  energy -> heat_trace / truncation_bound
+  identity matrix -> sigma_min_2x2
 
-Seven prior assertions retained as regression checks.
-Fortran and CUDA-Q targets remain; failures propagate.
-Q entry point preserved.
+All prior assertions retained.

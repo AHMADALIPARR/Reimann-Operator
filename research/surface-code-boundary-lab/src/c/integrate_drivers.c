@@ -82,6 +82,44 @@ int main(void) {
     if (strlen(gold) != 20) return fail("goldilocks length");
     printf("SEDONA_GOLDILOCKS_LEN=%zu\n", strlen(gold));
 
+
+    /* --- Downstream: Premidoral phi / theta / logmag using energy --- */
+    PMCplx phi = pm_phi(1.0, 0.0, 1.0, &v);
+    if (fabs(phi.re - psi.re) > 1e-9) return fail("phi");
+    printf("PREMIDORAL_PHI_RE=%.10f\n", phi.re);
+
+    double theta = pm_theta(0.0, &v);
+    if (fabs(theta) > 1e-9) return fail("theta");
+    printf("PREMIDORAL_THETA=%.10f\n", theta);
+
+    double lm = pm_logmag(1.0, &v);
+    if (fabs(lm - e) > 1e-9) return fail("logmag");
+    printf("PREMIDORAL_LOGMAG=%.10f\n", lm);
+
+    /* --- Downstream: fuse with itself and check Q preserved --- */
+    PMVec fused;
+    if (pm_fuse(&v, &v, &fused) != 0) return fail("fuse");
+    if (pm_q_preserved(&v, &fused)) return fail("q_preserved expected false on fuse");
+    if (!pm_q_preserved(&v, &v)) return fail("q_preserved same");
+    printf("PREMIDORAL_FUSE_Q_NOT_PRESERVED=1\n");
+    printf("PREMIDORAL_SAME_Q=1\n");
+
+    /* --- Downstream: RED sigma_min and truncation_bound using energy --- */
+    double J[4] = {1.0, 0.0, 0.0, 1.0};
+    double smin = sigma_min_2x2(J);
+    if (smin <= 0.0) return fail("sigma_min");
+    printf("RED_SIGMA_MIN=%.10f\n", smin);
+
+    double tb = truncation_bound(1.0, 64, exp(-e));
+    printf("RED_TRUNCATION_BOUND=%.10e\n", tb);
+
+    /* --- Downstream: REDB encode of energy scalar --- */
+    const char *epath = "build/energy.redb";
+    if (bin_encode_f64(epath, 0x5001u, 1, 1, &e, 1) != 0) return fail("bin_encode_f64");
+    BinHeader bh;
+    if (bin_decode_header(epath, &bh) != 0) return fail("bin_decode_header");
+    if (bh.count != 1 || bh.dtype != DTYPE_F64) return fail("bin header");
+    printf("RED_BIN_ENERGY_COUNT=%u\n", bh.count);
     printf("ALL_ASSERTIONS_PASSED\n");
     return 0;
 }

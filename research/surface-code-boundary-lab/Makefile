@@ -61,6 +61,10 @@ verify-drivers: build-drivers
 	grep -q "PREMIDORAL_REDB_RT=360" build/drivers.out
 	grep -q "RED_HEAT_TRACE=" build/drivers.out
 	grep -q "SEDONA_P64_LEN=64" build/drivers.out
+	grep -q "PREMIDORAL_PHI_RE=360.0000000000" build/drivers.out
+	grep -q "PREMIDORAL_LOGMAG=5.8861040315" build/drivers.out
+	grep -q "RED_SIGMA_MIN=1.0000000000" build/drivers.out
+	grep -q "RED_BIN_ENERGY_COUNT=1" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:
