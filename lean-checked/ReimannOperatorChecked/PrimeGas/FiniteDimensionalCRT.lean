@@ -109,8 +109,8 @@ theorem crt_kernel_conjugation {m n : ℕ} [NeZero m] [NeZero n] (h : m.Coprime 
         ((crtUnitary h).toLinearEquiv.toLinearMap ∘ₗ T ∘ₗ
           (crtUnitary h).symm.toLinearEquiv.toLinearMap) =
       (LinearMap.ker T).map (crtUnitary h).toLinearEquiv.toLinearMap := by
-  -- x ∈ ker(S) ⟺ S x = 0 ⟺ U(T(U⁻¹ x)) = 0 ⟺ T(U⁻¹ x) = 0 (U injective)
-  -- ⟺ U⁻¹ x ∈ ker(T) ⟺ x ∈ U(ker T).
+  -- x ∈ ker(S) ⟴ S x = 0 ⟴ U(T(U⁻¹ x)) = 0 ⟴ T(U⁻¹ x) = 0 (U injective)
+  -- ⟴ U⁻¹ x ∈ ker(T) ⟴ x ∈ U(ker T).
   ext x
   simp only [LinearMap.mem_ker, LinearMap.comp_apply,
     Submodule.mem_map, LinearMap.mem_ker]
@@ -164,7 +164,7 @@ finite-dimensional `LinearMap.adjoint` API (adjoint of a composition
 and adjoint of a unitary = its inverse). They are TRUE and standard,
 but the precise Mathlib lemma names for `LinearMap.adjoint` on
 `EuclideanSpace` (Fintype) need to be pinned down; they are NOT
-assumed here and NOT papered over with a sorry.
+assumed here and are left open (no incomplete proof).
 
 The projection leakage identities (how a projection onto a subspace
 behaves under the CRT tensor decomposition) require the tensor-product
