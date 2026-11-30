@@ -120,6 +120,31 @@ int main(void) {
     if (bin_decode_header(epath, &bh) != 0) return fail("bin_decode_header");
     if (bh.count != 1 || bh.dtype != DTYPE_F64) return fail("bin header");
     printf("RED_BIN_ENERGY_COUNT=%u\n", bh.count);
+
+    /* --- RED Jacobian / normalize / adjoint / projectors --- */
+    double Jjac[4];
+    red_jacobian(1.0, 1.0, 2.0, Jjac);
+    if (fabs(Jjac[0]) > 1e-12 || fabs(Jjac[3]) > 1e-12) return fail("jacobian diag");
+    if (fabs(Jjac[1] - 0.5) > 1e-12) return fail("jacobian J1");
+    printf("RED_JACOBIAN_J1=%.10f\n", Jjac[1]);
+    printf("RED_JACOBIAN_J2=%.10f\n", Jjac[2]);
+
+    double w = 0.0, Jnorm[4];
+    red_normalize(1.0, 1.0, &w, Jnorm);
+    if (fabs(w - 1.0) > 1e-12) return fail("normalize w");
+    printf("RED_NORMALIZE_W=%.10f\n", w);
+    printf("RED_NORMALIZE_J1=%.10f\n", Jnorm[1]);
+
+    double G[4] = {1.0, 0.0, 0.0, 1.0};
+    double res[4];
+    weighted_adjoint_residual(Jjac, G, res);
+    printf("RED_ADJOINT_RES0=%.10f\n", res[0]);
+    printf("RED_ADJOINT_RES1=%.10f\n", res[1]);
+
+    double Pplus[8], Pminus[8];
+    spectral_projectors(Jnorm, Pplus, Pminus);
+    printf("RED_PROJECTOR_PPLUS0=%.10f\n", Pplus[0]);
+    printf("RED_PROJECTOR_PMINUS0=%.10f\n", Pminus[0]);
     printf("ALL_ASSERTIONS_PASSED\n");
     return 0;
 }

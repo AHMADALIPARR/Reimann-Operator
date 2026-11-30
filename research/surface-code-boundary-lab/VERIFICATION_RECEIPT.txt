@@ -2,23 +2,18 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Further operator connections (same driver, prior assertions preserved):
+RED Jacobian chain added to central driver (prior assertions preserved):
   Command: make verify-drivers
   Exit: 0
-  Additional outputs:
-    PREMIDORAL_PHI_RE=360.0000000000
-    PREMIDORAL_THETA=0.0000000000
-    PREMIDORAL_LOGMAG=5.8861040315
-    PREMIDORAL_FUSE_Q_NOT_PRESERVED=1
-    PREMIDORAL_SAME_Q=1
-    RED_SIGMA_MIN=1.0000000000
-    RED_TRUNCATION_BOUND=2.2712777292e-17
-    RED_BIN_ENERGY_COUNT=1
+  New outputs:
+    RED_JACOBIAN_J1=0.5000000000
+    RED_JACOBIAN_J2=-1.0000000000
+    RED_NORMALIZE_W=1.0000000000
+    RED_NORMALIZE_J1=1.0000000000
+    RED_ADJOINT_RES0=0.0000000000
+    RED_ADJOINT_RES1=-0.5000000000
+    RED_PROJECTOR_PPLUS0=0.5000000000
+    RED_PROJECTOR_PMINUS0=0.5000000000
 
-Downstream:
-  energy -> pm_phi / pm_logmag / pm_theta
-  energy -> bin_encode_f64 / bin_decode_header
-  energy -> heat_trace / truncation_bound
-  identity matrix -> sigma_min_2x2
-
+Calls: red_jacobian(1,1,2) -> red_normalize(1,1) -> weighted_adjoint_residual -> spectral_projectors
 All prior assertions retained.
