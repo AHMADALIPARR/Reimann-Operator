@@ -1,24 +1,47 @@
 / SPDX-License-Identifier: AGPL-3.0-or-later
-/ Copyright (C) 2026 Bel esprit D'accord Trust / SnapKitty Collective
-/ Integration adapter: load existing raw Q kernels and run numerical checks
-/ No new mathematics; uses only functions already defined in qsim.q and qsl.q
+/ Copyright (C) 2026 SnapKitty Collective
+/ Integration adapter for existing surface-code sources.
+/ Loads published Q kernels; provides lattice indexing matching
+/ CUDA-Q / Q# / Rust / Fortran conventions already present.
+/ No new mathematics. No architectural changes.
 
-\l qsim.q
 \l qsl.q
+\l qsim.q
 
-/ Numerical verification of existing statevector and QSL
-verify:{
-  -1"--- existing qsim statevector ---";
-  sv:Statevector[2];
-  sv:h[sv;0];
-  sv:cnot[sv;0;1];
-  p:probs[sv];
-  -1"  probs after H+CNOT: ",.Q.s1 p;
-  -1"  norm: ",string sum p;
+/ Shared indexing (matches data_index in surface_utils.cpp, Utilities.qs, main.rs)
+data_index:{[d;x;y] y*d+x}
 
-  -1"--- existing QSL ---";
-  demo[];
-  -1"integration verification complete";
+data_coord:{[d;idx] (idx mod d;idx div d)}
+
+/ Distance-3 Z-plaquettes (matches z_plaquettes / ZPlaquettes)
+z_plaquettes:{[d]
+  faces:();
+  do[d-1; y;
+    do[d-1; x;
+      faces,:enlist (data_index[d;x;y];data_index[d;x+1;y];data_index[d;x;y+1];data_index[d;x+1;y+1])
+      ]
+    ];
+  faces
   }
 
-verify[]
+/ Logical supports (matches logical_z_support / LogicalZSupport)
+logical_z_support:{[d] data_index[d;;0] each til d}
+logical_x_support:{[d] data_index[d;0;] each til d}
+
+/ Minimal pipeline entry: prepare kernel state and run existing QSL + sim check
+prepare_kernel:{[d]
+  sv:Statevector[d*d];
+  `distance`statevector`plaquettes`logical_z!(d;sv;z_plaquettes[d];logical_z_support[d])
+  }
+
+run_pipeline:{[d]
+  k:prepare_kernel[d];
+  -1"Pipeline prepared for distance ",string d;
+  -1"  plaquettes: ",string count k`plaquettes;
+  -1"  logical Z support: ",string k`logical_z;
+  -1"  QSL demo:";
+  demo[];
+  k
+  }
+
+/ run_pipeline[3]
