@@ -108,6 +108,16 @@ SnapKittyProofs, BooleE7GKN) and its Prolog attestation are in
 `lean/SF025.lean`, `lean/SF026.lean` and `prolog/` as the provable
 fragments only. The rest is registered as open proof debt SF-025–SF-026.
 
+The verbatim namespaces were also compiled against the proper
+Mathlib (`leanprover/lean4:v4.34.0-rc1`, Mathlib v4.34.0-rc1); see
+`audit/HKDSL-MATHLIB-REPORT.md` and the source in `hkdsl/`.
+`hkdsl/T7Rat.lean` proves the T7 Rat identity directly
+(`(100000 : ℚ) / 1024 = 97.65625`); `hkdsl/Mythos.lean` compiles.
+QAL, ParrPapers, SnapKittyProofs and BooleE7GKN do not compile
+against that Mathlib (exact errors in the report). The `hkdsl/`
+files are verified separately against the Reimann-Operator Mathlib
+cache, not by `verify.sh`.
+
 ## SF-024–SF-026
 
 The remainder of Ahmad's handwritten email (2026-11-29), integrated

@@ -90,6 +90,33 @@ settlement (12 of 42 and 68 of 76 entries settled in the ledger).
   Grover, five-pass, worm, receipts); `haskell/Check.hs` runs them.
   Prolog checks: 28 PASS, 3 KNOWN-BROKEN, 0 FAIL.
 
+## HK-DSL Mathlib verification (2026-11-29)
+
+The verbatim email namespaces compiled against the proper Mathlib
+(`leanprover/lean4:v4.34.0-rc1`, Mathlib v4.34.0-rc1, from
+Reimann-Operator `lean-checked/.lake/packages/`). Full report:
+`audit/HKDSL-MATHLIB-REPORT.md`. Source in `hkdsl/`.
+
+- SF-024: already closed by the core-Lean Nat form above. The
+  direct Rat identity is now also proved with Mathlib:
+  `hkdsl/T7Rat.lean` — `HKDSL.scaling_factor_rat`,
+  `(100000 : ℚ) / 1024 = 97.65625` by `norm_num`; `#print axioms`
+  [propext, Classical.choice, Quot.sound], zero sorry.
+- `hkdsl/Mythos.lean` compiles exit 0 (2 `decide` → `native_decide`
+  fixes for recursion depth). Its theorems are kernel-checked
+  field-value assertions; they do NOT prove the cryptanalytic
+  bounds. SF-026 stays open.
+- `hkdsl/QAL.lean`, `hkdsl/ParrPapers.lean`,
+  `hkdsl/SnapKittyProofs.lean`, `hkdsl/BooleE7GKN.lean` do NOT
+  compile against Mathlib v4.34.0-rc1 (typeclass failure + sorries;
+  linarith failure + axiom; `List.Sorted` removed; extensive API
+  drift). SF-025–SF-026 stay open.
+- Counts unchanged by this change (17 closed of 26, 9 open) — the
+  Mathlib lane adds verification, not new closures.
+- `verify.sh` does not compile `hkdsl/` (this clone has no Mathlib);
+  the files are verified separately against the Reimann-Operator
+  Mathlib cache as documented in the report.
+
 ## Helper: qsum_app (already registered)
 
 `qsum_app` was proved earlier in `coq/DoubleEntry.v` (line 15, induction + ring)
