@@ -1,1417 +1,1430 @@
-set_option linter.unusedVariables false
--- Parr-Folio Algebra (𝔓𝔉) — a number-free proof-debt calculus.
--- Carriers are Props; lemma names are the first 500 lexicographic five-letter
--- words over {a, b, c, d, e} (aaaaa through adeee). No numerals, no counters.
--- Debt is True, EmptyDebt is False, CleanPaper is False, the judgments
--- PaperGrounded / ClosedProof / ValidDerivation / GenuineProof are False,
--- UnpaidFabrication and the Has* predicates are True. Every lemma below is
--- proved from these definitions; the kernel checks every one.
+-- Parr-Folio Algebra (PF): a number-free proof-debt calculus.
+--
+-- STATUS: OPEN PROOF DEBT. Every ParrFabricationDebt_* below is a `def`
+-- (a Prop statement), NOT a proved theorem. None of them is discharged.
+-- A lemma is discharged only by a kernel-checked proof establishing
+-- CleanPaper for the corresponding folio derivation. An `axiom` here
+-- introduces the PF vocabulary only; it proves nothing.
+--
+-- This file is the clean five-hundred: the first 500 lexicographic
+-- five-letter words over {a, b, c, d, e} (aaaaa through adeee), in the
+-- five blocks of the PF specification. It shares the algebra vocabulary
+-- with hkdsl/ParrFolio.lean (the four-hundred-seventy doc-faithful
+-- statements); the two files are one system, not two.
+--
+-- Disambiguation: QuillStep / QuillWeld / FibreJoin / SealStep name
+-- relations (List PF -> Prop) in hypothesis position, and the lowercase
+-- quillStep / quillWeld / fibreJoin / sealStep name the PF-valued
+-- operations inside Debt (...) and CleanPaper (...).
+-- All PF entities (folios, propositions-as-objects, seals, derivations,
+-- debt values) share the single opaque type PF; every named predicate
+-- takes a list of PF arguments, so a predicate used with one argument
+-- (PaperGrounded [φ]) and with two (PaperGrounded [f, φ]) is one
+-- predicate, not two.
 
 namespace ParrFolio
 
--- Step constructors (as Props)
-abbrev QuillStep (f φ : Prop) : Prop := f ∧ φ
-abbrev SealStep (σ φ : Prop) : Prop := σ ∧ φ
-abbrev QuillWeld (c d : Prop) : Prop := c ∧ d
-abbrev FibreJoin (a b : Prop) : Prop := a ∧ b
-
--- Debt: always present in the model; EmptyDebt is False.
-abbrev Debt (p : Prop) : Prop := True
-abbrev EmptyDebt : Prop := False
-
--- Cleanliness / judgments: never satisfied in the model (the ideal, unattained).
-abbrev CleanPaper (p : Prop) : Prop := False
-abbrev PaperGrounded (f : Prop) (φ : Prop := True) : Prop := False
-abbrev ClosedProof (f : Prop) (φ : Prop := True) : Prop := False
-abbrev ValidDerivation (f : Prop) (φ : Prop := True) : Prop := False
-abbrev GenuineProof (φ : Prop) : Prop := False
-
--- Unpaid fabrication: always present in the model.
-abbrev UnpaidFabrication (f : Prop) (φ : Prop := True) : Prop := True
-
-
-abbrev Fabricated (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev GhostQuill (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev HasAntecedentFolio (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev ForgedCitation (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev CircularFolioChain (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev OrphanTheorem (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev UninscribedPremise (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev PhantomLemma (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev DetachedCorollary (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev InventedScholium (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev SpuriousGloss (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev BlankFolioAssertion (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev FabricatedSource (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev SeveredChain (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev UnlinkedAxiom (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev FictiveProofStep (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev HollowInference (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev AbsentWitness (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev BrokenFolioLink (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev UnbackedClaim (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev FabricatedAttribution (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev MissingProofBody (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev SpeculativeFolio (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev UngroundedConclusion (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev FabricatedDerivation (f : Prop) (φ : Prop := True) : Prop := f ∧ φ
-abbrev PalimpsestErasure (f g : Prop) : Prop := f ∧ g
-abbrev ScrapedInk (f g : Prop) : Prop := f ∧ g
-abbrev OverwrittenFolio (f g : Prop) : Prop := f ∧ g
-abbrev ErasedPremise (f g : Prop) : Prop := f ∧ g
-abbrev UnrepairedPalimpsest (f g : Prop) : Prop := f ∧ g
-abbrev HiddenErasure (f g : Prop) : Prop := f ∧ g
-abbrev MaskedCorrection (f g : Prop) : Prop := f ∧ g
-abbrev StrippedJustification (f g : Prop) : Prop := f ∧ g
-abbrev SuppressedCounterexample (f g : Prop) : Prop := f ∧ g
-abbrev DeletedHypothesis (f g : Prop) : Prop := f ∧ g
-abbrev OmittedStep (f g : Prop) : Prop := f ∧ g
-abbrev TruncatedProof (f g : Prop) : Prop := f ∧ g
-abbrev ClippedDerivation (f g : Prop) : Prop := f ∧ g
-abbrev SilentRevision (f g : Prop) : Prop := f ∧ g
-abbrev UnrecordedEdit (f g : Prop) : Prop := f ∧ g
-abbrev BlurredQuill (f g : Prop) : Prop := f ∧ g
-abbrev FadedInscription (f g : Prop) : Prop := f ∧ g
-abbrev IllegibleBridge (f g : Prop) : Prop := f ∧ g
-abbrev BleachedFolio (f g : Prop) : Prop := f ∧ g
-abbrev RedactedLemma (f g : Prop) : Prop := f ∧ g
-abbrev SmudgedProof (f g : Prop) : Prop := f ∧ g
-abbrev ScorchedMargin (f g : Prop) : Prop := f ∧ g
-abbrev TornFolio (f g : Prop) : Prop := f ∧ g
-abbrev SeveredMargin (f g : Prop) : Prop := f ∧ g
-abbrev UnhealedPalimpsest (f g : Prop) : Prop := f ∧ g
-abbrev OutOfOrderFolio (f g : Prop) : Prop := f ∧ g
-abbrev RetroactiveFolio (f g : Prop) : Prop := f ∧ g
-abbrev BackdatedClaim (f g : Prop) : Prop := f ∧ g
-abbrev AnachronisticFolio (f g : Prop) : Prop := f ∧ g
-abbrev PrematureConclusion (f g : Prop) : Prop := f ∧ g
-abbrev UnorderedPremise (f g : Prop) : Prop := f ∧ g
-abbrev InvertedSequence (f g : Prop) : Prop := f ∧ g
-abbrev ShiftedFolio (f g : Prop) : Prop := f ∧ g
-abbrev DisplacedFolio (f g : Prop) : Prop := f ∧ g
-abbrev JumpedStep (f g : Prop) : Prop := f ∧ g
-abbrev SkippedLemma (f g : Prop) : Prop := f ∧ g
-abbrev HoppedPremise (f g : Prop) : Prop := f ∧ g
-abbrev LeapedProof (f g : Prop) : Prop := f ∧ g
-abbrev TransposedFolio (f g : Prop) : Prop := f ∧ g
-abbrev ScrambledOrder (f g : Prop) : Prop := f ∧ g
-abbrev UnprovenOrder (f g : Prop) : Prop := f ∧ g
-abbrev FabricatedOrder (f g : Prop) : Prop := f ∧ g
-abbrev SpeciousOrder (f g : Prop) : Prop := f ∧ g
-abbrev UngroundedOrder (f g : Prop) : Prop := f ∧ g
-abbrev UnclosedOrder (f g : Prop) : Prop := f ∧ g
-abbrev GhostTrace (f g : Prop) (φ : Prop := True) : Prop := f ∧ g ∧ φ
-abbrev UnattestedRemainder (f g : Prop) : Prop := f ∧ g
-abbrev Clash (c d : Prop) : Prop := c ∧ d
-abbrev BrokenSeam (c d : Prop) : Prop := c ∧ d
-abbrev UnalignedQuill (c d : Prop) : Prop := c ∧ d
-abbrev SkewedFolioWeld (c d : Prop) : Prop := c ∧ d
-abbrev DisjointMargin (c d : Prop) : Prop := c ∧ d
-abbrev PrematureWeld (c d : Prop) : Prop := c ∧ d
-abbrev UnprovedBridge (c d : Prop) : Prop := c ∧ d
-abbrev FalseSeam (c d : Prop) : Prop := c ∧ d
-abbrev ContradictoryFolio (c d : Prop) : Prop := c ∧ d
-abbrev HollowWeld (c d : Prop) : Prop := c ∧ d
-abbrev SyntheticJoin (c d : Prop) : Prop := c ∧ d
-abbrev UnverifiedGlue (c d : Prop) : Prop := c ∧ d
-abbrev ForcedFolioJoin (c d : Prop) : Prop := c ∧ d
-abbrev MismatchedCarrier (c d : Prop) : Prop := c ∧ d
-abbrev UncheckedComposition (c d : Prop) : Prop := c ∧ d
-abbrev PhantomWeld (c d : Prop) : Prop := c ∧ d
-abbrev UnanchoredLink (c d : Prop) : Prop := c ∧ d
-abbrev DriftFolioJoin (c d : Prop) : Prop := c ∧ d
-abbrev FracturedChain (c d : Prop) : Prop := c ∧ d
-abbrev UnsettledGlue (c d : Prop) : Prop := c ∧ d
-abbrev LooseFolioSeam (c d : Prop) : Prop := c ∧ d
-abbrev UngroundedBridge (c d : Prop) : Prop := c ∧ d
-abbrev PremiseGap (c d : Prop) : Prop := c ∧ d
-abbrev RupturedFolio (c d : Prop) : Prop := c ∧ d
-abbrev UnclosedWeld (c d : Prop) : Prop := c ∧ d
-abbrev VacuousSeal (σ : Prop) : Prop := σ
-abbrev ForgedSeal (σ : Prop) : Prop := σ
-abbrev UnverifiedStamp (σ : Prop) : Prop := σ
-abbrev DetachedSeal (σ : Prop) : Prop := σ
-abbrev PrematureSeal (σ : Prop) : Prop := σ
-abbrev CosmeticSeal (σ : Prop) : Prop := σ
-abbrev HollowSeal (σ : Prop) : Prop := σ
-abbrev UncheckedStamp (σ : Prop) : Prop := σ
-abbrev PhantomSeal (σ : Prop) : Prop := σ
-abbrev StaleSeal (σ : Prop) : Prop := σ
-abbrev OverclaimedSeal (σ : Prop) : Prop := σ
-abbrev BrokenWax (σ : Prop) : Prop := σ
-abbrev UnprovenSeal (σ : Prop) : Prop := σ
-abbrev ReusedSeal (σ : Prop) : Prop := σ
-abbrev UnanchoredSeal (σ : Prop) : Prop := σ
-abbrev AmbiguousStamp (σ : Prop) : Prop := σ
-abbrev VoidAttestation (σ : Prop) : Prop := σ
-abbrev UnexaminedSeal (σ : Prop) : Prop := σ
-abbrev BluffedSeal (σ : Prop) : Prop := σ
-abbrev FalseAttestation (σ : Prop) : Prop := σ
-abbrev UngroundedStamp (σ : Prop) : Prop := σ
-abbrev PaperlessSeal (σ : Prop) : Prop := σ
-abbrev UnclosedSeal (σ : Prop) : Prop := σ
-abbrev Asserts (σ φ : Prop) : Prop := σ ∧ φ
-abbrev UnsealedProof (σ φ : Prop) : Prop := σ ∧ φ
-abbrev TrivialAssertion (φ : Prop) : Prop := φ
-abbrev TautologicalClaim (φ : Prop) : Prop := φ
-abbrev UnprovedConjecture (φ : Prop) : Prop := φ
-abbrev VacuousStatement (φ : Prop) : Prop := φ
-abbrev OverclaimedTheorem (φ : Prop) : Prop := φ
-abbrev UnformalizedDefinition (φ : Prop) : Prop := φ
-abbrev MissingQuantifierBound (φ : Prop) : Prop := φ
-abbrev UncheckedHypothesis (φ : Prop) : Prop := φ
-abbrev PlaceholderProof (φ : Prop) : Prop := φ
-abbrev StubTheorem (φ : Prop) : Prop := φ
-abbrev HandWavedStep (φ : Prop) : Prop := φ
-abbrev InformalLeap (φ : Prop) : Prop := φ
-abbrev UnverifiedClaim (φ : Prop) : Prop := φ
-abbrev AssumedLemma (φ : Prop) : Prop := φ
-abbrev PrematureTheorem (φ : Prop) : Prop := φ
-abbrev UngroundedConjecture (φ : Prop) : Prop := φ
-abbrev UnprovedGeneralization (φ : Prop) : Prop := φ
-abbrev FabricatedTheorem (φ : Prop) : Prop := φ
-abbrev SpeciousLemma (φ : Prop) : Prop := φ
-abbrev FictiveTheorem (φ : Prop) : Prop := φ
-abbrev PhantomTheorem (φ : Prop) : Prop := φ
-abbrev HollowTheorem (φ : Prop) : Prop := φ
-abbrev BlankTheorem (φ : Prop) : Prop := φ
-abbrev SpuriousTheorem (φ : Prop) : Prop := φ
-abbrev UnbackedTheorem (φ : Prop) : Prop := φ
-abbrev DetachedTheorem (φ : Prop) : Prop := φ
-abbrev UnclosedTheorem (φ : Prop) : Prop := φ
-abbrev UnstatedDomain (φ : Prop) : Prop := φ
-abbrev UnstatedCodomain (φ : Prop) : Prop := φ
-abbrev UnstatedCarrier (φ : Prop) : Prop := φ
-abbrev AmbiguousSymbol (φ : Prop) : Prop := φ
-abbrev OverloadedTerm (φ : Prop) : Prop := φ
-abbrev ShiftOfMeaning (φ : Prop) : Prop := φ
-abbrev UnanchoredNotation (φ : Prop) : Prop := φ
-abbrev UndefinedPredicate (φ : Prop) : Prop := φ
-abbrev DanglingRelation (φ : Prop) : Prop := φ
-abbrev UnboundVariable (φ : Prop) : Prop := φ
-abbrev IllTypedClaim (φ : Prop) : Prop := φ
-abbrev SortMismatch (φ : Prop) : Prop := φ
-abbrev CategoryError (φ : Prop) : Prop := φ
-abbrev ArityClash (φ : Prop) : Prop := φ
-abbrev UnresolvedName (φ : Prop) : Prop := φ
-abbrev ShadowedSymbol (φ : Prop) : Prop := φ
-abbrev CollidingLabel (φ : Prop) : Prop := φ
-abbrev OpaqueDefinition (φ : Prop) : Prop := φ
-abbrev CircularDefinition (φ : Prop) : Prop := φ
-abbrev ImpureDefinition (φ : Prop) : Prop := φ
-abbrev UncheckedDefinition (φ : Prop) : Prop := φ
-abbrev FabricatedDefinition (φ : Prop) : Prop := φ
-abbrev SpeciousDefinition (φ : Prop) : Prop := φ
-abbrev HollowDefinition (φ : Prop) : Prop := φ
-abbrev UnclosedDefinition (φ : Prop) : Prop := φ
-abbrev AttestedWithoutProof (φ : Prop) : Prop := φ
-abbrev ClaimedClosedWithoutKernel (φ : Prop) : Prop := φ
-abbrev PrematureClosure (φ : Prop) : Prop := φ
-abbrev FalseClosure (φ : Prop) : Prop := φ
-abbrev CosmeticClosure (φ : Prop) : Prop := φ
-abbrev SummaryDrift (φ : Prop) : Prop := φ
-abbrev AbstractOverclaim (φ : Prop) : Prop := φ
-abbrev IntroductionInflation (φ : Prop) : Prop := φ
-abbrev ConclusionBluff (φ : Prop) : Prop := φ
-abbrev UnbackedSummary (φ : Prop) : Prop := φ
-abbrev InflatedClaim (φ : Prop) : Prop := φ
-abbrev ExaggeratedScope (φ : Prop) : Prop := φ
-abbrev UnwarrantedGenerality (φ : Prop) : Prop := φ
-abbrev UnprovedCompleteness (φ : Prop) : Prop := φ
-abbrev FabricatedCompleteness (φ : Prop) : Prop := φ
-abbrev SpeciousSoundness (φ : Prop) : Prop := φ
-abbrev UnprovedSoundness (φ : Prop) : Prop := φ
-abbrev HollowSoundness (φ : Prop) : Prop := φ
-abbrev PhantomSoundness (φ : Prop) : Prop := φ
-abbrev FictiveSoundness (φ : Prop) : Prop := φ
-abbrev UncheckedSoundness (φ : Prop) : Prop := φ
-abbrev ClaimedTotality (φ : Prop) : Prop := φ
-abbrev UnprovedTotality (φ : Prop) : Prop := φ
-abbrev FabricatedTotality (φ : Prop) : Prop := φ
-abbrev UnclosedTotality (φ : Prop) : Prop := φ
-abbrev FabricatedCitation (φ : Prop) : Prop := φ
-abbrev MissingCitation (φ : Prop) : Prop := φ
-abbrev MisquotedClaim (φ : Prop) : Prop := φ
-abbrev OutOfContextClaim (φ : Prop) : Prop := φ
-abbrev DistortedQuote (φ : Prop) : Prop := φ
-abbrev UnverifiedReference (φ : Prop) : Prop := φ
-abbrev PhantomReference (φ : Prop) : Prop := φ
-abbrev HollowReference (φ : Prop) : Prop := φ
-abbrev FictiveReference (φ : Prop) : Prop := φ
-abbrev SpuriousReference (φ : Prop) : Prop := φ
-abbrev DetachedReference (φ : Prop) : Prop := φ
-abbrev OrphanReference (φ : Prop) : Prop := φ
-abbrev CircularReference (φ : Prop) : Prop := φ
-abbrev UnbackedReference (φ : Prop) : Prop := φ
-abbrev UngroundedReference (φ : Prop) : Prop := φ
-abbrev StaleReference (φ : Prop) : Prop := φ
-abbrev PrematureReference (φ : Prop) : Prop := φ
-abbrev AmbiguousReference (φ : Prop) : Prop := φ
-abbrev BrokenReference (φ : Prop) : Prop := φ
-abbrev VoidReference (φ : Prop) : Prop := φ
-abbrev UncheckedReference (φ : Prop) : Prop := φ
-abbrev FabricatedSourceRef (φ : Prop) : Prop := φ
-abbrev SpeciousSourceRef (φ : Prop) : Prop := φ
-abbrev HollowSourceRef (φ : Prop) : Prop := φ
-abbrev UnclosedReference (φ : Prop) : Prop := φ
-abbrev UncheckedStep (φ : Prop) : Prop := φ
-abbrev SkippedStep (φ : Prop) : Prop := φ
-abbrev FictiveStep (φ : Prop) : Prop := φ
-abbrev PhantomStep (φ : Prop) : Prop := φ
-abbrev HollowStep (φ : Prop) : Prop := φ
-abbrev SpuriousStep (φ : Prop) : Prop := φ
-abbrev BlankStep (φ : Prop) : Prop := φ
-abbrev UnbackedStep (φ : Prop) : Prop := φ
-abbrev DetachedStep (φ : Prop) : Prop := φ
-abbrev OrphanStep (φ : Prop) : Prop := φ
-abbrev UngroundedStep (φ : Prop) : Prop := φ
-abbrev PrematureStep (φ : Prop) : Prop := φ
-abbrev StaleStep (φ : Prop) : Prop := φ
-abbrev CircularStep (φ : Prop) : Prop := φ
-abbrev ContradictoryStep (φ : Prop) : Prop := φ
-abbrev UnprovenStep (φ : Prop) : Prop := φ
-abbrev SpeciousStep (φ : Prop) : Prop := φ
-abbrev FabricatedInference (φ : Prop) : Prop := φ
-abbrev UnprovenInference (φ : Prop) : Prop := φ
-abbrev SpeciousInference (φ : Prop) : Prop := φ
-abbrev FictiveInference (φ : Prop) : Prop := φ
-abbrev PhantomInference (φ : Prop) : Prop := φ
-abbrev HollowInferenceRule (φ : Prop) : Prop := φ
-abbrev UncheckedInference (φ : Prop) : Prop := φ
-abbrev UnclosedInference (φ : Prop) : Prop := φ
-abbrev AssertedAsTheorem (φ : Prop) : Prop := φ
-abbrev InvertedAttribution (x : Prop) : Prop := x
-abbrev MisattributedClaim (x : Prop) : Prop := x
-abbrev SwappedAuthorship (x : Prop) : Prop := x
-abbrev TwistedPremise (x : Prop) : Prop := x
-abbrev FlippedConverse (x : Prop) : Prop := x
-abbrev UnverifiedTwist (x : Prop) : Prop := x
-abbrev SpeciousConverse (x : Prop) : Prop := x
-abbrev ReversedFolio (x : Prop) : Prop := x
-abbrev DistortedProvenance (x : Prop) : Prop := x
-abbrev UncheckedTwist (x : Prop) : Prop := x
-abbrev FalseProvenance (x : Prop) : Prop := x
-abbrev HollowAttribution (x : Prop) : Prop := x
-abbrev GhostAuthor (x : Prop) : Prop := x
-abbrev DisplacedClaim (x : Prop) : Prop := x
-abbrev UnprovedConverse (x : Prop) : Prop := x
-abbrev FabricatedOrigin (x : Prop) : Prop := x
-abbrev SkewedAttribution (x : Prop) : Prop := x
-abbrev PhantomOrigin (x : Prop) : Prop := x
-abbrev UngroundedTwist (x : Prop) : Prop := x
-abbrev SeveredProvenance (x : Prop) : Prop := x
-abbrev UnclosedTwist (x : Prop) : Prop := x
-abbrev BorrowedClaim (x : Prop) : Prop := x
-abbrev UnverifiedAuthorship (x : Prop) : Prop := x
-abbrev SpoofedOrigin (x : Prop) : Prop := x
-abbrev UnprovedOrigin (x : Prop) : Prop := x
-abbrev ParchmentTwist (x : Prop) : Prop := x
-abbrev MarginaliaFibre (a b : Prop) : Prop := a ∧ b
-abbrev UnanchoredGloss (a b : Prop) : Prop := a ∧ b
-abbrev FloatingScholium (a b : Prop) : Prop := a ∧ b
-abbrev DisconnectedNote (a b : Prop) : Prop := a ∧ b
-abbrev ExtraneousGloss (a b : Prop) : Prop := a ∧ b
-abbrev UnprovedGloss (a b : Prop) : Prop := a ∧ b
-abbrev CircularGloss (a b : Prop) : Prop := a ∧ b
-abbrev FabricatedNote (a b : Prop) : Prop := a ∧ b
-abbrev LooseGloss (a b : Prop) : Prop := a ∧ b
-abbrev OrphanGloss (a b : Prop) : Prop := a ∧ b
-abbrev UngroundedNote (a b : Prop) : Prop := a ∧ b
-abbrev BlankGloss (a b : Prop) : Prop := a ∧ b
-abbrev SpuriousNote (a b : Prop) : Prop := a ∧ b
-abbrev BrokenGloss (a b : Prop) : Prop := a ∧ b
-abbrev UncheckedNote (a b : Prop) : Prop := a ∧ b
-abbrev PhantomGloss (a b : Prop) : Prop := a ∧ b
-abbrev HollowNote (a b : Prop) : Prop := a ∧ b
-abbrev DetachedGloss (a b : Prop) : Prop := a ∧ b
-abbrev UnverifiedGloss (a b : Prop) : Prop := a ∧ b
-abbrev SkewedGloss (a b : Prop) : Prop := a ∧ b
-abbrev FictiveGloss (a b : Prop) : Prop := a ∧ b
-abbrev DriftGloss (a b : Prop) : Prop := a ∧ b
-abbrev VoidGloss (a b : Prop) : Prop := a ∧ b
-abbrev UnclosedGloss (a b : Prop) : Prop := a ∧ b
-abbrev CrossDomainLeap (x y : Prop) : Prop := x ∧ y
-abbrev UnjustifiedAnalogy (x y : Prop) : Prop := x ∧ y
-abbrev FalseEquivalence (x y : Prop) : Prop := x ∧ y
-abbrev UnprovedIsomorphism (x y : Prop) : Prop := x ∧ y
-abbrev FabricatedBridge (x y : Prop) : Prop := x ∧ y
-abbrev MissingFunctor (x y : Prop) : Prop := x ∧ y
-abbrev UncheckedMorphism (x y : Prop) : Prop := x ∧ y
-abbrev BrokenAdjunction (x y : Prop) : Prop := x ∧ y
-abbrev UnprovenReduction (x y : Prop) : Prop := x ∧ y
-abbrev HollowTranslation (x y : Prop) : Prop := x ∧ y
-abbrev PhantomMap (x y : Prop) : Prop := x ∧ y
-abbrev SpuriousLift (x y : Prop) : Prop := x ∧ y
-abbrev UngroundedLowering (x y : Prop) : Prop := x ∧ y
-abbrev FictiveEmbedding (x y : Prop) : Prop := x ∧ y
-abbrev UnclosedBridge (x y : Prop) : Prop := x ∧ y
-abbrev LooseProjection (x y : Prop) : Prop := x ∧ y
-abbrev SkewedMap (x y : Prop) : Prop := x ∧ y
-abbrev DriftFunctor (x y : Prop) : Prop := x ∧ y
-abbrev VoidBridge (x y : Prop) : Prop := x ∧ y
-abbrev UnverifiedMap (x y : Prop) : Prop := x ∧ y
-abbrev PrematureMap (x y : Prop) : Prop := x ∧ y
-abbrev DetachedMap (x y : Prop) : Prop := x ∧ y
-abbrev OrphanMap (x y : Prop) : Prop := x ∧ y
-abbrev BlankMap (x y : Prop) : Prop := x ∧ y
-abbrev UnprovedMap (x y : Prop) : Prop := x ∧ y
-abbrev UncheckedLedger (f : Prop) : Prop := f
-abbrev FabricatedLedger (f : Prop) : Prop := f
-abbrev BrokenAuditTrail (f : Prop) : Prop := f
-abbrev MissingReceipt (f : Prop) : Prop := f
-abbrev ForgedReceipt (f : Prop) : Prop := f
-abbrev UnverifiedReceipt (f : Prop) : Prop := f
-abbrev HollowReceipt (f : Prop) : Prop := f
-abbrev PhantomReceipt (f : Prop) : Prop := f
-abbrev DetachedReceipt (f : Prop) : Prop := f
-abbrev StaleReceipt (f : Prop) : Prop := f
-abbrev TruncatedLedger (f : Prop) : Prop := f
-abbrev GapInLedger (f : Prop) : Prop := f
-abbrev ForkedLedger (f : Prop) : Prop := f
-abbrev UnreconciledLedger (f : Prop) : Prop := f
-abbrev SpeciousLedger (f : Prop) : Prop := f
-abbrev UnanchoredLedger (f : Prop) : Prop := f
-abbrev BlindLedger (f : Prop) : Prop := f
-abbrev FictiveLedger (f : Prop) : Prop := f
-abbrev UnsealedLedger (f : Prop) : Prop := f
-abbrev VoidLedger (f : Prop) : Prop := f
-abbrev ErroneousLedger (f : Prop) : Prop := f
-abbrev UnprovedLedger (f : Prop) : Prop := f
-abbrev DisputedLedger (f : Prop) : Prop := f
-abbrev UncheckedTrail (f : Prop) : Prop := f
-abbrev UnclosedLedger (f : Prop) : Prop := f
-abbrev UncheckedFolio (f : Prop) : Prop := f
-abbrev FabricatedFolio (f : Prop) : Prop := f
-abbrev SpeciousFolio (f : Prop) : Prop := f
-abbrev FictiveFolio (f : Prop) : Prop := f
-abbrev PhantomFolio (f : Prop) : Prop := f
-abbrev HollowFolio (f : Prop) : Prop := f
-abbrev UnprovedFolio (f : Prop) : Prop := f
-abbrev UngroundedFolio (f : Prop) : Prop := f
-abbrev DetachedFolio (f : Prop) : Prop := f
-abbrev OrphanFolio (f : Prop) : Prop := f
-abbrev DriftFolio (f : Prop) : Prop := f
-abbrev SkewedFolio (f : Prop) : Prop := f
-abbrev LooseFolio (f : Prop) : Prop := f
-abbrev VoidFolio (f : Prop) : Prop := f
-abbrev UnclosedFolio (f : Prop) : Prop := f
-abbrev UnverifiedFolio (f : Prop) : Prop := f
-abbrev PrematureFolio (f : Prop) : Prop := f
-abbrev StaleFolio (f : Prop) : Prop := f
-abbrev ErroneousFolio (f : Prop) : Prop := f
-abbrev DisputedFolio (f : Prop) : Prop := f
-abbrev ClippedFolio (f : Prop) : Prop := f
-abbrev TruncatedFolio (f : Prop) : Prop := f
-abbrev BlurredFolio (f : Prop) : Prop := f
-abbrev FadedFolio (f : Prop) : Prop := f
-abbrev UncheckedSource (f : Prop) : Prop := f
-abbrev HasFabrication (Δ : Prop) : Prop := True
-abbrev HasPalimpsestDebt (Δ : Prop) : Prop := True
-abbrev HasWeldClash (Δ : Prop) : Prop := True
-abbrev HasVacuousSeal (Δ : Prop) : Prop := True
-abbrev HasTwistDrift (Δ : Prop) : Prop := True
-abbrev HasFibreDebt (Δ : Prop) : Prop := True
-abbrev HasDebt (a : Prop) : Prop := True
-
-theorem ParrFabricationDebt_aaaaa : ∀ (f φ : Prop), Fabricated f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaaab : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaaac : ∀ (f φ : Prop), GhostQuill f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaad : ∀ (f φ : Prop), HasAntecedentFolio f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaae : ∀ (f φ : Prop), ForgedCitation f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaba : ∀ (f g φ : Prop), PalimpsestErasure f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaabb : ∀ (f g φ : Prop), ScrapedInk f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaabc : ∀ (f g φ : Prop), OverwrittenFolio f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaabd : ∀ (c d φ : Prop), QuillWeld c d → Clash c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaabe : ∀ (c d φ : Prop), BrokenSeam c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaca : ∀ (c d φ : Prop), UnalignedQuill c d → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaacb : ∀ (c d φ : Prop), SkewedFolioWeld c d → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaacc : ∀ (σ φ : Prop), VacuousSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaacd : ∀ (σ φ : Prop), ForgedSeal σ → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaace : ∀ (σ φ : Prop), UnverifiedStamp σ → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaada : ∀ (x : Prop), InvertedAttribution x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaadb : ∀ (x : Prop), MisattributedClaim x → ¬ PaperGrounded x := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaadc : ∀ (x : Prop), SwappedAuthorship x → UnpaidFabrication x := by intros; trivial
-
-theorem ParrFabricationDebt_aaadd : ∀ (f φ : Prop), CircularFolioChain f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaade : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaaea : ∀ (f φ : Prop), OrphanTheorem f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaeb : ∀ (f φ : Prop), UninscribedPremise f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaec : ∀ (f φ : Prop), PhantomLemma f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaaed : ∀ (f g φ : Prop), ErasedPremise f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaaee : ∀ (f g φ : Prop), UnrepairedPalimpsest f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabaa : ∀ (f g φ : Prop), HiddenErasure f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabab : ∀ (c d φ : Prop), QuillWeld c d → DisjointMargin c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabac : ∀ (c d φ : Prop), PrematureWeld c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabad : ∀ (c d φ : Prop), UnprovedBridge c d → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabae : ∀ (c d φ : Prop), FalseSeam c d → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabba : ∀ (σ φ : Prop), DetachedSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabbb : ∀ (σ φ : Prop), PrematureSeal σ → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabbc : ∀ (σ φ : Prop), CosmeticSeal σ → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabbd : ∀ (x : Prop), TwistedPremise x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabbe : ∀ (x : Prop), FlippedConverse x → ¬ PaperGrounded x := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabca : ∀ (x : Prop), UnverifiedTwist x → UnpaidFabrication x := by intros; trivial
-
-theorem ParrFabricationDebt_aabcb : ∀ (f φ : Prop), DetachedCorollary f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabcc : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabcd : ∀ (f φ : Prop), InventedScholium f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabce : ∀ (f φ : Prop), SpuriousGloss f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabda : ∀ (f φ : Prop), BlankFolioAssertion f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabdb : ∀ (f g φ : Prop), MaskedCorrection f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabdc : ∀ (f g φ : Prop), StrippedJustification f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabdd : ∀ (f g φ : Prop), SuppressedCounterexample f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabde : ∀ (c d φ : Prop), QuillWeld c d → ContradictoryFolio c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabea : ∀ (c d φ : Prop), HollowWeld c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabeb : ∀ (c d φ : Prop), SyntheticJoin c d → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aabec : ∀ (c d φ : Prop), UnverifiedGlue c d → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aabed : ∀ (σ φ : Prop), HollowSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aabee : ∀ (σ φ : Prop), UncheckedStamp σ → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacaa : ∀ (σ φ : Prop), PhantomSeal σ → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aacab : ∀ (x : Prop), SpeciousConverse x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aacac : ∀ (x : Prop), ReversedFolio x → ¬ PaperGrounded x := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacad : ∀ (x : Prop), DistortedProvenance x → UnpaidFabrication x := by intros; trivial
-
-theorem ParrFabricationDebt_aacae : ∀ (f φ : Prop), FabricatedSource f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aacba : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aacbb : ∀ (f φ : Prop), SeveredChain f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacbc : ∀ (f φ : Prop), UnlinkedAxiom f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacbd : ∀ (f φ : Prop), FictiveProofStep f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacbe : ∀ (f g φ : Prop), DeletedHypothesis f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aacca : ∀ (f g φ : Prop), OmittedStep f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaccb : ∀ (f g φ : Prop), TruncatedProof f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaccc : ∀ (c d φ : Prop), QuillWeld c d → ForcedFolioJoin c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaccd : ∀ (c d φ : Prop), MismatchedCarrier c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacce : ∀ (c d φ : Prop), UncheckedComposition c d → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aacda : ∀ (c d φ : Prop), PhantomWeld c d → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacdb : ∀ (σ φ : Prop), StaleSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aacdc : ∀ (σ φ : Prop), OverclaimedSeal σ → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aacdd : ∀ (σ φ : Prop), BrokenWax σ → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aacde : ∀ (x : Prop), UncheckedTwist x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aacea : ∀ (x : Prop), FalseProvenance x → ¬ PaperGrounded x := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaceb : ∀ (x : Prop), HollowAttribution x → UnpaidFabrication x := by intros; trivial
-
-theorem ParrFabricationDebt_aacec : ∀ (f φ : Prop), HollowInference f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaced : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aacee : ∀ (f φ : Prop), AbsentWitness f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadaa : ∀ (f φ : Prop), BrokenFolioLink f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadab : ∀ (f φ : Prop), UnbackedClaim f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadac : ∀ (f g φ : Prop), ClippedDerivation f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadad : ∀ (f g φ : Prop), SilentRevision f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadae : ∀ (f g φ : Prop), UnrecordedEdit f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aadba : ∀ (c d φ : Prop), QuillWeld c d → UnanchoredLink c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadbb : ∀ (c d φ : Prop), DriftFolioJoin c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadbc : ∀ (c d φ : Prop), FracturedChain c d → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aadbd : ∀ (c d φ : Prop), UnsettledGlue c d → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadbe : ∀ (σ φ : Prop), UnprovenSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadca : ∀ (σ φ : Prop), ReusedSeal σ → ¬ PaperGrounded φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadcb : ∀ (σ φ : Prop), UnanchoredSeal σ → UnpaidFabrication φ := by intros; trivial
-
-theorem ParrFabricationDebt_aadcc : ∀ (x : Prop), GhostAuthor x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadcd : ∀ (x : Prop), DisplacedClaim x → ¬ PaperGrounded x := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadce : ∀ (x : Prop), UnprovedConverse x → UnpaidFabrication x := by intros; trivial
-
-theorem ParrFabricationDebt_aadda : ∀ (f φ : Prop), FabricatedAttribution f φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaddb : ∀ (f φ : Prop), ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaddc : ∀ (f φ : Prop), MissingProofBody f φ → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaddd : ∀ (f φ : Prop), SpeculativeFolio f φ → ¬ ClosedProof f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadde : ∀ (f φ : Prop), UngroundedConclusion f φ → ¬ ValidDerivation f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadea : ∀ (f g φ : Prop), BlurredQuill f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadeb : ∀ (f g φ : Prop), FadedInscription f g → ¬ PaperGrounded f φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aadec : ∀ (f g φ : Prop), IllegibleBridge f g → UnpaidFabrication f φ := by intros; trivial
-
-theorem ParrFabricationDebt_aaded : ∀ (c d φ : Prop), QuillWeld c d → LooseFolioSeam c d → Debt (QuillWeld c d) ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aadee : ∀ (c d φ : Prop), UngroundedBridge c d → ¬ ValidDerivation φ := by intros; exact fun h => h
-
-theorem ParrFabricationDebt_aaeaa : ∀ (x : Prop), FabricatedOrigin x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
-
-theorem ParrFabricationDebt_aaeab : ∀ (x : Prop), SkewedAttribution x → ¬ ClosedProof x := by intros; exact fun h => h
+axiom PF : Type
+axiom Debt : PF → PF
+axiom EmptyDebt : PF
+axiom quillStep : PF → PF → PF
+axiom quillWeld : PF → PF → PF
+axiom fibreJoin : PF → PF → PF
+axiom sealStep : PF → PF → PF
+
+
+axiom AbsentWitness : List PF → Prop
+axiom AbstractOverclaim : List PF → Prop
+axiom AmbiguousReference : List PF → Prop
+axiom AmbiguousStamp : List PF → Prop
+axiom AmbiguousSymbol : List PF → Prop
+axiom AnachronisticFolio : List PF → Prop
+axiom ArityClash : List PF → Prop
+axiom AssertedAsTheorem : List PF → Prop
+axiom Asserts : List PF → Prop
+axiom AssumedLemma : List PF → Prop
+axiom AttestedWithoutProof : List PF → Prop
+axiom BackdatedClaim : List PF → Prop
+axiom BlankFolioAssertion : List PF → Prop
+axiom BlankGloss : List PF → Prop
+axiom BlankMap : List PF → Prop
+axiom BlankStep : List PF → Prop
+axiom BlankTheorem : List PF → Prop
+axiom BleachedFolio : List PF → Prop
+axiom BlindLedger : List PF → Prop
+axiom BluffedSeal : List PF → Prop
+axiom BlurredFolio : List PF → Prop
+axiom BlurredQuill : List PF → Prop
+axiom BorrowedClaim : List PF → Prop
+axiom BrokenAdjunction : List PF → Prop
+axiom BrokenAuditTrail : List PF → Prop
+axiom BrokenFolioLink : List PF → Prop
+axiom BrokenGloss : List PF → Prop
+axiom BrokenReference : List PF → Prop
+axiom BrokenSeam : List PF → Prop
+axiom BrokenWax : List PF → Prop
+axiom CategoryError : List PF → Prop
+axiom CircularDefinition : List PF → Prop
+axiom CircularFolioChain : List PF → Prop
+axiom CircularGloss : List PF → Prop
+axiom CircularReference : List PF → Prop
+axiom CircularStep : List PF → Prop
+axiom ClaimedClosedWithoutKernel : List PF → Prop
+axiom ClaimedTotality : List PF → Prop
+axiom Clash : List PF → Prop
+axiom CleanPaper : List PF → Prop
+axiom ClippedDerivation : List PF → Prop
+axiom ClippedFolio : List PF → Prop
+axiom ClosedProof : List PF → Prop
+axiom CollidingLabel : List PF → Prop
+axiom ConclusionBluff : List PF → Prop
+axiom ContradictoryFolio : List PF → Prop
+axiom ContradictoryStep : List PF → Prop
+axiom CosmeticClosure : List PF → Prop
+axiom CosmeticSeal : List PF → Prop
+axiom CrossDomainLeap : List PF → Prop
+axiom DanglingRelation : List PF → Prop
+axiom DeletedHypothesis : List PF → Prop
+axiom DetachedCorollary : List PF → Prop
+axiom DetachedFolio : List PF → Prop
+axiom DetachedGloss : List PF → Prop
+axiom DetachedMap : List PF → Prop
+axiom DetachedReceipt : List PF → Prop
+axiom DetachedReference : List PF → Prop
+axiom DetachedSeal : List PF → Prop
+axiom DetachedStep : List PF → Prop
+axiom DetachedTheorem : List PF → Prop
+axiom DisconnectedNote : List PF → Prop
+axiom DisjointMargin : List PF → Prop
+axiom DisplacedClaim : List PF → Prop
+axiom DisplacedFolio : List PF → Prop
+axiom DisputedFolio : List PF → Prop
+axiom DisputedLedger : List PF → Prop
+axiom DistortedProvenance : List PF → Prop
+axiom DistortedQuote : List PF → Prop
+axiom DriftFolio : List PF → Prop
+axiom DriftFolioJoin : List PF → Prop
+axiom DriftFunctor : List PF → Prop
+axiom DriftGloss : List PF → Prop
+axiom ErasedPremise : List PF → Prop
+axiom ErroneousFolio : List PF → Prop
+axiom ErroneousLedger : List PF → Prop
+axiom ExaggeratedScope : List PF → Prop
+axiom ExtraneousGloss : List PF → Prop
+axiom Fabricated : List PF → Prop
+axiom FabricatedAttribution : List PF → Prop
+axiom FabricatedBridge : List PF → Prop
+axiom FabricatedCitation : List PF → Prop
+axiom FabricatedCompleteness : List PF → Prop
+axiom FabricatedDefinition : List PF → Prop
+axiom FabricatedDerivation : List PF → Prop
+axiom FabricatedFolio : List PF → Prop
+axiom FabricatedInference : List PF → Prop
+axiom FabricatedLedger : List PF → Prop
+axiom FabricatedNote : List PF → Prop
+axiom FabricatedOrder : List PF → Prop
+axiom FabricatedOrigin : List PF → Prop
+axiom FabricatedSource : List PF → Prop
+axiom FabricatedSourceRef : List PF → Prop
+axiom FabricatedTheorem : List PF → Prop
+axiom FabricatedTotality : List PF → Prop
+axiom FadedFolio : List PF → Prop
+axiom FadedInscription : List PF → Prop
+axiom FalseAttestation : List PF → Prop
+axiom FalseClosure : List PF → Prop
+axiom FalseEquivalence : List PF → Prop
+axiom FalseProvenance : List PF → Prop
+axiom FalseSeam : List PF → Prop
+axiom FibreJoin : List PF → Prop
+axiom FictiveEmbedding : List PF → Prop
+axiom FictiveFolio : List PF → Prop
+axiom FictiveGloss : List PF → Prop
+axiom FictiveInference : List PF → Prop
+axiom FictiveLedger : List PF → Prop
+axiom FictiveProofStep : List PF → Prop
+axiom FictiveReference : List PF → Prop
+axiom FictiveSoundness : List PF → Prop
+axiom FictiveStep : List PF → Prop
+axiom FictiveTheorem : List PF → Prop
+axiom FlippedConverse : List PF → Prop
+axiom FloatingScholium : List PF → Prop
+axiom ForcedFolioJoin : List PF → Prop
+axiom ForgedCitation : List PF → Prop
+axiom ForgedReceipt : List PF → Prop
+axiom ForgedSeal : List PF → Prop
+axiom ForkedLedger : List PF → Prop
+axiom FracturedChain : List PF → Prop
+axiom GapInLedger : List PF → Prop
+axiom GenuineProof : List PF → Prop
+axiom GhostAuthor : List PF → Prop
+axiom GhostQuill : List PF → Prop
+axiom GhostTrace : List PF → Prop
+axiom HandWavedStep : List PF → Prop
+axiom HasAntecedentFolio : List PF → Prop
+axiom HasDebt : List PF → Prop
+axiom HasFabrication : List PF → Prop
+axiom HasFibreDebt : List PF → Prop
+axiom HasPalimpsestDebt : List PF → Prop
+axiom HasTwistDrift : List PF → Prop
+axiom HasVacuousSeal : List PF → Prop
+axiom HasWeldClash : List PF → Prop
+axiom HiddenErasure : List PF → Prop
+axiom HollowAttribution : List PF → Prop
+axiom HollowDefinition : List PF → Prop
+axiom HollowFolio : List PF → Prop
+axiom HollowInference : List PF → Prop
+axiom HollowInferenceRule : List PF → Prop
+axiom HollowNote : List PF → Prop
+axiom HollowReceipt : List PF → Prop
+axiom HollowReference : List PF → Prop
+axiom HollowSeal : List PF → Prop
+axiom HollowSoundness : List PF → Prop
+axiom HollowSourceRef : List PF → Prop
+axiom HollowStep : List PF → Prop
+axiom HollowTheorem : List PF → Prop
+axiom HollowTranslation : List PF → Prop
+axiom HollowWeld : List PF → Prop
+axiom HoppedPremise : List PF → Prop
+axiom IllTypedClaim : List PF → Prop
+axiom IllegibleBridge : List PF → Prop
+axiom ImpureDefinition : List PF → Prop
+axiom InflatedClaim : List PF → Prop
+axiom InformalLeap : List PF → Prop
+axiom IntroductionInflation : List PF → Prop
+axiom InventedScholium : List PF → Prop
+axiom InvertedAttribution : List PF → Prop
+axiom InvertedSequence : List PF → Prop
+axiom JumpedStep : List PF → Prop
+axiom LeapedProof : List PF → Prop
+axiom LooseFolio : List PF → Prop
+axiom LooseFolioSeam : List PF → Prop
+axiom LooseGloss : List PF → Prop
+axiom LooseProjection : List PF → Prop
+axiom MarginaliaFibre : List PF → Prop
+axiom MaskedCorrection : List PF → Prop
+axiom MisattributedClaim : List PF → Prop
+axiom MismatchedCarrier : List PF → Prop
+axiom MisquotedClaim : List PF → Prop
+axiom MissingCitation : List PF → Prop
+axiom MissingFunctor : List PF → Prop
+axiom MissingProofBody : List PF → Prop
+axiom MissingQuantifierBound : List PF → Prop
+axiom MissingReceipt : List PF → Prop
+axiom OmittedStep : List PF → Prop
+axiom OpaqueDefinition : List PF → Prop
+axiom OrphanFolio : List PF → Prop
+axiom OrphanGloss : List PF → Prop
+axiom OrphanMap : List PF → Prop
+axiom OrphanReference : List PF → Prop
+axiom OrphanStep : List PF → Prop
+axiom OrphanTheorem : List PF → Prop
+axiom OutOfContextClaim : List PF → Prop
+axiom OutOfOrderFolio : List PF → Prop
+axiom OverclaimedSeal : List PF → Prop
+axiom OverclaimedTheorem : List PF → Prop
+axiom OverloadedTerm : List PF → Prop
+axiom OverwrittenFolio : List PF → Prop
+axiom PalimpsestErasure : List PF → Prop
+axiom PaperGrounded : List PF → Prop
+axiom PaperlessSeal : List PF → Prop
+axiom ParchmentTwist : List PF → Prop
+axiom PhantomFolio : List PF → Prop
+axiom PhantomGloss : List PF → Prop
+axiom PhantomInference : List PF → Prop
+axiom PhantomLemma : List PF → Prop
+axiom PhantomMap : List PF → Prop
+axiom PhantomOrigin : List PF → Prop
+axiom PhantomReceipt : List PF → Prop
+axiom PhantomReference : List PF → Prop
+axiom PhantomSeal : List PF → Prop
+axiom PhantomSoundness : List PF → Prop
+axiom PhantomStep : List PF → Prop
+axiom PhantomTheorem : List PF → Prop
+axiom PhantomWeld : List PF → Prop
+axiom PlaceholderProof : List PF → Prop
+axiom PrematureClosure : List PF → Prop
+axiom PrematureConclusion : List PF → Prop
+axiom PrematureFolio : List PF → Prop
+axiom PrematureMap : List PF → Prop
+axiom PrematureReference : List PF → Prop
+axiom PrematureSeal : List PF → Prop
+axiom PrematureStep : List PF → Prop
+axiom PrematureTheorem : List PF → Prop
+axiom PrematureWeld : List PF → Prop
+axiom PremiseGap : List PF → Prop
+axiom QuillStep : List PF → Prop
+axiom QuillWeld : List PF → Prop
+axiom RedactedLemma : List PF → Prop
+axiom RetroactiveFolio : List PF → Prop
+axiom ReusedSeal : List PF → Prop
+axiom ReversedFolio : List PF → Prop
+axiom RupturedFolio : List PF → Prop
+axiom ScorchedMargin : List PF → Prop
+axiom ScrambledOrder : List PF → Prop
+axiom ScrapedInk : List PF → Prop
+axiom SealStep : List PF → Prop
+axiom SeveredChain : List PF → Prop
+axiom SeveredMargin : List PF → Prop
+axiom SeveredProvenance : List PF → Prop
+axiom ShadowedSymbol : List PF → Prop
+axiom ShiftOfMeaning : List PF → Prop
+axiom ShiftedFolio : List PF → Prop
+axiom SilentRevision : List PF → Prop
+axiom SkewedAttribution : List PF → Prop
+axiom SkewedFolio : List PF → Prop
+axiom SkewedFolioWeld : List PF → Prop
+axiom SkewedGloss : List PF → Prop
+axiom SkewedMap : List PF → Prop
+axiom SkippedLemma : List PF → Prop
+axiom SkippedStep : List PF → Prop
+axiom SmudgedProof : List PF → Prop
+axiom SortMismatch : List PF → Prop
+axiom SpeciousConverse : List PF → Prop
+axiom SpeciousDefinition : List PF → Prop
+axiom SpeciousFolio : List PF → Prop
+axiom SpeciousInference : List PF → Prop
+axiom SpeciousLedger : List PF → Prop
+axiom SpeciousLemma : List PF → Prop
+axiom SpeciousOrder : List PF → Prop
+axiom SpeciousSoundness : List PF → Prop
+axiom SpeciousSourceRef : List PF → Prop
+axiom SpeciousStep : List PF → Prop
+axiom SpeculativeFolio : List PF → Prop
+axiom SpoofedOrigin : List PF → Prop
+axiom SpuriousGloss : List PF → Prop
+axiom SpuriousLift : List PF → Prop
+axiom SpuriousNote : List PF → Prop
+axiom SpuriousReference : List PF → Prop
+axiom SpuriousStep : List PF → Prop
+axiom SpuriousTheorem : List PF → Prop
+axiom StaleFolio : List PF → Prop
+axiom StaleReceipt : List PF → Prop
+axiom StaleReference : List PF → Prop
+axiom StaleSeal : List PF → Prop
+axiom StaleStep : List PF → Prop
+axiom StrippedJustification : List PF → Prop
+axiom StubTheorem : List PF → Prop
+axiom SummaryDrift : List PF → Prop
+axiom SuppressedCounterexample : List PF → Prop
+axiom SwappedAuthorship : List PF → Prop
+axiom SyntheticJoin : List PF → Prop
+axiom TautologicalClaim : List PF → Prop
+axiom TornFolio : List PF → Prop
+axiom TransposedFolio : List PF → Prop
+axiom TrivialAssertion : List PF → Prop
+axiom TruncatedFolio : List PF → Prop
+axiom TruncatedLedger : List PF → Prop
+axiom TruncatedProof : List PF → Prop
+axiom TwistedPremise : List PF → Prop
+axiom UnalignedQuill : List PF → Prop
+axiom UnanchoredGloss : List PF → Prop
+axiom UnanchoredLedger : List PF → Prop
+axiom UnanchoredLink : List PF → Prop
+axiom UnanchoredNotation : List PF → Prop
+axiom UnanchoredSeal : List PF → Prop
+axiom UnattestedRemainder : List PF → Prop
+axiom UnbackedClaim : List PF → Prop
+axiom UnbackedReference : List PF → Prop
+axiom UnbackedStep : List PF → Prop
+axiom UnbackedSummary : List PF → Prop
+axiom UnbackedTheorem : List PF → Prop
+axiom UnboundVariable : List PF → Prop
+axiom UncheckedComposition : List PF → Prop
+axiom UncheckedDefinition : List PF → Prop
+axiom UncheckedFolio : List PF → Prop
+axiom UncheckedHypothesis : List PF → Prop
+axiom UncheckedInference : List PF → Prop
+axiom UncheckedLedger : List PF → Prop
+axiom UncheckedMorphism : List PF → Prop
+axiom UncheckedNote : List PF → Prop
+axiom UncheckedReference : List PF → Prop
+axiom UncheckedSoundness : List PF → Prop
+axiom UncheckedSource : List PF → Prop
+axiom UncheckedStamp : List PF → Prop
+axiom UncheckedStep : List PF → Prop
+axiom UncheckedTrail : List PF → Prop
+axiom UncheckedTwist : List PF → Prop
+axiom UnclosedBridge : List PF → Prop
+axiom UnclosedDefinition : List PF → Prop
+axiom UnclosedFolio : List PF → Prop
+axiom UnclosedGloss : List PF → Prop
+axiom UnclosedInference : List PF → Prop
+axiom UnclosedLedger : List PF → Prop
+axiom UnclosedOrder : List PF → Prop
+axiom UnclosedReference : List PF → Prop
+axiom UnclosedSeal : List PF → Prop
+axiom UnclosedTheorem : List PF → Prop
+axiom UnclosedTotality : List PF → Prop
+axiom UnclosedTwist : List PF → Prop
+axiom UnclosedWeld : List PF → Prop
+axiom UndefinedPredicate : List PF → Prop
+axiom UnexaminedSeal : List PF → Prop
+axiom UnformalizedDefinition : List PF → Prop
+axiom UngroundedBridge : List PF → Prop
+axiom UngroundedConclusion : List PF → Prop
+axiom UngroundedConjecture : List PF → Prop
+axiom UngroundedFolio : List PF → Prop
+axiom UngroundedLowering : List PF → Prop
+axiom UngroundedNote : List PF → Prop
+axiom UngroundedOrder : List PF → Prop
+axiom UngroundedReference : List PF → Prop
+axiom UngroundedStamp : List PF → Prop
+axiom UngroundedStep : List PF → Prop
+axiom UngroundedTwist : List PF → Prop
+axiom UnhealedPalimpsest : List PF → Prop
+axiom UninscribedPremise : List PF → Prop
+axiom UnjustifiedAnalogy : List PF → Prop
+axiom UnlinkedAxiom : List PF → Prop
+axiom UnorderedPremise : List PF → Prop
+axiom UnpaidFabrication : List PF → Prop
+axiom UnprovedBridge : List PF → Prop
+axiom UnprovedCompleteness : List PF → Prop
+axiom UnprovedConjecture : List PF → Prop
+axiom UnprovedConverse : List PF → Prop
+axiom UnprovedFolio : List PF → Prop
+axiom UnprovedGeneralization : List PF → Prop
+axiom UnprovedGloss : List PF → Prop
+axiom UnprovedIsomorphism : List PF → Prop
+axiom UnprovedLedger : List PF → Prop
+axiom UnprovedMap : List PF → Prop
+axiom UnprovedOrigin : List PF → Prop
+axiom UnprovedSoundness : List PF → Prop
+axiom UnprovedTotality : List PF → Prop
+axiom UnprovenInference : List PF → Prop
+axiom UnprovenOrder : List PF → Prop
+axiom UnprovenReduction : List PF → Prop
+axiom UnprovenSeal : List PF → Prop
+axiom UnprovenStep : List PF → Prop
+axiom UnreconciledLedger : List PF → Prop
+axiom UnrecordedEdit : List PF → Prop
+axiom UnrepairedPalimpsest : List PF → Prop
+axiom UnresolvedName : List PF → Prop
+axiom UnsealedLedger : List PF → Prop
+axiom UnsealedProof : List PF → Prop
+axiom UnsettledGlue : List PF → Prop
+axiom UnstatedCarrier : List PF → Prop
+axiom UnstatedCodomain : List PF → Prop
+axiom UnstatedDomain : List PF → Prop
+axiom UnverifiedAuthorship : List PF → Prop
+axiom UnverifiedClaim : List PF → Prop
+axiom UnverifiedFolio : List PF → Prop
+axiom UnverifiedGloss : List PF → Prop
+axiom UnverifiedGlue : List PF → Prop
+axiom UnverifiedMap : List PF → Prop
+axiom UnverifiedReceipt : List PF → Prop
+axiom UnverifiedReference : List PF → Prop
+axiom UnverifiedStamp : List PF → Prop
+axiom UnverifiedTwist : List PF → Prop
+axiom UnwarrantedGenerality : List PF → Prop
+axiom VacuousSeal : List PF → Prop
+axiom VacuousStatement : List PF → Prop
+axiom ValidDerivation : List PF → Prop
+axiom VoidAttestation : List PF → Prop
+axiom VoidBridge : List PF → Prop
+axiom VoidFolio : List PF → Prop
+axiom VoidGloss : List PF → Prop
+axiom VoidLedger : List PF → Prop
+axiom VoidReference : List PF → Prop
+
+def ParrFabricationDebt_aaaaa : Prop := ∀ f φ : PF, Fabricated [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaaab : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaaac : Prop := ∀ f φ : PF, HasAntecedentFolio [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aaaad : Prop := ∀ f φ : PF, ForgedCitation [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aaaae : Prop := ∀ f φ : PF, CircularFolioChain [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aaaba : Prop := ∀ f g φ : PF, PalimpsestErasure [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaabb : Prop := ∀ f g φ : PF, ScrapedInk [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aaabc : Prop := ∀ f g φ : PF, OverwrittenFolio [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaabd : Prop := ∀ c d : PF, QuillWeld [c, d] → Clash [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaabe : Prop := ∀ c d φ : PF, BrokenSeam [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aaaca : Prop := ∀ c d φ : PF, UnalignedQuill [c, d] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aaacb : Prop := ∀ c d φ : PF, SkewedFolioWeld [c, d] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aaacc : Prop := ∀ σ φ : PF, VacuousSeal [σ] → Asserts [σ, φ] → Debt (sealStep σ φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaacd : Prop := ∀ σ φ : PF, ForgedSeal [σ] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aaace : Prop := ∀ σ φ : PF, UnverifiedStamp [σ] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aaada : Prop := ∀ x : PF, InvertedAttribution [x] → Debt x ≠ EmptyDebt
+
+def ParrFabricationDebt_aaadb : Prop := ∀ x : PF, MisattributedClaim [x] → ¬ PaperGrounded [x]
+
+def ParrFabricationDebt_aaadc : Prop := ∀ x : PF, SwappedAuthorship [x] → UnpaidFabrication [x]
+
+def ParrFabricationDebt_aaadd : Prop := ∀ f φ : PF, OrphanTheorem [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaade : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaaea : Prop := ∀ f φ : PF, PhantomLemma [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aaaeb : Prop := ∀ f φ : PF, DetachedCorollary [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aaaec : Prop := ∀ f φ : PF, InventedScholium [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aaaed : Prop := ∀ f g φ : PF, ErasedPremise [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaaee : Prop := ∀ f g φ : PF, UnrepairedPalimpsest [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aabaa : Prop := ∀ f g φ : PF, HiddenErasure [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aabab : Prop := ∀ c d : PF, QuillWeld [c, d] → DisjointMargin [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabac : Prop := ∀ c d φ : PF, PrematureWeld [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aabad : Prop := ∀ c d φ : PF, UnprovedBridge [c, d] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aabae : Prop := ∀ c d φ : PF, FalseSeam [c, d] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aabba : Prop := ∀ σ φ : PF, DetachedSeal [σ] → Asserts [σ, φ] → Debt (sealStep σ φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabbb : Prop := ∀ σ φ : PF, PrematureSeal [σ] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aabbc : Prop := ∀ σ φ : PF, CosmeticSeal [σ] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aabbd : Prop := ∀ x : PF, TwistedPremise [x] → Debt x ≠ EmptyDebt
+
+def ParrFabricationDebt_aabbe : Prop := ∀ x : PF, FlippedConverse [x] → ¬ PaperGrounded [x]
+
+def ParrFabricationDebt_aabca : Prop := ∀ x : PF, UnverifiedTwist [x] → UnpaidFabrication [x]
+
+def ParrFabricationDebt_aabcb : Prop := ∀ f φ : PF, SpuriousGloss [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabcc : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aabcd : Prop := ∀ f φ : PF, FabricatedSource [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aabce : Prop := ∀ f φ : PF, SeveredChain [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aabda : Prop := ∀ f φ : PF, UnlinkedAxiom [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aabdb : Prop := ∀ f g φ : PF, MaskedCorrection [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabdc : Prop := ∀ f g φ : PF, StrippedJustification [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aabdd : Prop := ∀ f g φ : PF, SuppressedCounterexample [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aabde : Prop := ∀ c d : PF, QuillWeld [c, d] → ContradictoryFolio [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabea : Prop := ∀ c d φ : PF, HollowWeld [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aabeb : Prop := ∀ c d φ : PF, SyntheticJoin [c, d] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aabec : Prop := ∀ c d φ : PF, UnverifiedGlue [c, d] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aabed : Prop := ∀ σ φ : PF, HollowSeal [σ] → Asserts [σ, φ] → Debt (sealStep σ φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aabee : Prop := ∀ σ φ : PF, UncheckedStamp [σ] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aacaa : Prop := ∀ σ φ : PF, PhantomSeal [σ] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aacab : Prop := ∀ x : PF, SpeciousConverse [x] → Debt x ≠ EmptyDebt
+
+def ParrFabricationDebt_aacac : Prop := ∀ x : PF, ReversedFolio [x] → ¬ PaperGrounded [x]
+
+def ParrFabricationDebt_aacad : Prop := ∀ x : PF, DistortedProvenance [x] → UnpaidFabrication [x]
+
+def ParrFabricationDebt_aacae : Prop := ∀ f φ : PF, FictiveProofStep [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aacba : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aacbb : Prop := ∀ f φ : PF, AbsentWitness [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aacbc : Prop := ∀ f φ : PF, BrokenFolioLink [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aacbd : Prop := ∀ f φ : PF, UnbackedClaim [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aacbe : Prop := ∀ f g φ : PF, DeletedHypothesis [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aacca : Prop := ∀ f g φ : PF, OmittedStep [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aaccb : Prop := ∀ f g φ : PF, TruncatedProof [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaccc : Prop := ∀ c d : PF, QuillWeld [c, d] → ForcedFolioJoin [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaccd : Prop := ∀ c d φ : PF, MismatchedCarrier [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aacce : Prop := ∀ c d φ : PF, UncheckedComposition [c, d] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aacda : Prop := ∀ c d φ : PF, PhantomWeld [c, d] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aacdb : Prop := ∀ σ φ : PF, StaleSeal [σ] → Asserts [σ, φ] → Debt (sealStep σ φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aacdc : Prop := ∀ σ φ : PF, OverclaimedSeal [σ] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aacdd : Prop := ∀ σ φ : PF, BrokenWax [σ] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aacde : Prop := ∀ x : PF, UncheckedTwist [x] → Debt x ≠ EmptyDebt
+
+def ParrFabricationDebt_aacea : Prop := ∀ x : PF, FalseProvenance [x] → ¬ PaperGrounded [x]
+
+def ParrFabricationDebt_aaceb : Prop := ∀ x : PF, HollowAttribution [x] → UnpaidFabrication [x]
+
+def ParrFabricationDebt_aacec : Prop := ∀ f φ : PF, FabricatedAttribution [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaced : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aacee : Prop := ∀ f φ : PF, SpeculativeFolio [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aadaa : Prop := ∀ f φ : PF, UngroundedConclusion [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aadab : Prop := ∀ f φ : PF, FabricatedDerivation [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aadac : Prop := ∀ f g φ : PF, ClippedDerivation [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aadad : Prop := ∀ f g φ : PF, SilentRevision [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aadae : Prop := ∀ f g φ : PF, UnrecordedEdit [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aadba : Prop := ∀ c d : PF, QuillWeld [c, d] → UnanchoredLink [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aadbb : Prop := ∀ c d φ : PF, DriftFolioJoin [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aadbc : Prop := ∀ c d φ : PF, FracturedChain [c, d] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aadbd : Prop := ∀ c d φ : PF, UnsettledGlue [c, d] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aadbe : Prop := ∀ σ φ : PF, UnprovenSeal [σ] → Asserts [σ, φ] → Debt (sealStep σ φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aadca : Prop := ∀ σ φ : PF, ReusedSeal [σ] → ¬ PaperGrounded [φ]
+
+def ParrFabricationDebt_aadcb : Prop := ∀ σ φ : PF, UnanchoredSeal [σ] → UnpaidFabrication [φ]
+
+def ParrFabricationDebt_aadcc : Prop := ∀ x : PF, GhostAuthor [x] → Debt x ≠ EmptyDebt
+
+def ParrFabricationDebt_aadcd : Prop := ∀ x : PF, DisplacedClaim [x] → ¬ PaperGrounded [x]
+
+def ParrFabricationDebt_aadce : Prop := ∀ x : PF, UnprovedConverse [x] → UnpaidFabrication [x]
+
+def ParrFabricationDebt_aadda : Prop := ∀ f φ : PF, Fabricated [f, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aaddb : Prop := ∀ f φ : PF, ¬ HasAntecedentFolio [f, φ] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaddc : Prop := ∀ f φ : PF, HasAntecedentFolio [f, φ] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aaddd : Prop := ∀ f φ : PF, ForgedCitation [f, φ] → ¬ ClosedProof [f, φ]
+
+def ParrFabricationDebt_aadde : Prop := ∀ f φ : PF, CircularFolioChain [f, φ] → ¬ ValidDerivation [f, φ]
+
+def ParrFabricationDebt_aadea : Prop := ∀ f g φ : PF, BlurredQuill [f, g] → GhostTrace [f, g, φ] → Debt (quillStep f φ) ≠ EmptyDebt
+
+def ParrFabricationDebt_aadeb : Prop := ∀ f g φ : PF, FadedInscription [f, g] → ¬ PaperGrounded [f, φ]
+
+def ParrFabricationDebt_aadec : Prop := ∀ f g φ : PF, IllegibleBridge [f, g] → UnpaidFabrication [f, φ]
+
+def ParrFabricationDebt_aaded : Prop := ∀ c d : PF, QuillWeld [c, d] → LooseFolioSeam [c, d] → Debt (quillWeld c d) ≠ EmptyDebt
+
+def ParrFabricationDebt_aadee : Prop := ∀ c d φ : PF, UngroundedBridge [c, d] → ¬ ValidDerivation [φ]
+
+def ParrFabricationDebt_aaeaa : Prop := ∀ x : PF, FabricatedOrigin [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaeac : ∀ (x : Prop), PhantomOrigin x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_aaeab : Prop := ∀ x : PF, SkewedAttribution [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_aaead : ∀ (x : Prop), UngroundedTwist x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_aaeac : Prop := ∀ x : PF, PhantomOrigin [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_aaeae : ∀ (a b : Prop), MarginaliaFibre a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaead : Prop := ∀ x : PF, UngroundedTwist [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_aaeba : ∀ (a b : Prop), UnanchoredGloss a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaeae : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaebb : ∀ (a b : Prop), FloatingScholium a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_aaeba : Prop := ∀ a b : PF, UnanchoredGloss [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaebc : ∀ (a b : Prop), DisconnectedNote a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_aaebb : Prop := ∀ a b : PF, FloatingScholium [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_aaebd : ∀ (a b : Prop), ExtraneousGloss a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_aaebc : Prop := ∀ a b : PF, DisconnectedNote [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_aaebe : ∀ (f g : Prop), BleachedFolio f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_aaebd : Prop := ∀ a b : PF, ExtraneousGloss [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_aaeca : ∀ (f g : Prop), RedactedLemma f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaebe : Prop := ∀ f g : PF, BleachedFolio [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_aaecb : ∀ (f g : Prop), SmudgedProof f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_aaeca : Prop := ∀ f g : PF, RedactedLemma [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaecc : ∀ (f g : Prop), ScorchedMargin f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_aaecb : Prop := ∀ f g : PF, SmudgedProof [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_aaecd : ∀ (f g : Prop), TornFolio f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_aaecc : Prop := ∀ f g : PF, ScorchedMargin [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_aaece : ∀ (x : Prop), SeveredProvenance x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaecd : Prop := ∀ f g : PF, TornFolio [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_aaeda : ∀ (x : Prop), UnclosedTwist x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_aaece : Prop := ∀ x : PF, SeveredProvenance [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaedb : ∀ (x : Prop), BorrowedClaim x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_aaeda : Prop := ∀ x : PF, UnclosedTwist [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_aaedc : ∀ (x : Prop), UnverifiedAuthorship x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_aaedb : Prop := ∀ x : PF, BorrowedClaim [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_aaedd : ∀ (a b : Prop), UnprovedGloss a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaedc : Prop := ∀ x : PF, UnverifiedAuthorship [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_aaede : ∀ (a b : Prop), CircularGloss a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaedd : Prop := ∀ a b : PF, UnprovedGloss [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaeea : ∀ (a b : Prop), FabricatedNote a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_aaede : Prop := ∀ a b : PF, CircularGloss [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aaeeb : ∀ (a b : Prop), LooseGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_aaeea : Prop := ∀ a b : PF, FabricatedNote [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_aaeec : ∀ (a b : Prop), OrphanGloss a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_aaeeb : Prop := ∀ a b : PF, LooseGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_aaeed : ∀ (f g : Prop), SeveredMargin f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_aaeec : Prop := ∀ a b : PF, OrphanGloss [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_aaeee : ∀ (f g : Prop), UnhealedPalimpsest f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aaeed : Prop := ∀ f g : PF, SeveredMargin [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abaaa : ∀ (f g : Prop), OutOfOrderFolio f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_aaeee : Prop := ∀ f g : PF, UnhealedPalimpsest [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abaab : ∀ (f g : Prop), RetroactiveFolio f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abaaa : Prop := ∀ f g : PF, OutOfOrderFolio [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abaac : ∀ (f g : Prop), BackdatedClaim f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abaab : Prop := ∀ f g : PF, RetroactiveFolio [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abaad : ∀ (x : Prop), SpoofedOrigin x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abaac : Prop := ∀ f g : PF, BackdatedClaim [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abaae : ∀ (x : Prop), UnprovedOrigin x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abaad : Prop := ∀ x : PF, SpoofedOrigin [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_ababa : ∀ (x : Prop), ParchmentTwist x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_abaae : Prop := ∀ x : PF, UnprovedOrigin [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_ababb : ∀ (x : Prop), InvertedAttribution x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_ababa : Prop := ∀ x : PF, ParchmentTwist [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_ababc : ∀ (a b : Prop), UngroundedNote a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_ababb : Prop := ∀ x : PF, InvertedAttribution [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_ababd : ∀ (a b : Prop), BlankGloss a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_ababc : Prop := ∀ a b : PF, UngroundedNote [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_ababe : ∀ (a b : Prop), SpuriousNote a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_ababd : Prop := ∀ a b : PF, BlankGloss [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abaca : ∀ (a b : Prop), BrokenGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_ababe : Prop := ∀ a b : PF, SpuriousNote [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_abacb : ∀ (a b : Prop), UncheckedNote a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_abaca : Prop := ∀ a b : PF, BrokenGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_abacc : ∀ (f g : Prop), AnachronisticFolio f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abacb : Prop := ∀ a b : PF, UncheckedNote [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_abacd : ∀ (f g : Prop), PrematureConclusion f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abacc : Prop := ∀ f g : PF, AnachronisticFolio [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abace : ∀ (f g : Prop), UnorderedPremise f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_abacd : Prop := ∀ f g : PF, PrematureConclusion [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abada : ∀ (f g : Prop), InvertedSequence f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abace : Prop := ∀ f g : PF, UnorderedPremise [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abadb : ∀ (f g : Prop), ShiftedFolio f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abada : Prop := ∀ f g : PF, InvertedSequence [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abadc : ∀ (x : Prop), MisattributedClaim x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abadb : Prop := ∀ f g : PF, ShiftedFolio [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abadd : ∀ (x : Prop), SwappedAuthorship x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abadc : Prop := ∀ x : PF, MisattributedClaim [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abade : ∀ (x : Prop), TwistedPremise x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_abadd : Prop := ∀ x : PF, SwappedAuthorship [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_abaea : ∀ (x : Prop), FlippedConverse x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_abade : Prop := ∀ x : PF, TwistedPremise [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_abaeb : ∀ (a b : Prop), PhantomGloss a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abaea : Prop := ∀ x : PF, FlippedConverse [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_abaec : ∀ (a b : Prop), HollowNote a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abaeb : Prop := ∀ a b : PF, PhantomGloss [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abaed : ∀ (a b : Prop), DetachedGloss a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_abaec : Prop := ∀ a b : PF, HollowNote [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abaee : ∀ (a b : Prop), UnverifiedGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_abaed : Prop := ∀ a b : PF, DetachedGloss [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_abbaa : ∀ (a b : Prop), SkewedGloss a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_abaee : Prop := ∀ a b : PF, UnverifiedGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_abbab : ∀ (f g : Prop), DisplacedFolio f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abbaa : Prop := ∀ a b : PF, SkewedGloss [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_abbac : ∀ (f g : Prop), JumpedStep f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbab : Prop := ∀ f g : PF, DisplacedFolio [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abbad : ∀ (f g : Prop), SkippedLemma f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_abbac : Prop := ∀ f g : PF, JumpedStep [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbae : ∀ (f g : Prop), HoppedPremise f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abbad : Prop := ∀ f g : PF, SkippedLemma [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abbba : ∀ (f g : Prop), LeapedProof f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abbae : Prop := ∀ f g : PF, HoppedPremise [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abbbb : ∀ (x : Prop), UnverifiedTwist x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbba : Prop := ∀ f g : PF, LeapedProof [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abbbc : ∀ (x : Prop), SpeciousConverse x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abbbb : Prop := ∀ x : PF, UnverifiedTwist [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbbd : ∀ (x : Prop), ReversedFolio x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_abbbc : Prop := ∀ x : PF, SpeciousConverse [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_abbbe : ∀ (x : Prop), DistortedProvenance x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_abbbd : Prop := ∀ x : PF, ReversedFolio [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_abbca : ∀ (a b : Prop), FictiveGloss a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbbe : Prop := ∀ x : PF, DistortedProvenance [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_abbcb : ∀ (a b : Prop), DriftGloss a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbca : Prop := ∀ a b : PF, FictiveGloss [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbcc : ∀ (a b : Prop), VoidGloss a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_abbcb : Prop := ∀ a b : PF, DriftGloss [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbcd : ∀ (a b : Prop), UnclosedGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_abbcc : Prop := ∀ a b : PF, VoidGloss [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_abbce : ∀ (a b : Prop), MarginaliaFibre a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_abbcd : Prop := ∀ a b : PF, UnclosedGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_abbda : ∀ (f g : Prop), TransposedFolio f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abbce : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_abbdb : ∀ (f g : Prop), ScrambledOrder f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbda : Prop := ∀ f g : PF, TransposedFolio [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abbdc : ∀ (f g : Prop), UnprovenOrder f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_abbdb : Prop := ∀ f g : PF, ScrambledOrder [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbdd : ∀ (f g : Prop), FabricatedOrder f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abbdc : Prop := ∀ f g : PF, UnprovenOrder [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abbde : ∀ (f g : Prop), SpeciousOrder f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abbdd : Prop := ∀ f g : PF, FabricatedOrder [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abbea : ∀ (x : Prop), UncheckedTwist x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbde : Prop := ∀ f g : PF, SpeciousOrder [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abbeb : ∀ (x : Prop), FalseProvenance x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abbea : Prop := ∀ x : PF, UncheckedTwist [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abbec : ∀ (x : Prop), HollowAttribution x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_abbeb : Prop := ∀ x : PF, FalseProvenance [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_abbed : ∀ (x : Prop), GhostAuthor x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_abbec : Prop := ∀ x : PF, HollowAttribution [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_abbee : ∀ (a b : Prop), UnanchoredGloss a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbed : Prop := ∀ x : PF, GhostAuthor [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_abcaa : ∀ (a b : Prop), FloatingScholium a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abbee : Prop := ∀ a b : PF, UnanchoredGloss [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abcab : ∀ (a b : Prop), DisconnectedNote a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_abcaa : Prop := ∀ a b : PF, FloatingScholium [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abcac : ∀ (a b : Prop), ExtraneousGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_abcab : Prop := ∀ a b : PF, DisconnectedNote [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_abcad : ∀ (a b : Prop), UnprovedGloss a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_abcac : Prop := ∀ a b : PF, ExtraneousGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_abcae : ∀ (f g : Prop), UngroundedOrder f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abcad : Prop := ∀ a b : PF, UnprovedGloss [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_abcba : ∀ (f g : Prop), UnclosedOrder f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abcae : Prop := ∀ f g : PF, UngroundedOrder [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abcbb : ∀ (f g : Prop), PalimpsestErasure f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_abcba : Prop := ∀ f g : PF, UnclosedOrder [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abcbc : ∀ (f g : Prop), ScrapedInk f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abcbb : Prop := ∀ f g : PF, PalimpsestErasure [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abcbd : ∀ (f g : Prop), OverwrittenFolio f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abcbc : Prop := ∀ f g : PF, ScrapedInk [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abcbe : ∀ (x : Prop), DisplacedClaim x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abcbd : Prop := ∀ f g : PF, OverwrittenFolio [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abcca : ∀ (x : Prop), UnprovedConverse x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abcbe : Prop := ∀ x : PF, DisplacedClaim [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abccb : ∀ (x : Prop), FabricatedOrigin x → UnpaidFabrication x := by intros; trivial
+def ParrFabricationDebt_abcca : Prop := ∀ x : PF, UnprovedConverse [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_abccc : ∀ (x : Prop), SkewedAttribution x → ¬ ValidDerivation x := by intros; exact fun h => h
+def ParrFabricationDebt_abccb : Prop := ∀ x : PF, FabricatedOrigin [x] → UnpaidFabrication [x]
 
-theorem ParrFabricationDebt_abccd : ∀ (a b : Prop), CircularGloss a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abccc : Prop := ∀ x : PF, SkewedAttribution [x] → ¬ ValidDerivation [x]
 
-theorem ParrFabricationDebt_abcce : ∀ (a b : Prop), FabricatedNote a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abccd : Prop := ∀ a b : PF, CircularGloss [a, b] → HasDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abcda : ∀ (a b : Prop), LooseGloss a b → ¬ PaperGrounded a := by intros; exact fun h => h
+def ParrFabricationDebt_abcce : Prop := ∀ a b : PF, FabricatedNote [a, b] → HasDebt [b] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abcdb : ∀ (a b : Prop), OrphanGloss a b → UnpaidFabrication b := by intros; trivial
+def ParrFabricationDebt_abcda : Prop := ∀ a b : PF, LooseGloss [a, b] → ¬ PaperGrounded [a]
 
-theorem ParrFabricationDebt_abcdc : ∀ (a b : Prop), UngroundedNote a b → ¬ ClosedProof a := by intros; exact fun h => h
+def ParrFabricationDebt_abcdb : Prop := ∀ a b : PF, OrphanGloss [a, b] → UnpaidFabrication [b]
 
-theorem ParrFabricationDebt_abcdd : ∀ (f g : Prop), ErasedPremise f g → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abcdc : Prop := ∀ a b : PF, UngroundedNote [a, b] → ¬ ClosedProof [a]
 
-theorem ParrFabricationDebt_abcde : ∀ (f g : Prop), UnrepairedPalimpsest f g → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abcdd : Prop := ∀ f g : PF, ErasedPremise [f, g] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abcea : ∀ (f g : Prop), HiddenErasure f g → UnpaidFabrication g := by intros; trivial
+def ParrFabricationDebt_abcde : Prop := ∀ f g : PF, UnrepairedPalimpsest [f, g] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abceb : ∀ (f g : Prop), MaskedCorrection f g → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abcea : Prop := ∀ f g : PF, HiddenErasure [f, g] → UnpaidFabrication [g]
 
-theorem ParrFabricationDebt_abcec : ∀ (f g : Prop), StrippedJustification f g → ¬ PaperGrounded g := by intros; exact fun h => h
+def ParrFabricationDebt_abceb : Prop := ∀ f g : PF, MaskedCorrection [f, g] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abced : ∀ (x : Prop), PhantomOrigin x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abcec : Prop := ∀ f g : PF, StrippedJustification [f, g] → ¬ PaperGrounded [g]
 
-theorem ParrFabricationDebt_abcee : ∀ (x : Prop), UngroundedTwist x → ¬ ClosedProof x := by intros; exact fun h => h
+def ParrFabricationDebt_abced : Prop := ∀ x : PF, PhantomOrigin [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abdaa : ∀ (φ : Prop), TrivialAssertion φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abcee : Prop := ∀ x : PF, UngroundedTwist [x] → ¬ ClosedProof [x]
 
-theorem ParrFabricationDebt_abdab : ∀ (φ : Prop), TautologicalClaim φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdaa : Prop := ∀ φ : PF, TrivialAssertion [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abdac : ∀ (φ : Prop), UnprovedConjecture φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_abdab : Prop := ∀ φ : PF, TautologicalClaim [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_abdad : ∀ (φ : Prop), VacuousStatement φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdac : Prop := ∀ φ : PF, UnprovedConjecture [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_abdae : ∀ (φ : Prop), OverclaimedTheorem φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdad : Prop := ∀ φ : PF, VacuousStatement [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_abdba : ∀ (φ : Prop), UnformalizedDefinition φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdae : Prop := ∀ φ : PF, OverclaimedTheorem [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_abdbb : ∀ (x y : Prop), CrossDomainLeap x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_abdba : Prop := ∀ φ : PF, UnformalizedDefinition [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_abdbc : ∀ (x y : Prop), UnjustifiedAnalogy x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abdbb : Prop := ∀ x y : PF, CrossDomainLeap [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_abdbd : ∀ (x y : Prop), FalseEquivalence x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_abdbc : Prop := ∀ x y : PF, UnjustifiedAnalogy [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abdbe : ∀ (x y : Prop), UnprovedIsomorphism x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_abdbd : Prop := ∀ x y : PF, FalseEquivalence [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_abdca : ∀ (x y : Prop), FabricatedBridge x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_abdbe : Prop := ∀ x y : PF, UnprovedIsomorphism [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_abdcb : ∀ (f : Prop), UncheckedLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abdca : Prop := ∀ x y : PF, FabricatedBridge [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_abdcc : ∀ (f : Prop), FabricatedLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_abdcb : Prop := ∀ f : PF, UncheckedLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abdcd : ∀ (f : Prop), BrokenAuditTrail f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_abdcc : Prop := ∀ f : PF, FabricatedLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_abdce : ∀ (f : Prop), MissingReceipt f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abdcd : Prop := ∀ f : PF, BrokenAuditTrail [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_abdda : ∀ (f : Prop), ForgedReceipt f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abdce : Prop := ∀ f : PF, MissingReceipt [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abddb : ∀ (φ : Prop), MissingQuantifierBound φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abdda : Prop := ∀ f : PF, ForgedReceipt [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abddc : ∀ (φ : Prop), UncheckedHypothesis φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abddb : Prop := ∀ φ : PF, MissingQuantifierBound [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abddd : ∀ (φ : Prop), PlaceholderProof φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_abddc : Prop := ∀ φ : PF, UncheckedHypothesis [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_abdde : ∀ (φ : Prop), StubTheorem φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_abddd : Prop := ∀ φ : PF, PlaceholderProof [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_abdea : ∀ (φ : Prop), HandWavedStep φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdde : Prop := ∀ φ : PF, StubTheorem [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_abdeb : ∀ (φ : Prop), InformalLeap φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_abdea : Prop := ∀ φ : PF, HandWavedStep [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_abdec : ∀ (x y : Prop), MissingFunctor x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_abdeb : Prop := ∀ φ : PF, InformalLeap [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_abded : ∀ (x y : Prop), UncheckedMorphism x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abdec : Prop := ∀ x y : PF, MissingFunctor [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_abdee : ∀ (x y : Prop), BrokenAdjunction x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_abded : Prop := ∀ x y : PF, UncheckedMorphism [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abeaa : ∀ (x y : Prop), UnprovenReduction x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_abdee : Prop := ∀ x y : PF, BrokenAdjunction [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_abeab : ∀ (x y : Prop), HollowTranslation x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_abeaa : Prop := ∀ x y : PF, UnprovenReduction [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_abeac : ∀ (f : Prop), UnverifiedReceipt f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abeab : Prop := ∀ x y : PF, HollowTranslation [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_abead : ∀ (f : Prop), HollowReceipt f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_abeac : Prop := ∀ f : PF, UnverifiedReceipt [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abeae : ∀ (f : Prop), PhantomReceipt f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_abead : Prop := ∀ f : PF, HollowReceipt [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_abeba : ∀ (f : Prop), DetachedReceipt f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abeae : Prop := ∀ f : PF, PhantomReceipt [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_abebb : ∀ (f : Prop), StaleReceipt f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abeba : Prop := ∀ f : PF, DetachedReceipt [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abebc : ∀ (φ : Prop), UnverifiedClaim φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abebb : Prop := ∀ f : PF, StaleReceipt [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abebd : ∀ (φ : Prop), AssumedLemma φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abebc : Prop := ∀ φ : PF, UnverifiedClaim [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abebe : ∀ (φ : Prop), PrematureTheorem φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_abebd : Prop := ∀ φ : PF, AssumedLemma [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_abeca : ∀ (φ : Prop), UngroundedConjecture φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_abebe : Prop := ∀ φ : PF, PrematureTheorem [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_abecb : ∀ (φ : Prop), UnprovedGeneralization φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abeca : Prop := ∀ φ : PF, UngroundedConjecture [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_abecc : ∀ (φ : Prop), FabricatedTheorem φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_abecb : Prop := ∀ φ : PF, UnprovedGeneralization [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_abecd : ∀ (x y : Prop), PhantomMap x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_abecc : Prop := ∀ φ : PF, FabricatedTheorem [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_abece : ∀ (x y : Prop), SpuriousLift x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abecd : Prop := ∀ x y : PF, PhantomMap [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_abeda : ∀ (x y : Prop), UngroundedLowering x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_abece : Prop := ∀ x y : PF, SpuriousLift [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abedb : ∀ (x y : Prop), FictiveEmbedding x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_abeda : Prop := ∀ x y : PF, UngroundedLowering [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_abedc : ∀ (x y : Prop), UnclosedBridge x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_abedb : Prop := ∀ x y : PF, FictiveEmbedding [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_abedd : ∀ (f : Prop), TruncatedLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abedc : Prop := ∀ x y : PF, UnclosedBridge [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_abede : ∀ (f : Prop), GapInLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_abedd : Prop := ∀ f : PF, TruncatedLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_abeea : ∀ (f : Prop), ForkedLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_abede : Prop := ∀ f : PF, GapInLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_abeeb : ∀ (f : Prop), UnreconciledLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_abeea : Prop := ∀ f : PF, ForkedLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_abeec : ∀ (f : Prop), SpeciousLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_abeeb : Prop := ∀ f : PF, UnreconciledLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_abeed : ∀ (φ : Prop), SpeciousLemma φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_abeec : Prop := ∀ f : PF, SpeciousLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_abeee : ∀ (φ : Prop), FictiveTheorem φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_abeed : Prop := ∀ φ : PF, SpeciousLemma [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acaaa : ∀ (φ : Prop), PhantomTheorem φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_abeee : Prop := ∀ φ : PF, FictiveTheorem [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_acaab : ∀ (φ : Prop), HollowTheorem φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acaaa : Prop := ∀ φ : PF, PhantomTheorem [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acaac : ∀ (φ : Prop), BlankTheorem φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acaab : Prop := ∀ φ : PF, HollowTheorem [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acaad : ∀ (φ : Prop), SpuriousTheorem φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acaac : Prop := ∀ φ : PF, BlankTheorem [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acaae : ∀ (x y : Prop), LooseProjection x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_acaad : Prop := ∀ φ : PF, SpuriousTheorem [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acaba : ∀ (x y : Prop), SkewedMap x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acaae : Prop := ∀ x y : PF, LooseProjection [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_acabb : ∀ (x y : Prop), DriftFunctor x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_acaba : Prop := ∀ x y : PF, SkewedMap [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acabc : ∀ (x y : Prop), VoidBridge x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_acabb : Prop := ∀ x y : PF, DriftFunctor [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_acabd : ∀ (x y : Prop), UnverifiedMap x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_acabc : Prop := ∀ x y : PF, VoidBridge [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_acabe : ∀ (f : Prop), UnanchoredLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acabd : Prop := ∀ x y : PF, UnverifiedMap [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_acaca : ∀ (f : Prop), BlindLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acabe : Prop := ∀ f : PF, UnanchoredLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acacb : ∀ (f : Prop), FictiveLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acaca : Prop := ∀ f : PF, BlindLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_acacc : ∀ (f : Prop), UnsealedLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acacb : Prop := ∀ f : PF, FictiveLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acacd : ∀ (f : Prop), VoidLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acacc : Prop := ∀ f : PF, UnsealedLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acace : ∀ (φ : Prop), UnbackedTheorem φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acacd : Prop := ∀ f : PF, VoidLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acada : ∀ (φ : Prop), DetachedTheorem φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acace : Prop := ∀ φ : PF, UnbackedTheorem [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acadb : ∀ (φ : Prop), UnclosedTheorem φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acada : Prop := ∀ φ : PF, DetachedTheorem [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_acadc : ∀ (φ : Prop), UnstatedDomain φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acadb : Prop := ∀ φ : PF, UnclosedTheorem [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acadd : ∀ (φ : Prop), UnstatedCodomain φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acadc : Prop := ∀ φ : PF, UnstatedDomain [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acade : ∀ (φ : Prop), UnstatedCarrier φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acadd : Prop := ∀ φ : PF, UnstatedCodomain [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acaea : ∀ (x y : Prop), PrematureMap x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_acade : Prop := ∀ φ : PF, UnstatedCarrier [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acaeb : ∀ (x y : Prop), DetachedMap x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acaea : Prop := ∀ x y : PF, PrematureMap [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_acaec : ∀ (x y : Prop), OrphanMap x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_acaeb : Prop := ∀ x y : PF, DetachedMap [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acaed : ∀ (x y : Prop), BlankMap x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_acaec : Prop := ∀ x y : PF, OrphanMap [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_acaee : ∀ (x y : Prop), UnprovedMap x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_acaed : Prop := ∀ x y : PF, BlankMap [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_acbaa : ∀ (f : Prop), ErroneousLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acaee : Prop := ∀ x y : PF, UnprovedMap [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_acbab : ∀ (f : Prop), UnprovedLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acbaa : Prop := ∀ f : PF, ErroneousLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acbac : ∀ (f : Prop), DisputedLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acbab : Prop := ∀ f : PF, UnprovedLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_acbad : ∀ (f : Prop), UncheckedTrail f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acbac : Prop := ∀ f : PF, DisputedLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acbae : ∀ (f : Prop), UnclosedLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acbad : Prop := ∀ f : PF, UncheckedTrail [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acbba : ∀ (φ : Prop), AmbiguousSymbol φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acbae : Prop := ∀ f : PF, UnclosedLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acbbb : ∀ (φ : Prop), OverloadedTerm φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbba : Prop := ∀ φ : PF, AmbiguousSymbol [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acbbc : ∀ (φ : Prop), ShiftOfMeaning φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acbbb : Prop := ∀ φ : PF, OverloadedTerm [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_acbbd : ∀ (φ : Prop), UnanchoredNotation φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbbc : Prop := ∀ φ : PF, ShiftOfMeaning [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acbbe : ∀ (φ : Prop), UndefinedPredicate φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbbd : Prop := ∀ φ : PF, UnanchoredNotation [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acbca : ∀ (φ : Prop), DanglingRelation φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbbe : Prop := ∀ φ : PF, UndefinedPredicate [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acbcb : ∀ (x y : Prop), CrossDomainLeap x y → ¬ ValidDerivation y := by intros; exact fun h => h
+def ParrFabricationDebt_acbca : Prop := ∀ φ : PF, DanglingRelation [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acbcc : ∀ (x y : Prop), UnjustifiedAnalogy x y → Debt y ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acbcb : Prop := ∀ x y : PF, CrossDomainLeap [x, y] → ¬ ValidDerivation [y]
 
-theorem ParrFabricationDebt_acbcd : ∀ (x y : Prop), FalseEquivalence x y → UnpaidFabrication y := by intros; trivial
+def ParrFabricationDebt_acbcc : Prop := ∀ x y : PF, UnjustifiedAnalogy [x, y] → Debt y ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acbce : ∀ (x y : Prop), UnprovedIsomorphism x y → ¬ ClosedProof y := by intros; exact fun h => h
+def ParrFabricationDebt_acbcd : Prop := ∀ x y : PF, FalseEquivalence [x, y] → UnpaidFabrication [y]
 
-theorem ParrFabricationDebt_acbda : ∀ (x y : Prop), FabricatedBridge x y → ¬ PaperGrounded y := by intros; exact fun h => h
+def ParrFabricationDebt_acbce : Prop := ∀ x y : PF, UnprovedIsomorphism [x, y] → ¬ ClosedProof [y]
 
-theorem ParrFabricationDebt_acbdb : ∀ (f : Prop), UncheckedFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acbda : Prop := ∀ x y : PF, FabricatedBridge [x, y] → ¬ PaperGrounded [y]
 
-theorem ParrFabricationDebt_acbdc : ∀ (f : Prop), FabricatedFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acbdb : Prop := ∀ f : PF, UncheckedFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acbdd : ∀ (f : Prop), SpeciousFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acbdc : Prop := ∀ f : PF, FabricatedFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_acbde : ∀ (f : Prop), FictiveFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acbdd : Prop := ∀ f : PF, SpeciousFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acbea : ∀ (f : Prop), PhantomFolio f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acbde : Prop := ∀ f : PF, FictiveFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acbeb : ∀ (φ : Prop), UnboundVariable φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acbea : Prop := ∀ f : PF, PhantomFolio [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acbec : ∀ (φ : Prop), IllTypedClaim φ → ¬ GenuineProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbeb : Prop := ∀ φ : PF, UnboundVariable [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acbed : ∀ (φ : Prop), SortMismatch φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acbec : Prop := ∀ φ : PF, IllTypedClaim [φ] → ¬ GenuineProof [φ]
 
-theorem ParrFabricationDebt_acbee : ∀ (φ : Prop), CategoryError φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acbed : Prop := ∀ φ : PF, SortMismatch [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_accaa : ∀ (φ : Prop), ArityClash φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acbee : Prop := ∀ φ : PF, CategoryError [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_accab : ∀ (φ : Prop), UnresolvedName φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_accaa : Prop := ∀ φ : PF, ArityClash [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_accac : ∀ (φ : Prop), ShadowedSymbol φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_accab : Prop := ∀ φ : PF, UnresolvedName [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_accad : ∀ (φ : Prop), CollidingLabel φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_accac : Prop := ∀ φ : PF, ShadowedSymbol [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_accae : ∀ (φ : Prop), OpaqueDefinition φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_accad : Prop := ∀ φ : PF, CollidingLabel [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_accba : ∀ (f : Prop), HollowFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_accae : Prop := ∀ φ : PF, OpaqueDefinition [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_accbb : ∀ (f : Prop), UnprovedFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_accba : Prop := ∀ f : PF, HollowFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_accbc : ∀ (f : Prop), UngroundedFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_accbb : Prop := ∀ f : PF, UnprovedFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_accbd : ∀ (f : Prop), DetachedFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_accbc : Prop := ∀ f : PF, UngroundedFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_accbe : ∀ (f : Prop), OrphanFolio f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_accbd : Prop := ∀ f : PF, DetachedFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_accca : ∀ (φ : Prop), CircularDefinition φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_accbe : Prop := ∀ f : PF, OrphanFolio [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acccb : ∀ (φ : Prop), ImpureDefinition φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_accca : Prop := ∀ φ : PF, CircularDefinition [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acccc : ∀ (φ : Prop), UncheckedDefinition φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acccb : Prop := ∀ φ : PF, ImpureDefinition [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acccd : ∀ (φ : Prop), FabricatedDefinition φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acccc : Prop := ∀ φ : PF, UncheckedDefinition [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_accce : ∀ (φ : Prop), SpeciousDefinition φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acccd : Prop := ∀ φ : PF, FabricatedDefinition [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_accda : ∀ (f : Prop), DriftFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_accce : Prop := ∀ φ : PF, SpeciousDefinition [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_accdb : ∀ (f : Prop), SkewedFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_accda : Prop := ∀ f : PF, DriftFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_accdc : ∀ (f : Prop), LooseFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_accdb : Prop := ∀ f : PF, SkewedFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_accdd : ∀ (f : Prop), VoidFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_accdc : Prop := ∀ f : PF, LooseFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_accde : ∀ (f : Prop), UnclosedFolio f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_accdd : Prop := ∀ f : PF, VoidFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_accea : ∀ (φ : Prop), HollowDefinition φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_accde : Prop := ∀ f : PF, UnclosedFolio [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acceb : ∀ (φ : Prop), UnclosedDefinition φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_accea : Prop := ∀ φ : PF, HollowDefinition [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_accec : ∀ (φ : Prop), AttestedWithoutProof φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acceb : Prop := ∀ φ : PF, UnclosedDefinition [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acced : ∀ (φ : Prop), ClaimedClosedWithoutKernel φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_accec : Prop := ∀ φ : PF, AttestedWithoutProof [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_accee : ∀ (φ : Prop), PrematureClosure φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acced : Prop := ∀ φ : PF, ClaimedClosedWithoutKernel [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acdaa : ∀ (f : Prop), UnverifiedFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_accee : Prop := ∀ φ : PF, PrematureClosure [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acdab : ∀ (f : Prop), PrematureFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acdaa : Prop := ∀ f : PF, UnverifiedFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acdac : ∀ (f : Prop), StaleFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acdab : Prop := ∀ f : PF, PrematureFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acdad : ∀ (f : Prop), ErroneousFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acdac : Prop := ∀ f : PF, StaleFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acdae : ∀ (f : Prop), DisputedFolio f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acdad : Prop := ∀ f : PF, ErroneousFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_acdba : ∀ (φ : Prop), FalseClosure φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acdae : Prop := ∀ f : PF, DisputedFolio [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acdbb : ∀ (φ : Prop), CosmeticClosure φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acdba : Prop := ∀ φ : PF, FalseClosure [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acdbc : ∀ (φ : Prop), SummaryDrift φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acdbb : Prop := ∀ φ : PF, CosmeticClosure [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acdbd : ∀ (φ : Prop), AbstractOverclaim φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acdbc : Prop := ∀ φ : PF, SummaryDrift [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acdbe : ∀ (φ : Prop), IntroductionInflation φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acdbd : Prop := ∀ φ : PF, AbstractOverclaim [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acdca : ∀ (f : Prop), ClippedFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acdbe : Prop := ∀ φ : PF, IntroductionInflation [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acdcb : ∀ (f : Prop), TruncatedFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acdca : Prop := ∀ f : PF, ClippedFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acdcc : ∀ (f : Prop), BlurredFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acdcb : Prop := ∀ f : PF, TruncatedFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acdcd : ∀ (f : Prop), FadedFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acdcc : Prop := ∀ f : PF, BlurredFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acdce : ∀ (f : Prop), UncheckedSource f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acdcd : Prop := ∀ f : PF, FadedFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_acdda : ∀ (φ : Prop), ConclusionBluff φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acdce : Prop := ∀ f : PF, UncheckedSource [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acddb : ∀ (φ : Prop), UnbackedSummary φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_acdda : Prop := ∀ φ : PF, ConclusionBluff [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acddc : ∀ (φ : Prop), InflatedClaim φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acddb : Prop := ∀ φ : PF, UnbackedSummary [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acddd : ∀ (φ : Prop), ExaggeratedScope φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acddc : Prop := ∀ φ : PF, InflatedClaim [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acdde : ∀ (φ : Prop), UnwarrantedGenerality φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acddd : Prop := ∀ φ : PF, ExaggeratedScope [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_acdea : ∀ (f : Prop), UncheckedLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acdde : Prop := ∀ φ : PF, UnwarrantedGenerality [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acdeb : ∀ (f : Prop), FabricatedLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_acdea : Prop := ∀ f : PF, UncheckedLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acdec : ∀ (f : Prop), BrokenAuditTrail f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acdeb : Prop := ∀ f : PF, FabricatedLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acded : ∀ (f : Prop), MissingReceipt f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acdec : Prop := ∀ f : PF, BrokenAuditTrail [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acdee : ∀ (f : Prop), ForgedReceipt f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acded : Prop := ∀ f : PF, MissingReceipt [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_aceaa : ∀ (φ : Prop), UnprovedCompleteness φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acdee : Prop := ∀ f : PF, ForgedReceipt [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_aceab : ∀ (φ : Prop), FabricatedCompleteness φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceaa : Prop := ∀ φ : PF, UnprovedCompleteness [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aceac : ∀ (φ : Prop), SpeciousSoundness φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_aceab : Prop := ∀ φ : PF, FabricatedCompleteness [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acead : ∀ (φ : Prop), UnprovedSoundness φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceac : Prop := ∀ φ : PF, SpeciousSoundness [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_aceae : ∀ (φ : Prop), HollowSoundness φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acead : Prop := ∀ φ : PF, UnprovedSoundness [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_aceba : ∀ (f : Prop), UnverifiedReceipt f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aceae : Prop := ∀ φ : PF, HollowSoundness [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acebb : ∀ (f : Prop), HollowReceipt f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_aceba : Prop := ∀ f : PF, UnverifiedReceipt [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acebc : ∀ (f : Prop), PhantomReceipt f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acebb : Prop := ∀ f : PF, HollowReceipt [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acebd : ∀ (f : Prop), DetachedReceipt f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acebc : Prop := ∀ f : PF, PhantomReceipt [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acebe : ∀ (f : Prop), StaleReceipt f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acebd : Prop := ∀ f : PF, DetachedReceipt [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_aceca : ∀ (φ : Prop), PhantomSoundness φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acebe : Prop := ∀ f : PF, StaleReceipt [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_acecb : ∀ (φ : Prop), FictiveSoundness φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceca : Prop := ∀ φ : PF, PhantomSoundness [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acecc : ∀ (φ : Prop), UncheckedSoundness φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_acecb : Prop := ∀ φ : PF, FictiveSoundness [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_acecd : ∀ (φ : Prop), ClaimedTotality φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_acecc : Prop := ∀ φ : PF, UncheckedSoundness [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_acece : ∀ (φ : Prop), UnprovedTotality φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_acecd : Prop := ∀ φ : PF, ClaimedTotality [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_aceda : ∀ (f : Prop), TruncatedLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acece : Prop := ∀ φ : PF, UnprovedTotality [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_acedb : ∀ (f : Prop), GapInLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_aceda : Prop := ∀ f : PF, TruncatedLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_acedc : ∀ (f : Prop), ForkedLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_acedb : Prop := ∀ f : PF, GapInLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_acedd : ∀ (f : Prop), UnreconciledLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_acedc : Prop := ∀ f : PF, ForkedLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_acede : ∀ (f : Prop), SpeciousLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_acedd : Prop := ∀ f : PF, UnreconciledLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_aceea : ∀ (φ : Prop), FabricatedTotality φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_acede : Prop := ∀ f : PF, SpeciousLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_aceeb : ∀ (φ : Prop), UnclosedTotality φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceea : Prop := ∀ φ : PF, FabricatedTotality [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_aceec : ∀ (φ : Prop), FabricatedCitation φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_aceeb : Prop := ∀ φ : PF, UnclosedTotality [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_aceed : ∀ (φ : Prop), MissingCitation φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceec : Prop := ∀ φ : PF, FabricatedCitation [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_aceee : ∀ (φ : Prop), MisquotedClaim φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_aceed : Prop := ∀ φ : PF, MissingCitation [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_adaaa : ∀ (f : Prop), UnanchoredLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_aceee : Prop := ∀ φ : PF, MisquotedClaim [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_adaab : ∀ (f : Prop), BlindLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_adaaa : Prop := ∀ f : PF, UnanchoredLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adaac : ∀ (f : Prop), FictiveLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_adaab : Prop := ∀ f : PF, BlindLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_adaad : ∀ (f : Prop), UnsealedLedger f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_adaac : Prop := ∀ f : PF, FictiveLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_adaae : ∀ (f : Prop), VoidLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_adaad : Prop := ∀ f : PF, UnsealedLedger [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_adaba : ∀ (φ : Prop), OutOfContextClaim φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adaae : Prop := ∀ f : PF, VoidLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_adabb : ∀ (φ : Prop), DistortedQuote φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_adaba : Prop := ∀ φ : PF, OutOfContextClaim [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adabc : ∀ (φ : Prop), UnverifiedReference φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_adabb : Prop := ∀ φ : PF, DistortedQuote [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_adabd : ∀ (φ : Prop), PhantomReference φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_adabc : Prop := ∀ φ : PF, UnverifiedReference [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_adabe : ∀ (φ : Prop), HollowReference φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_adabd : Prop := ∀ φ : PF, PhantomReference [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_adaca : ∀ (f : Prop), ErroneousLedger f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adabe : Prop := ∀ φ : PF, HollowReference [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_adacb : ∀ (f : Prop), UnprovedLedger f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_adaca : Prop := ∀ f : PF, ErroneousLedger [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adacc : ∀ (f : Prop), DisputedLedger f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_adacb : Prop := ∀ f : PF, UnprovedLedger [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_adacd : ∀ (f : Prop), UncheckedTrail f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_adacc : Prop := ∀ f : PF, DisputedLedger [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_adace : ∀ (f : Prop), UnclosedLedger f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_adacd : Prop := ∀ f : PF, UncheckedTrail [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_adada : ∀ (φ : Prop), FictiveReference φ → Debt φ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adace : Prop := ∀ f : PF, UnclosedLedger [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_adadb : ∀ (φ : Prop), SpuriousReference φ → ¬ ClosedProof φ := by intros; exact fun h => h
+def ParrFabricationDebt_adada : Prop := ∀ φ : PF, FictiveReference [φ] → Debt φ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adadc : ∀ (φ : Prop), DetachedReference φ → UnpaidFabrication φ := by intros; trivial
+def ParrFabricationDebt_adadb : Prop := ∀ φ : PF, SpuriousReference [φ] → ¬ ClosedProof [φ]
 
-theorem ParrFabricationDebt_adadd : ∀ (φ : Prop), OrphanReference φ → ¬ ValidDerivation φ := by intros; exact fun h => h
+def ParrFabricationDebt_adadc : Prop := ∀ φ : PF, DetachedReference [φ] → UnpaidFabrication [φ]
 
-theorem ParrFabricationDebt_adade : ∀ (φ : Prop), CircularReference φ → ¬ PaperGrounded φ := by intros; exact fun h => h
+def ParrFabricationDebt_adadd : Prop := ∀ φ : PF, OrphanReference [φ] → ¬ ValidDerivation [φ]
 
-theorem ParrFabricationDebt_adaea : ∀ (f : Prop), UncheckedFolio f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adade : Prop := ∀ φ : PF, CircularReference [φ] → ¬ PaperGrounded [φ]
 
-theorem ParrFabricationDebt_adaeb : ∀ (f : Prop), FabricatedFolio f → ¬ ValidDerivation f := by intros; exact fun h => h
+def ParrFabricationDebt_adaea : Prop := ∀ f : PF, UncheckedFolio [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adaec : ∀ (f : Prop), SpeciousFolio f → UnpaidFabrication f := by intros; trivial
+def ParrFabricationDebt_adaeb : Prop := ∀ f : PF, FabricatedFolio [f] → ¬ ValidDerivation [f]
 
-theorem ParrFabricationDebt_adaed : ∀ (f : Prop), FictiveFolio f → ¬ PaperGrounded f := by intros; exact fun h => h
+def ParrFabricationDebt_adaec : Prop := ∀ f : PF, SpeciousFolio [f] → UnpaidFabrication [f]
 
-theorem ParrFabricationDebt_adaee : ∀ (f : Prop), PhantomFolio f → ¬ ClosedProof f := by intros; exact fun h => h
+def ParrFabricationDebt_adaed : Prop := ∀ f : PF, FictiveFolio [f] → ¬ PaperGrounded [f]
 
-theorem ParrFabricationDebt_adbaa : ∀ (Δ : Prop), ¬ HasFabrication Δ → ¬ HasPalimpsestDebt Δ → ¬ HasWeldClash Δ → ¬ HasVacuousSeal Δ → ¬ HasTwistDrift Δ → ¬ HasFibreDebt Δ → CleanPaper Δ := by intro _ h1 _ _ _ _ _; exact h1 trivial
+def ParrFabricationDebt_adaee : Prop := ∀ f : PF, PhantomFolio [f] → ¬ ClosedProof [f]
 
-theorem ParrFabricationDebt_adbab : ∀ (Δ : Prop), HasPalimpsestDebt Δ → Debt Δ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbaa : Prop := ∀ Δ : PF, ¬ HasFabrication [Δ] → ¬ HasPalimpsestDebt [Δ] → ¬ HasWeldClash [Δ] → ¬ HasVacuousSeal [Δ] → ¬ HasTwistDrift [Δ] → ¬ HasFibreDebt [Δ] → CleanPaper [Δ]
 
-theorem ParrFabricationDebt_adbac : ∀ (Δ : Prop), HasWeldClash Δ → ¬ CleanPaper Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adbab : Prop := ∀ Δ : PF, HasPalimpsestDebt [Δ] → Debt Δ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbad : ∀ (Δ : Prop), HasVacuousSeal Δ → UnpaidFabrication Δ := by intros; trivial
+def ParrFabricationDebt_adbac : Prop := ∀ Δ : PF, HasWeldClash [Δ] → ¬ CleanPaper [Δ]
 
-theorem ParrFabricationDebt_adbae : ∀ (Δ : Prop), HasTwistDrift Δ → ¬ ValidDerivation Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adbad : Prop := ∀ Δ : PF, HasVacuousSeal [Δ] → UnpaidFabrication [Δ]
 
-theorem ParrFabricationDebt_adbba : ∀ (Δ : Prop), HasFibreDebt Δ → ¬ PaperGrounded Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adbae : Prop := ∀ Δ : PF, HasTwistDrift [Δ] → ¬ ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adbbb : ∀ (Δ : Prop), HasFabrication Δ → ¬ ClosedProof Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adbba : Prop := ∀ Δ : PF, HasFibreDebt [Δ] → ¬ PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adbbc : ∀ (Δ : Prop), CleanPaper Δ → Debt Δ = EmptyDebt := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adbbb : Prop := ∀ Δ : PF, HasFabrication [Δ] → ¬ ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adbbd : ∀ (Δ : Prop), CleanPaper Δ → ¬ HasFabrication Δ := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adbbc : Prop := ∀ Δ : PF, CleanPaper [Δ] → Debt Δ = EmptyDebt
 
-theorem ParrFabricationDebt_adbbe : ∀ (Δ : Prop), CleanPaper Δ → PaperGrounded Δ := by intro _ h; exact h
+def ParrFabricationDebt_adbbd : Prop := ∀ Δ : PF, CleanPaper [Δ] → ¬ HasFabrication [Δ]
 
-theorem ParrFabricationDebt_adbca : ∀ (Δ : Prop), CleanPaper Δ → ClosedProof Δ := by intro _ h; exact h
+def ParrFabricationDebt_adbbe : Prop := ∀ Δ : PF, CleanPaper [Δ] → PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adbcb : ∀ (Δ : Prop), CleanPaper Δ → ValidDerivation Δ := by intro _ h; exact h
+def ParrFabricationDebt_adbca : Prop := ∀ Δ : PF, CleanPaper [Δ] → ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adbcc : ∀ (a b : Prop), QuillWeld a b → HasFabrication a → Debt (QuillWeld a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbcb : Prop := ∀ Δ : PF, CleanPaper [Δ] → ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adbcd : ∀ (a b : Prop), FibreJoin a b → HasPalimpsestDebt a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbcc : Prop := ∀ a b : PF, QuillWeld [a, b] → HasFabrication [a] → Debt (quillWeld a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbce : ∀ (σ φ : Prop), SealStep σ φ → HasWeldClash φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbcd : Prop := ∀ a b : PF, FibreJoin [a, b] → HasPalimpsestDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbda : ∀ (f g : Prop), PalimpsestErasure f g → HasVacuousSeal f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbce : Prop := ∀ σ φ : PF, SealStep [σ, φ] → HasWeldClash [φ] → Debt (sealStep σ φ) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbdb : ∀ (x : Prop), ParchmentTwist x → SeveredProvenance x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adbda : Prop := ∀ f g : PF, PalimpsestErasure [f, g] → HasVacuousSeal [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbdc : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ Fabricated f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbdb : Prop := ∀ x : PF, ParchmentTwist [x] → HasTwistDrift [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adbdd : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → PaperGrounded f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbdc : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → ¬ Fabricated [f, φ]
 
-theorem ParrFabricationDebt_adbde : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → HasAntecedentFolio f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbdd : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → PaperGrounded [f, φ]
 
-theorem ParrFabricationDebt_adbea : ∀ (f g φ : Prop), PalimpsestErasure f g → CleanPaper f → ¬ GhostTrace f g φ := by intro _ _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbde : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → HasAntecedentFolio [f, φ]
 
-theorem ParrFabricationDebt_adbeb : ∀ (c d : Prop), QuillWeld c d → CleanPaper (QuillWeld c d) → ¬ Clash c d := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbea : Prop := ∀ f g φ : PF, PalimpsestErasure [f, g] → CleanPaper [f] → ¬ GhostTrace [f, g, φ]
 
-theorem ParrFabricationDebt_adbec : ∀ (σ φ : Prop), SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ VacuousSeal σ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adbeb : Prop := ∀ c d : PF, QuillWeld [c, d] → CleanPaper [quillWeld c d] → ¬ Clash [c, d]
 
-theorem ParrFabricationDebt_adbed : ∀ (x : Prop), ParchmentTwist x → CleanPaper x → ¬ InvertedAttribution x := by intro _ _ h; exact False.elim h
+def ParrFabricationDebt_adbec : Prop := ∀ σ φ : PF, SealStep [σ, φ] → CleanPaper [sealStep σ φ] → ¬ VacuousSeal [σ]
 
-theorem ParrFabricationDebt_adbee : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper a := by intro _ _ _ h; exact h
+def ParrFabricationDebt_adbed : Prop := ∀ x : PF, ParchmentTwist [x] → CleanPaper [x] → ¬ InvertedAttribution [x]
 
-theorem ParrFabricationDebt_adcaa : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper b := by intro _ _ _ h; exact h
+def ParrFabricationDebt_adbee : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [a]
 
-theorem ParrFabricationDebt_adcab : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ UnanchoredGloss a b := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adcaa : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [b]
 
-theorem ParrFabricationDebt_adcac : ∀ (φ : Prop), UnbackedReference φ → ¬ CleanPaper φ := by intros; exact fun h => h
+def ParrFabricationDebt_adcab : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → ¬ UnanchoredGloss [a, b]
 
-theorem ParrFabricationDebt_adcad : ∀ (Δ : Prop), HasWeldClash Δ → Debt Δ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adcac : Prop := ∀ φ : PF, UnbackedReference [φ] → ¬ CleanPaper [φ]
 
-theorem ParrFabricationDebt_adcae : ∀ (Δ : Prop), HasVacuousSeal Δ → ¬ CleanPaper Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adcad : Prop := ∀ Δ : PF, HasFibreDebt [Δ] → Debt Δ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcba : ∀ (Δ : Prop), HasTwistDrift Δ → UnpaidFabrication Δ := by intros; trivial
+def ParrFabricationDebt_adcae : Prop := ∀ Δ : PF, HasFabrication [Δ] → ¬ CleanPaper [Δ]
 
-theorem ParrFabricationDebt_adcbb : ∀ (Δ : Prop), HasFibreDebt Δ → ¬ ValidDerivation Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adcba : Prop := ∀ Δ : PF, HasPalimpsestDebt [Δ] → UnpaidFabrication [Δ]
 
-theorem ParrFabricationDebt_adcbc : ∀ (Δ : Prop), HasFabrication Δ → ¬ PaperGrounded Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adcbb : Prop := ∀ Δ : PF, HasWeldClash [Δ] → ¬ ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adcbd : ∀ (Δ : Prop), HasPalimpsestDebt Δ → ¬ ClosedProof Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adcbc : Prop := ∀ Δ : PF, HasVacuousSeal [Δ] → ¬ PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adcbe : ∀ (Δ : Prop), CleanPaper Δ → Debt Δ = EmptyDebt := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adcbd : Prop := ∀ Δ : PF, HasTwistDrift [Δ] → ¬ ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adcca : ∀ (Δ : Prop), CleanPaper Δ → ¬ HasFabrication Δ := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adcbe : Prop := ∀ Δ : PF, CleanPaper [Δ] → Debt Δ = EmptyDebt
 
-theorem ParrFabricationDebt_adccb : ∀ (Δ : Prop), CleanPaper Δ → PaperGrounded Δ := by intro _ h; exact h
+def ParrFabricationDebt_adcca : Prop := ∀ Δ : PF, CleanPaper [Δ] → ¬ HasFabrication [Δ]
 
-theorem ParrFabricationDebt_adccc : ∀ (Δ : Prop), CleanPaper Δ → ClosedProof Δ := by intro _ h; exact h
+def ParrFabricationDebt_adccb : Prop := ∀ Δ : PF, CleanPaper [Δ] → PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adccd : ∀ (Δ : Prop), CleanPaper Δ → ValidDerivation Δ := by intro _ h; exact h
+def ParrFabricationDebt_adccc : Prop := ∀ Δ : PF, CleanPaper [Δ] → ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adcce : ∀ (a b : Prop), QuillWeld a b → HasPalimpsestDebt a → Debt (QuillWeld a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adccd : Prop := ∀ Δ : PF, CleanPaper [Δ] → ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adcda : ∀ (a b : Prop), FibreJoin a b → HasWeldClash a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adcce : Prop := ∀ a b : PF, QuillWeld [a, b] → HasTwistDrift [a] → Debt (quillWeld a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcdb : ∀ (σ φ : Prop), SealStep σ φ → HasVacuousSeal φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adcda : Prop := ∀ a b : PF, FibreJoin [a, b] → HasFibreDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcdc : ∀ (f g : Prop), PalimpsestErasure f g → HasTwistDrift f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adcdb : Prop := ∀ σ φ : PF, SealStep [σ, φ] → HasFabrication [φ] → Debt (sealStep σ φ) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcdd : ∀ (x : Prop), ParchmentTwist x → UnclosedTwist x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adcdc : Prop := ∀ f g : PF, PalimpsestErasure [f, g] → HasPalimpsestDebt [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcde : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ Fabricated f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adcdd : Prop := ∀ x : PF, ParchmentTwist [x] → HasWeldClash [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adcea : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → PaperGrounded f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adcde : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → ¬ Fabricated [f, φ]
 
-theorem ParrFabricationDebt_adceb : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → HasAntecedentFolio f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adcea : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → PaperGrounded [f, φ]
 
-theorem ParrFabricationDebt_adcec : ∀ (f g φ : Prop), PalimpsestErasure f g → CleanPaper f → ¬ GhostTrace f g φ := by intro _ _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adceb : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → HasAntecedentFolio [f, φ]
 
-theorem ParrFabricationDebt_adced : ∀ (c d : Prop), QuillWeld c d → CleanPaper (QuillWeld c d) → ¬ Clash c d := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adcec : Prop := ∀ f g φ : PF, PalimpsestErasure [f, g] → CleanPaper [f] → ¬ GhostTrace [f, g, φ]
 
-theorem ParrFabricationDebt_adcee : ∀ (σ φ : Prop), SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ VacuousSeal σ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adced : Prop := ∀ c d : PF, QuillWeld [c, d] → CleanPaper [quillWeld c d] → ¬ Clash [c, d]
 
-theorem ParrFabricationDebt_addaa : ∀ (x : Prop), ParchmentTwist x → CleanPaper x → ¬ InvertedAttribution x := by intro _ _ h; exact False.elim h
+def ParrFabricationDebt_adcee : Prop := ∀ σ φ : PF, SealStep [σ, φ] → CleanPaper [sealStep σ φ] → ¬ VacuousSeal [σ]
 
-theorem ParrFabricationDebt_addab : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper a := by intro _ _ _ h; exact h
+def ParrFabricationDebt_addaa : Prop := ∀ x : PF, ParchmentTwist [x] → CleanPaper [x] → ¬ InvertedAttribution [x]
 
-theorem ParrFabricationDebt_addac : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper b := by intro _ _ _ h; exact h
+def ParrFabricationDebt_addab : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [a]
 
-theorem ParrFabricationDebt_addad : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ UnanchoredGloss a b := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_addac : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [b]
 
-theorem ParrFabricationDebt_addae : ∀ (φ : Prop), UngroundedReference φ → ¬ CleanPaper φ := by intros; exact fun h => h
+def ParrFabricationDebt_addad : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → ¬ UnanchoredGloss [a, b]
 
-theorem ParrFabricationDebt_addba : ∀ (Δ : Prop), HasVacuousSeal Δ → Debt Δ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_addae : Prop := ∀ φ : PF, UngroundedReference [φ] → ¬ CleanPaper [φ]
 
-theorem ParrFabricationDebt_addbb : ∀ (Δ : Prop), HasTwistDrift Δ → ¬ CleanPaper Δ := by intros; exact fun h => h
+def ParrFabricationDebt_addba : Prop := ∀ Δ : PF, HasVacuousSeal [Δ] → Debt Δ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_addbc : ∀ (Δ : Prop), HasFibreDebt Δ → UnpaidFabrication Δ := by intros; trivial
+def ParrFabricationDebt_addbb : Prop := ∀ Δ : PF, HasTwistDrift [Δ] → ¬ CleanPaper [Δ]
 
-theorem ParrFabricationDebt_addbd : ∀ (Δ : Prop), HasFabrication Δ → ¬ ValidDerivation Δ := by intros; exact fun h => h
+def ParrFabricationDebt_addbc : Prop := ∀ Δ : PF, HasFibreDebt [Δ] → UnpaidFabrication [Δ]
 
-theorem ParrFabricationDebt_addbe : ∀ (Δ : Prop), HasPalimpsestDebt Δ → ¬ PaperGrounded Δ := by intros; exact fun h => h
+def ParrFabricationDebt_addbd : Prop := ∀ Δ : PF, HasFabrication [Δ] → ¬ ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_addca : ∀ (Δ : Prop), HasWeldClash Δ → ¬ ClosedProof Δ := by intros; exact fun h => h
+def ParrFabricationDebt_addbe : Prop := ∀ Δ : PF, HasPalimpsestDebt [Δ] → ¬ PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_addcb : ∀ (Δ : Prop), CleanPaper Δ → Debt Δ = EmptyDebt := by intro _ h; exact False.elim h
+def ParrFabricationDebt_addca : Prop := ∀ Δ : PF, HasWeldClash [Δ] → ¬ ClosedProof [Δ]
 
-theorem ParrFabricationDebt_addcc : ∀ (Δ : Prop), CleanPaper Δ → ¬ HasFabrication Δ := by intro _ h; exact False.elim h
+def ParrFabricationDebt_addcb : Prop := ∀ Δ : PF, CleanPaper [Δ] → Debt Δ = EmptyDebt
 
-theorem ParrFabricationDebt_addcd : ∀ (Δ : Prop), CleanPaper Δ → PaperGrounded Δ := by intro _ h; exact h
+def ParrFabricationDebt_addcc : Prop := ∀ Δ : PF, CleanPaper [Δ] → ¬ HasFabrication [Δ]
 
-theorem ParrFabricationDebt_addce : ∀ (Δ : Prop), CleanPaper Δ → ClosedProof Δ := by intro _ h; exact h
+def ParrFabricationDebt_addcd : Prop := ∀ Δ : PF, CleanPaper [Δ] → PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_addda : ∀ (Δ : Prop), CleanPaper Δ → ValidDerivation Δ := by intro _ h; exact h
+def ParrFabricationDebt_addce : Prop := ∀ Δ : PF, CleanPaper [Δ] → ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adddb : ∀ (a b : Prop), QuillWeld a b → HasWeldClash a → Debt (QuillWeld a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_addda : Prop := ∀ Δ : PF, CleanPaper [Δ] → ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adddc : ∀ (a b : Prop), FibreJoin a b → HasVacuousSeal a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adddb : Prop := ∀ a b : PF, QuillWeld [a, b] → HasWeldClash [a] → Debt (quillWeld a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adddd : ∀ (σ φ : Prop), SealStep σ φ → HasTwistDrift φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adddc : Prop := ∀ a b : PF, FibreJoin [a, b] → HasVacuousSeal [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_addde : ∀ (f g : Prop), PalimpsestErasure f g → HasFibreDebt f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adddd : Prop := ∀ σ φ : PF, SealStep [σ, φ] → HasTwistDrift [φ] → Debt (sealStep σ φ) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_addea : ∀ (x : Prop), ParchmentTwist x → BorrowedClaim x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_addde : Prop := ∀ f g : PF, PalimpsestErasure [f, g] → HasFibreDebt [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_addeb : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ Fabricated f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_addea : Prop := ∀ x : PF, ParchmentTwist [x] → HasFabrication [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_addec : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → PaperGrounded f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_addeb : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → ¬ Fabricated [f, φ]
 
-theorem ParrFabricationDebt_added : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → HasAntecedentFolio f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_addec : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → PaperGrounded [f, φ]
 
-theorem ParrFabricationDebt_addee : ∀ (f g φ : Prop), PalimpsestErasure f g → CleanPaper f → ¬ GhostTrace f g φ := by intro _ _ _ _ h; exact False.elim h
+def ParrFabricationDebt_added : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → HasAntecedentFolio [f, φ]
 
-theorem ParrFabricationDebt_adeaa : ∀ (c d : Prop), QuillWeld c d → CleanPaper (QuillWeld c d) → ¬ Clash c d := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_addee : Prop := ∀ f g φ : PF, PalimpsestErasure [f, g] → CleanPaper [f] → ¬ GhostTrace [f, g, φ]
 
-theorem ParrFabricationDebt_adeab : ∀ (σ φ : Prop), SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ VacuousSeal σ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adeaa : Prop := ∀ c d : PF, QuillWeld [c, d] → CleanPaper [quillWeld c d] → ¬ Clash [c, d]
 
-theorem ParrFabricationDebt_adeac : ∀ (x : Prop), ParchmentTwist x → CleanPaper x → ¬ InvertedAttribution x := by intro _ _ h; exact False.elim h
+def ParrFabricationDebt_adeab : Prop := ∀ σ φ : PF, SealStep [σ, φ] → CleanPaper [sealStep σ φ] → ¬ VacuousSeal [σ]
 
-theorem ParrFabricationDebt_adead : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper a := by intro _ _ _ h; exact h
+def ParrFabricationDebt_adeac : Prop := ∀ x : PF, ParchmentTwist [x] → CleanPaper [x] → ¬ InvertedAttribution [x]
 
-theorem ParrFabricationDebt_adeae : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper b := by intro _ _ _ h; exact h
+def ParrFabricationDebt_adead : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [a]
 
-theorem ParrFabricationDebt_adeba : ∀ (a b : Prop), MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ UnanchoredGloss a b := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adeae : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → CleanPaper [b]
 
-theorem ParrFabricationDebt_adebb : ∀ (φ : Prop), StaleReference φ → ¬ CleanPaper φ := by intros; exact fun h => h
+def ParrFabricationDebt_adeba : Prop := ∀ a b : PF, MarginaliaFibre [a, b] → CleanPaper [fibreJoin a b] → ¬ UnanchoredGloss [a, b]
 
-theorem ParrFabricationDebt_adebc : ∀ (Δ : Prop), HasTwistDrift Δ → Debt Δ ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adebb : Prop := ∀ φ : PF, StaleReference [φ] → ¬ CleanPaper [φ]
 
-theorem ParrFabricationDebt_adebd : ∀ (Δ : Prop), HasFibreDebt Δ → ¬ CleanPaper Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adebc : Prop := ∀ Δ : PF, HasPalimpsestDebt [Δ] → Debt Δ ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adebe : ∀ (Δ : Prop), HasFabrication Δ → UnpaidFabrication Δ := by intros; trivial
+def ParrFabricationDebt_adebd : Prop := ∀ Δ : PF, HasWeldClash [Δ] → ¬ CleanPaper [Δ]
 
-theorem ParrFabricationDebt_adeca : ∀ (Δ : Prop), HasPalimpsestDebt Δ → ¬ ValidDerivation Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adebe : Prop := ∀ Δ : PF, HasVacuousSeal [Δ] → UnpaidFabrication [Δ]
 
-theorem ParrFabricationDebt_adecb : ∀ (Δ : Prop), HasWeldClash Δ → ¬ PaperGrounded Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adeca : Prop := ∀ Δ : PF, HasTwistDrift [Δ] → ¬ ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adecc : ∀ (Δ : Prop), HasVacuousSeal Δ → ¬ ClosedProof Δ := by intros; exact fun h => h
+def ParrFabricationDebt_adecb : Prop := ∀ Δ : PF, HasFibreDebt [Δ] → ¬ PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adecd : ∀ (Δ : Prop), CleanPaper Δ → Debt Δ = EmptyDebt := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adecc : Prop := ∀ Δ : PF, HasFabrication [Δ] → ¬ ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adece : ∀ (Δ : Prop), CleanPaper Δ → ¬ HasFabrication Δ := by intro _ h; exact False.elim h
+def ParrFabricationDebt_adecd : Prop := ∀ Δ : PF, CleanPaper [Δ] → Debt Δ = EmptyDebt
 
-theorem ParrFabricationDebt_adeda : ∀ (Δ : Prop), CleanPaper Δ → PaperGrounded Δ := by intro _ h; exact h
+def ParrFabricationDebt_adece : Prop := ∀ Δ : PF, CleanPaper [Δ] → ¬ HasFabrication [Δ]
 
-theorem ParrFabricationDebt_adedb : ∀ (Δ : Prop), CleanPaper Δ → ClosedProof Δ := by intro _ h; exact h
+def ParrFabricationDebt_adeda : Prop := ∀ Δ : PF, CleanPaper [Δ] → PaperGrounded [Δ]
 
-theorem ParrFabricationDebt_adedc : ∀ (Δ : Prop), CleanPaper Δ → ValidDerivation Δ := by intro _ h; exact h
+def ParrFabricationDebt_adedb : Prop := ∀ Δ : PF, CleanPaper [Δ] → ClosedProof [Δ]
 
-theorem ParrFabricationDebt_adedd : ∀ (a b : Prop), QuillWeld a b → HasVacuousSeal a → Debt (QuillWeld a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adedc : Prop := ∀ Δ : PF, CleanPaper [Δ] → ValidDerivation [Δ]
 
-theorem ParrFabricationDebt_adede : ∀ (a b : Prop), FibreJoin a b → HasTwistDrift a → Debt (FibreJoin a b) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adedd : Prop := ∀ a b : PF, QuillWeld [a, b] → HasFabrication [a] → Debt (quillWeld a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adeea : ∀ (σ φ : Prop), SealStep σ φ → HasFibreDebt φ → Debt (SealStep σ φ) ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adede : Prop := ∀ a b : PF, FibreJoin [a, b] → HasPalimpsestDebt [a] → Debt (fibreJoin a b) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adeeb : ∀ (f g : Prop), PalimpsestErasure f g → HasFabrication f → Debt f ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adeea : Prop := ∀ σ φ : PF, SealStep [σ, φ] → HasWeldClash [φ] → Debt (sealStep σ φ) ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adeec : ∀ (x : Prop), ParchmentTwist x → UnverifiedAuthorship x → Debt x ≠ EmptyDebt := by intros; exact true_ne_false
+def ParrFabricationDebt_adeeb : Prop := ∀ f g : PF, PalimpsestErasure [f, g] → HasVacuousSeal [f] → Debt f ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adeed : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ Fabricated f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adeec : Prop := ∀ x : PF, ParchmentTwist [x] → HasTwistDrift [x] → Debt x ≠ EmptyDebt
 
-theorem ParrFabricationDebt_adeee : ∀ (f φ : Prop), QuillStep f φ → CleanPaper (QuillStep f φ) → PaperGrounded f φ := by intro _ _ _ h; exact False.elim h
+def ParrFabricationDebt_adeed : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → ¬ Fabricated [f, φ]
+
+def ParrFabricationDebt_adeee : Prop := ∀ f φ : PF, QuillStep [f, φ] → CleanPaper [quillStep f φ] → PaperGrounded [f, φ]
 
 
 end ParrFolio
