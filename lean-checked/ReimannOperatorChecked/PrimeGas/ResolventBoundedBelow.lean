@@ -1,10 +1,1 @@
--- SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
--- Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
---
--- Gate 8 resolvent argument (v1.1.0 proof-debt closure).
---
--- Pursues the documented resolvent argument for the legacy
--- `self_adjoint_spectrum_is_real` obligation
--- (`lean/RiemannDiracOperator.lean`, incomplete at line 99).
---
--- (remainder of file unchanged; full body follows in next commit if needed)
+test
