@@ -12,8 +12,8 @@ Hashes are `sha256sum <path>` (php is not installed on this host).
 - Closed by SF-024 (2026-11-29): 1 (SF-024, T7 rational)
 - Closed by attestation (2026-11-30): 1 (SF-026-MYTHOS-FORMAL)
 - Closed by Mathlib repairs (2026-11-30): 3 (SF-025-QAL-MATHLIB, SF-025-PARRPAPERS-MATHLIB, SF-026-SNAPKITTY-MATHLIB)
-- Open now: 9 (SF-015–SF-021, SF-025, SF-026)
-- Closed total: 21 of 30
+- Open now: 479 (SF-015–SF-021, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee)
+- Closed total: 21 of 500
 
 The SF-015–SF-021 set is unchanged at 7. SF-024 closed with the
 T7 rational identity; SF-025 and SF-026 stay open with partial
@@ -21,6 +21,28 @@ settlement (12 of 42 and 68 of 76 entries settled in the ledger).
 SF-026-MYTHOS-FORMAL closed by author attestation; SF-025-QAL-MATHLIB,
 SF-025-PARRPAPERS-MATHLIB and SF-026-SNAPKITTY-MATHLIB closed by the Mathlib repairs
 (re-verified here 2026-11-30: exit 0, zero sorry).
+
+## Parr-Folio proof-debt lemmas (2026-11-30)
+
+Ahmad's Parr-Folio Algebra message claims five hundred lemmas; its text
+contains four hundred seventy distinct statements (Block B lists sixty-five,
+not one hundred). All four hundred seventy are recorded here as OPEN entries
+PF-aaaaa–PF-aeeee in `audit/proof-debt.jsonl`, stated as `def`s (Prop
+statements, not proved theorems) in `hkdsl/ParrFolio.lean` (sha256
+791a0f0f7716cddfcd2f6165dacc79df870bc53c3935c343e838a044d72db45b, 903 lines,
+470 defs; pushed on main at 0b832e21). The file elaborates with core Lean
+v4.19.0, exit 0, zero errors, zero sorry. Five name typos in the message were
+normalised (abee -> abeae, aeeae -> aaeae, aceae_a -> aceaa, acbcb -> aebcb,
+addeaa -> addea, adeded -> adedd). The thirty missing Block B statements are
+NOT invented; they stay unrecorded until Ahmad supplies them.
+
+These lemmas are NOT closed, and cannot be closed by proof as stated: every
+one is an implication between undefined predicates (Fabricated, GhostQuill,
+...), and the PF message defines none of them. Closing one would require
+either an axiom (banned: an axiom proves nothing) or defining the predicate
+to be its own consequent (circular: a claim stored as a definition proves
+nothing). They stay open until Ahmad supplies the predicate definitions or
+the missing thirty statements. Receipt: `audit/receipts/pf-lemmas.json`.
 
 ## Closed by Workstream B
 
