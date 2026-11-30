@@ -75,6 +75,9 @@ verify-drivers: build-drivers
 	grep -q "RED_PROJECTOR_RECON=1" build/drivers.out
 	grep -q "RED_ADJOINT_RES_ALL_ZERO=1" build/drivers.out
 	grep -q "RED_SENSITIVITY_CLG_OK=1" build/drivers.out
+	grep -q "RED_JAC_EIGENVALUE_IMAG=0.7071067812" build/drivers.out
+	grep -q "RED_RIGHT_EVEC_OK=1" build/drivers.out
+	grep -q "RED_WEIGHTED_SELF_ADJOINT=1" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:

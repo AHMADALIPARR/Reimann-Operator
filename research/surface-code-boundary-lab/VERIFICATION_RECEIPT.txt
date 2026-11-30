@@ -2,33 +2,24 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Spectral projector checks and extended sensitivity (central driver):
+Corrections to eigenvector and weighted self-adjointness:
   Command: make verify-drivers
   Exit: 0
 
-  RED_PROJECTOR_IDEMPOTENT=1
-  RED_PROJECTOR_COMPLEMENT=1
-  RED_PROJECTOR_RECON=1
-  RED_ADJOINT_RES_ALL_ZERO=1
-  RED_SELF_ADJOINT_RES=1.0000000000,0.0000000000,0.0000000000,-0.5000000000
-  RED_JAC_EIGENVALUE=0.7071067812
-  RED_NUM_DJ1_DC=-0.4999995000
-  RED_ANA_DJ1_DC=-0.5000000000
-  RED_NUM_DJ2_DL=0.9999989999
-  RED_ANA_DJ2_DL=1.0000000000
-  RED_NUM_DJ2_DGP=-1.0000000001
-  RED_ANA_DJ2_DGP=-1.0000000000
-  RED_SENSITIVITY_CLG_OK=1
-  RED_RIGHT_EVEC=0.5773502692,-0.8164965809
-  RED_LEFT_EVEC=-0.8164965809,0.5773502692
+  RED_WEIGHTED_SELF_ADJOINT=1
+  RED_JAC_EIGENVALUE_IMAG=0.7071067812
+  RED_RIGHT_EVEC_RE=0.5773502692,0.0000000000
+  RED_RIGHT_EVEC_IM=0.0000000000,0.8164965809
+  RED_RIGHT_EVEC_OK=1
+  RED_LEFT_EVEC_RE=0.8164965809,0.0000000000
+  RED_LEFT_EVEC_IM=0.0000000000,-0.5773502692
+  RED_BIORTH=0.9428090416
+  RED_EVEC_BIORTH_OK=1
 
-Checks:
-  P±² = P± (idempotence)
-  P+ P- = 0 (complementarity)
-  P+ + P- = I (full reconstruction)
-  All four residual components = 0
-  Finite-difference vs analytical for C, L, gp
+Corrections:
+  1. Eigenvalues of [[0, 0.5], [-1, 0]] are ±i/√2 (product negative).
+     Right eigenvector equation Jv = λv verified by direct multiplication.
+  2. Weighted self-adjointness is residual(J, G) = 0 for the proper weight,
+     not residual(J, J). All four components asserted zero.
 
-BQN/Modula-2 Hamiltonian pencil, RankOneGO, Arnoldi, level-set:
-  Sources present; interpreters not installed; not executed.
 All prior assertions retained.

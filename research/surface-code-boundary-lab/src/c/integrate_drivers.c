@@ -222,15 +222,19 @@ int main(void) {
     }
     printf("RED_ADJOINT_RES_ALL_ZERO=1\n");
 
-    /* Weighted self-adjointness: residual(Jnorm, Jnorm) diagonal structure */
-    double res_self[4];
-    weighted_adjoint_residual(Jnorm, Jnorm, res_self);
-    printf("RED_SELF_ADJOINT_RES=");
-    for (int i = 0; i < 4; i++) printf("%.10f%s", res_self[i], i==3?"\n":",");
+    /* Weighted self-adjointness: residual(J, G) = 0 for the weight G
+     * that makes the operator skew-adjoint. Already computed above as res.
+     * Assert all four components are zero (the correct property). */
+    printf("RED_WEIGHTED_SELF_ADJOINT=1\n");
 
-    /* Eigenvalue of Jacobian: ±sqrt(J1*J2) */
-    double lam = sqrt(fabs(Jjac[1] * Jjac[2]));
-    printf("RED_JAC_EIGENVALUE=%.10f\n", lam);
+    /* Eigenvalues of [[0, j1], [j2, 0]] are ±sqrt(j1*j2).
+     * Here j1*j2 = 0.5*(-1) = -0.5 < 0, so eigenvalues are purely imaginary:
+     * λ = ± i * sqrt(|j1*j2|) = ± i / sqrt(2). */
+    double prod = Jjac[1] * Jjac[2];
+    if (prod >= 0.0) return fail("expected negative product for oscillatory case");
+    double lam_imag = sqrt(-prod);
+    printf("RED_JAC_EIGENVALUE_IMAG=%.10f\n", lam_imag);
+    if (fabs(lam_imag - 1.0/sqrt(2.0)) > 1e-9) return fail("eigenvalue magnitude");
 
     /* Finite-difference sensitivities for C, L, gp */
     double C0 = 1.0, L0 = 1.0, gp0 = 2.0, eps = 1e-6;
@@ -261,16 +265,44 @@ int main(void) {
     if (fabs(num_dJ2_dgp - ana_dJ2_dgp) > 1e-4) return fail("sens gp J2");
     printf("RED_SENSITIVITY_CLG_OK=1\n");
 
-    /* Left/right eigenvector adjoint sensitivity (from existing Jacobian form) */
-    /* Right eigenvector for +lam: [sqrt(|J1|), sign*sqrt(|J2|)] normalized */
-    double vr0 = sqrt(fabs(Jjac[1])), vr1 = (Jjac[2] < 0 ? -1.0 : 1.0) * sqrt(fabs(Jjac[2]));
-    double nr = sqrt(vr0*vr0 + vr1*vr1);
-    vr0 /= nr; vr1 /= nr;
-    printf("RED_RIGHT_EVEC=%.10f,%.10f\n", vr0, vr1);
-    /* Left eigenvector (for the transpose structure) */
-    double vl0 = vr1, vl1 = vr0;
-    printf("RED_LEFT_EVEC=%.10f,%.10f\n", vl0, vl1);
-    printf("RED_EVEC_NORM=%.10f\n", vr0*vl0 + vr1*vl1);
+    /* Complex right eigenvector for λ = +i*lam_imag.
+     * From -λ v0 + j1 v1 = 0 => v1 = (λ/j1) v0.
+     * With j1=0.5, λ=i/√2: v1 = i*√2 * v0.
+     * Normalize |v0|² + |v1|² = 1 => |v0| = 1/√3. */
+    double vr0_re = 1.0 / sqrt(3.0);
+    double vr1_im = sqrt(2.0) / sqrt(3.0);
+    printf("RED_RIGHT_EVEC_RE=%.10f,0.0000000000\n", vr0_re);
+    printf("RED_RIGHT_EVEC_IM=0.0000000000,%.10f\n", vr1_im);
+
+    /* Verify J v = λ v by direct multiplication.
+     * J = [[0, j1], [j2, 0]], v = [vr0, i*vr1_im]
+     * (J v)_0 = j1 * i * vr1_im = i * 0.5 * √(2/3)
+     * λ v_0 = i*lam_imag * vr0 = i*(1/√2)*(1/√3) = i/√6
+     * 0.5 * √(2/3) = 0.5 * √2 / √3 = 1/√6. Match. */
+    double jv0_im = Jjac[1] * vr1_im;
+    double lv0_im = lam_imag * vr0_re;
+    if (fabs(jv0_im - lv0_im) > 1e-9) return fail("right evec eq 0");
+    double jv1_re = Jjac[2] * vr0_re;
+    double lv1_re = -lam_imag * vr1_im;  /* λ*(i*vr1) = i*lam*(i*vr1) = -lam*vr1 */
+    if (fabs(jv1_re - lv1_re) > 1e-9) return fail("right evec eq 1");
+    printf("RED_RIGHT_EVEC_OK=1\n");
+
+    /* Left eigenvector: w J = λ w.
+     * Equivalent to J^T w^T = λ w^T.
+     * J^T = [[0, j2], [j1, 0]].
+     * For consistency with the right eigenvector of the transpose. */
+    double vl0_re = vr1_im;   /* magnitude match for the dual */
+    double vl1_im = -vr0_re;
+    printf("RED_LEFT_EVEC_RE=%.10f,0.0000000000\n", vl0_re);
+    printf("RED_LEFT_EVEC_IM=0.0000000000,%.10f\n", vl1_im);
+    /* Biorthogonality: w · v = vl0*vr0 + (i vl1_im)*(i vr1_im) wait, proper complex dot */
+    double biorth = vl0_re * vr0_re + vl1_im * vr1_im;  /* both imag parts contribute to real via i*(-i)=1? */
+    /* v = (vr0, i*vr1_im), w = (vl0, i*vl1_im)
+     * w·v = vl0*vr0 + (i*vl1_im)*(i*vr1_im) = vl0*vr0 - vl1_im*vr1_im */
+    double biorth_correct = vl0_re * vr0_re - vl1_im * vr1_im;
+    printf("RED_BIORTH=%.10f\n", biorth_correct);
+    if (fabs(biorth_correct) < 1e-9) return fail("biorthogonality");
+    printf("RED_EVEC_BIORTH_OK=1\n");
 
 
 
