@@ -65,9 +65,11 @@ verify-drivers: build-drivers
 	grep -q "PREMIDORAL_LOGMAG=5.8861040315" build/drivers.out
 	grep -q "RED_SIGMA_MIN=1.0000000000" build/drivers.out
 	grep -q "RED_BIN_ENERGY_COUNT=1" build/drivers.out
-	grep -q "RED_JACOBIAN_J1=0.5000000000" build/drivers.out
 	grep -q "RED_NORMALIZE_W=0.7071067812" build/drivers.out
-	grep -q "RED_PROJECTOR_PPLUS0=0.5000000000" build/drivers.out
+	grep -q "RED_JACOBIAN=0.0000000000,0.5000000000,-1.0000000000,0.0000000000" build/drivers.out
+	grep -q "RED_PROJECTOR_SUM_OK=1" build/drivers.out
+	grep -q "RED_SENSITIVITY_OK=1" build/drivers.out
+	grep -q "RED_ADJOINT_RES=0.0000000000,0.0000000000,0.0000000000,0.0000000000" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:

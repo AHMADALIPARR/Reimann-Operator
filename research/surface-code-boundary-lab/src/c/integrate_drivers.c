@@ -121,35 +121,53 @@ int main(void) {
     if (bh.count != 1 || bh.dtype != DTYPE_F64) return fail("bin header");
     printf("RED_BIN_ENERGY_COUNT=%u\n", bh.count);
 
-    /* --- RED Jacobian / normalize / adjoint / projectors --- */
+    /* --- RED Jacobian chain: actual Jacobian output feeds normalize --- */
     double Jjac[4];
     red_jacobian(1.0, 1.0, 2.0, Jjac);
+    printf("RED_JACOBIAN=");
+    for (int i = 0; i < 4; i++) printf("%.10f%s", Jjac[i], i==3?"\n":",");
     if (fabs(Jjac[0]) > 1e-12 || fabs(Jjac[3]) > 1e-12) return fail("jacobian diag");
     if (fabs(Jjac[1] - 0.5) > 1e-12) return fail("jacobian J1");
-    printf("RED_JACOBIAN_J1=%.10f\n", Jjac[1]);
-    printf("RED_JACOBIAN_J2=%.10f\n", Jjac[2]);
+    if (fabs(Jjac[2] + 1.0) > 1e-12) return fail("jacobian J2");
 
-    /* Use Jacobian off-diagonals as inputs to normalize */
-    double a = fabs(Jjac[1]);
-    double b = fabs(Jjac[2]);
+    double a = Jjac[1];
+    double b = -Jjac[2];
     double w = 0.0, Jnorm[4];
     red_normalize(a, b, &w, Jnorm);
-    if (w <= 0.0) return fail("normalize w");
     printf("RED_NORMALIZE_W=%.10f\n", w);
-    printf("RED_NORMALIZE_J1=%.10f\n", Jnorm[1]);
-    printf("RED_NORMALIZE_J2=%.10f\n", Jnorm[2]);
+    printf("RED_JNORM=");
+    for (int i = 0; i < 4; i++) printf("%.10f%s", Jnorm[i], i==3?"\n":",");
+    if (fabs(w - sqrt(a * b)) > 1e-12) return fail("normalize w");
+    if (fabs(Jnorm[0]) > 1e-12 || fabs(Jnorm[3]) > 1e-12) return fail("jnorm diag");
 
-    double G[4] = {1.0, 0.0, 0.0, 1.0};
+    double G[4] = {b, 0.0, 0.0, a};
     double res[4];
-    weighted_adjoint_residual(Jjac, G, res);
-    printf("RED_ADJOINT_RES0=%.10f\n", res[0]);
-    printf("RED_ADJOINT_RES1=%.10f\n", res[1]);
+    weighted_adjoint_residual(Jnorm, G, res);
+    printf("RED_ADJOINT_RES=");
+    for (int i = 0; i < 4; i++) printf("%.10f%s", res[i], i==3?"\n":",");
 
-    /* Projectors consume the normalized Jacobian */
     double Pplus[8], Pminus[8];
     spectral_projectors(Jnorm, Pplus, Pminus);
-    printf("RED_PROJECTOR_PPLUS0=%.10f\n", Pplus[0]);
-    printf("RED_PROJECTOR_PMINUS0=%.10f\n", Pminus[0]);
+    printf("RED_PPLUS=");
+    for (int i = 0; i < 8; i++) printf("%.10f%s", Pplus[i], i==7?"\n":",");
+    printf("RED_PMINUS=");
+    for (int i = 0; i < 8; i++) printf("%.10f%s", Pminus[i], i==7?"\n":",");
+
+    /* Projector identity: P+ + P- = I on diagonal real parts */
+    if (fabs(Pplus[0] + Pminus[0] - 1.0) > 1e-9) return fail("projector sum 0");
+    if (fabs(Pplus[6] + Pminus[6] - 1.0) > 1e-9) return fail("projector sum 3");
+    printf("RED_PROJECTOR_SUM_OK=1\n");
+
+    /* Numerical perturbation of gp vs analytical dJ1/dgp = -1/(C*gp^2) */
+    double Jpert[4];
+    red_jacobian(1.0, 1.0, 2.0 + 1e-6, Jpert);
+    double dJ1 = (Jpert[1] - Jjac[1]) / 1e-6;
+    double analytic = -1.0 / (1.0 * 2.0 * 2.0);
+    printf("RED_NUM_DJ1_DGP=%.10f\n", dJ1);
+    printf("RED_ANALYTIC_DJ1_DGP=%.10f\n", analytic);
+    if (fabs(dJ1 - analytic) > 1e-4) return fail("sensitivity");
+    printf("RED_SENSITIVITY_OK=1\n");
+
     printf("ALL_ASSERTIONS_PASSED\n");
     return 0;
 }
