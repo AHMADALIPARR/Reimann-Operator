@@ -6,17 +6,17 @@
 
 namespace ExperimentalQuantumLambda
 
-inductive Type where
+inductive QType where
   | Bool
-  | Linear (τ : Type)
-  | Tensor (τ1 τ2 : Type)
+  | Linear (τ : QType)
+  | Tensor (τ1 τ2 : QType)
   | QRef (n : Nat)          -- quantum-state reference of dimension 2^n
-  | Temporal (τ : Type) (t : Nat)
+  | Temporal (τ : QType) (t : Nat)
 
 inductive Term where
   | var (i : Nat)
   | litBool (b : Bool)
-  | lam (τ : Type) (body : Term)
+  | lam (τ : QType) (body : Term)
   | app (f a : Term)
   | tensor (a b : Term)
   | qref (id : Nat)
@@ -33,7 +33,7 @@ def linear_vars : Term → List Nat
   | .atTime _ body => linear_vars body
   | _ => []
 
-/-- Substitution preservation and type preservation are open. -/
+-- Substitution preservation and type preservation are open.
 -- theorem subst_preserves_type ... := sorry  -- deliberately not written as sorry
 -- theorem type_preservation ... := sorry
 -- theorem linear_resource_conservation ... := sorry
