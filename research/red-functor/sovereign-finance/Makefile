@@ -37,13 +37,10 @@ sf026-ops:
 	mkdir -p build
 	gcc -O2 -Wall -Wextra -Werror -o build/sf026_ops c/sf026_ops.c
 	./build/sf026_ops > build/sf026_ops.out
-	grep -q "DETERMINISM=1" build/sf026_ops.out
-	grep -q "ALL_REACHABLE=1" build/sf026_ops.out
-	grep -q "BOOL_DEMORGAN=1" build/sf026_ops.out
-	grep -q "BOOL_NAND_RECON=1" build/sf026_ops.out
-	grep -q "DENY" build/sf026_ops.out
-	grep -q "ALL_REACH_5_WITHIN_5=1" build/sf026_ops.out
-	grep -q "HK_VALID=1" build/sf026_ops.out
-	grep -q "ACCOUNTING_REJECT=1" build/sf026_ops.out
-	grep -q "C_PROLOG_LEAN_MATCH=1" build/sf026_ops.out
-	grep -q "SF026_FULL_OK=1" build/sf026_ops.out
+	grep -q "TOTAL_COMBINATIONS=48" build/sf026_ops.out
+	grep -q "VALID_TRANSITIONS=6" build/sf026_ops.out
+	grep -q "UNCHANGED_ON_INVALID=42" build/sf026_ops.out
+	grep -q "C_PROLOG_MATCH=1" build/sf026_ops.out
+	grep -q "NATIVE_NAND_MATCH=1" build/sf026_ops.out
+	grep -q "DERIVED_PROOF_VALID=1" build/sf026_ops.out
+	grep -q "SF026_48_OK=1" build/sf026_ops.out
