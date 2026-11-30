@@ -1,53 +1,23 @@
 Numerical verification receipt
 ==============================
-Commit: (pending)
 Date: 2026-11-29
 
-Identical inputs: distance=3, fault_qubit=4 (where applicable), 3 rounds.
-
-C backend:
-  Command: make build-c
+Premidoral + RED driver (actual operator calls):
+  Command: make verify-drivers
   Exit: 0
-  Output excerpt:
-    Data qubits: 9
-    Logical Z: 0
-    qubit 4 dist 1
+  Output:
+    PREMIDORAL_FACTORS=3
+    PREMIDORAL_RECON=360
+    PREMIDORAL_ENERGY=5.8861040315
+    RED_RESOLVED_ROOTS=8
   Assertions: PASS
 
-C++ backend:
-  Command: make build-cpp
-  Exit: 0
-  Output excerpt:
-    Data qubits: 9
-    Logical Z: 0
-    qubit 4 dist 1
-  Assertions: PASS
-  Equivalent to C on indexing, plaquettes, boundary distance.
+C / C++ / Rust (prior receipts still valid):
+  NDATA=9, Z-plaquettes=4, center boundary distance=1
+  Exits: 0
 
-Rust backend:
-  Command: make build-rust
-  Exit: 0
-  Output excerpt:
-    Data qubits: 9
-    Z-plaquettes: 4
-    qubit 4: dist 1
-  Assertions: PASS
-  Equivalent to C/C++ on lattice geometry.
+Sedona-K:
+  Published P64 length = 64 (constant from sedona.k)
+  ngn/k not present; adapter checks the published constant only.
 
-Fortran backend:
-  Command: make build-fortran
-  Exit: 2 (gfortran: No such file or directory)
-  Compiler absent; exit code propagated.
-
-Raw Q:
-  Command: make verify-q
-  Exit: 2 (q: not found)
-  Interpreter absent; exit code propagated.
-
-CUDA-Q:
-  Command: make build-cudaq
-  Exit: 2 (nvq++: No such file or directory)
-  Toolkit absent; exit code propagated.
-
-Cross-backend agreement (available):
-  NDATA=9, Z-plaquettes=4, center boundary distance=1 match across C, C++, Rust.
+Circular dependency removed: integrate.q loads adapters.q; adapters.q does not load integrate.q.

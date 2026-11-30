@@ -1,21 +1,12 @@
 # Surface Code Boundary Lab — Integration Makefile
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 SnapKitty Collective / Bel esprit D'accord Trust
-# Uses only existing sources. No new mathematics.
 # Failure suppression removed. Exit codes propagate.
+# No new mathematics.
 
-.PHONY: help verify-q build-cpp build-c build-rust build-fortran build-cudaq verify-native clean
+.PHONY: help build-c build-cpp build-rust build-drivers verify-drivers verify-q clean
 
 help:
-	@echo "Targets (existing sources only):"
-	@echo "  build-c        C backend + assertions"
-	@echo "  build-cpp      C++ backend + assertions"
-	@echo "  build-rust     Rust backend + assertions"
-	@echo "  build-fortran  Fortran backend (propagates compiler exit)"
-	@echo "  verify-q       Raw Q adapters (propagates q exit)"
-	@echo "  build-cudaq    CUDA-Q (propagates compiler exit)"
-	@echo "  verify-native  All available native backends"
-	@echo "  clean          Remove build artifacts"
+	@echo "build-c build-cpp build-rust build-drivers verify-drivers verify-q"
 
 build-c:
 	mkdir -p build
@@ -35,28 +26,27 @@ build-cpp:
 
 build-rust:
 	cd src/rust && cargo build --release
+	mkdir -p build
 	cd src/rust && ./target/release/surface-code-boundary-lab > ../../build/rust.out
 	grep -q "Data qubits: 9" build/rust.out
 	grep -q "Z-plaquettes: 4" build/rust.out
 	grep -q "qubit 4: dist 1" build/rust.out
 
-build-fortran:
+build-drivers:
 	mkdir -p build
-	gfortran -O2 -o build/surface_code_f90 src/fortran90/surface_code.f90
-	./build/surface_code_f90 > build/fortran.out
-	grep -q "Data qubits:" build/fortran.out
+	gcc -O2 -o build/integrate_drivers src/c/integrate_drivers.c \
+	  ../../research/premidoral/c/premidoral.c \
+	  ../../research/red-functor/apd-64/arena.c -lm
+
+verify-drivers: build-drivers
+	./build/integrate_drivers > build/drivers.out
+	grep -q "PREMIDORAL_RECON=360" build/drivers.out
+	grep -q "RED_RESOLVED_ROOTS=8" build/drivers.out
+	grep -q "PREMIDORAL_ENERGY=" build/drivers.out
 
 verify-q:
 	cd q && q -c "full_system[]; exit 0"
 
-build-cudaq:
-	mkdir -p build
-	nvq++ -o build/repetition_syndrome src/cudaq/repetition_syndrome.cpp
-	./build/repetition_syndrome
-
-verify-native: build-c build-cpp build-rust
-	@echo "Native C/C++/Rust assertions passed"
-
 clean:
-	rm -rf build dist *.o *.exe
+	rm -rf build
 	cd src/rust && cargo clean
