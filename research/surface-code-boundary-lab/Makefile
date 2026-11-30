@@ -110,3 +110,23 @@ verify-pipeline:
 	@echo "LEAN: BLOCKED (lake/lean not installed)"
 	@echo "ADMISSION: BLOCKED (upstream verify.sh requires lake/emacs)"
 	@echo "PIPELINE_STATUS=BLOCKED"
+
+verify-consume: verify-drivers
+	mkdir -p build
+	gcc -O2 -Wall -Wextra -Werror -I vanishing-calculator-upstream/vanish-lisp/math \
+	  -o build/red_consume vanish/red_consume.c \
+	  vanishing-calculator-upstream/vanish-lisp/math/poly.c -lm
+	./build/red_consume build/drivers.out > build/consume.out
+	grep -q "ADJOINT_RESIDUAL_VANISHES=1" build/consume.out
+	grep -q "J1_CLEARED_VANISHES=1" build/consume.out
+	grep -q "PROJECTOR_RECON_OK=1" build/consume.out
+	grep -q "DENY" build/consume.out
+	grep -q "CONSUME_OK=1" build/consume.out
+	@echo "SCHEME: BLOCKED"
+	@echo "OPENMATH: BLOCKED"
+	@echo "XSLT: BLOCKED"
+	@echo "CERTIFICATE: BLOCKED"
+	@echo "ELF: BLOCKED"
+	@echo "VM: BLOCKED"
+	@echo "AMPL: BLOCKED"
+	@echo "LEAN: BLOCKED"
