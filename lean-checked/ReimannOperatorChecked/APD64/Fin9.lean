@@ -1,11 +1,12 @@
 import Mathlib
+import ReimannOperatorChecked.APD64.Token
 
 namespace APD64
 
 abbrev Token := Fin 9
 
-def tokenInv (x : Token) : Token :=
-  ⟨8 - x.val, by omega⟩
+-- Canonical tokenInv is defined in APD64.Token.
+-- This module reuses it; the prior local definition has been quarantined.
 
 def resolveToken (n : Nat) : Option Token :=
   if h : n < 9 then some ⟨n, h⟩ else none
@@ -40,20 +41,13 @@ theorem resolve_unique (n : Nat) (x y : Token)
     x = y := by
   exact Option.some.inj (hx.symm.trans hy)
 
+-- Reuse the canonical involution theorem
 theorem tokenInv_involutive (x : Token) :
-    tokenInv (tokenInv x) = x := by
-  apply Fin.ext
-  change 8 - (8 - x.val) = x.val
-  omega
+    tokenInv (tokenInv x) = x := token_involution x
 
-theorem tokenInv_injective : Function.Injective tokenInv := by
-  intro x y h
-  have h' := congrArg tokenInv h
-  simpa only [tokenInv_involutive] using h'
+theorem tokenInv_injective : Function.Injective tokenInv := token_injective
 
-theorem tokenInv_surjective : Function.Surjective tokenInv := by
-  intro y
-  exact ⟨tokenInv y, tokenInv_involutive y⟩
+theorem tokenInv_surjective : Function.Surjective tokenInv := token_surjective
 
 theorem tokenInv_fixed (x : Token) :
     tokenInv x = x ↔ x.val = 4 := by
