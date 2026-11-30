@@ -98,6 +98,61 @@ abbrev RedToken := Fin 9
     obligation; its construction is not attempted here. -/
 def TokenArray := { l : List ℕ // l.length = 1 ∧ (l.headD 0) < 9 }
 
+/-!
+## Concrete codec: `Codec RedToken TokenArray` (A1–A3)
+
+The token `k : Fin 9` encodes as the one-element list `[k.val]`;
+a valid token array decodes as its head, which is `< 9` by the
+subtype condition. Both inverse identities hold by construction.
+-/
+
+/-- Encode a token as the one-element list of its value. -/
+def tokenEncode (k : RedToken) : TokenArray :=
+  ⟨[k.val], by simp, k.isLt⟩
+
+/-- Decode a token array as its head (which is `< 9` by validity). -/
+def tokenDecode (a : TokenArray) : RedToken :=
+  ⟨a.val.headD 0, a.property.2⟩
+
+/-- `decode ∘ encode = id` on tokens: the head of `[k.val]` is `k.val`. -/
+theorem tokenDecode_encode (k : RedToken) : tokenDecode (tokenEncode k) = k := by
+  apply Fin.ext
+  rfl
+
+/-- `encode ∘ decode = id` on token arrays: a valid array has length 1,
+    so it is `[head]` and re-encoding its head recovers it. -/
+theorem tokenEncode_decode (a : TokenArray) : tokenEncode (tokenDecode a) = a := by
+  obtain ⟨l, hl, hlt⟩ := a
+  cases l with
+  | nil => simp at hl
+  | cons x xs =>
+    cases xs with
+    | nil => rfl
+    | cons y ys => simp at hl
+
+/-- The concrete RED token codec (A1, A2). -/
+def redTokenCodec : Codec RedToken TokenArray where
+  encode := tokenEncode
+  decode := tokenDecode
+  encode_decode := tokenEncode_decode
+  decode_encode := tokenDecode_encode
+
+/-- Functor identity law instantiated at the concrete codec (A3). -/
+theorem redToken_transport_id :
+    transport redTokenCodec redTokenCodec (id : RedToken → RedToken) =
+      (id : TokenArray → TokenArray) :=
+  transport_id redTokenCodec
+
+/-- Functor composition law instantiated at the concrete codec (A3). -/
+theorem redToken_transport_comp (f g : RedToken → RedToken) :
+    transport redTokenCodec redTokenCodec (g ∘ f) =
+      transport redTokenCodec redTokenCodec g ∘
+        transport redTokenCodec redTokenCodec f :=
+  transport_comp redTokenCodec redTokenCodec redTokenCodec f g
+
+#print axioms redToken_transport_id
+#print axioms redToken_transport_comp
+
 end RedReferenceFunctor
 end PrimeGas
 end ReimannOperatorChecked
