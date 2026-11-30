@@ -1,0 +1,11 @@
+# NumPy oracle reference vectors (float64)
+# Not a production artifact; evidence only
+v0,29.347340269379632
+g_prime,1.6321205588285577
+a,612699836780.282
+b,632120558.8285576
+omega0,19679943171.15062
+sigma_min_J,0.03212003984621261
+Z_beta1_finite,378.26969815109317
+weighted_residual_max,0.0
+projector_orthogonality_max,3.816421038192292e-18
