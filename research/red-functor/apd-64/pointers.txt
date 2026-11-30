@@ -1,0 +1,17 @@
+# APD-64 pointer table
+# COMMIT = 2eef1e5615ef752d8d4db2a683867362462e0689
+# BLOB   = 5da7eaa1e6a77412d5375f69dc0808af76139ee4
+# N      = 5384
+# P offsets (UTF-8 byte coordinates)
+792
+1398
+2177
+2350
+2732
+3140
+3378
+3560
+3751
+4031
+4271
+4986
