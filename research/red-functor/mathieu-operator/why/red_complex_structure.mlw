@@ -3,8 +3,9 @@ module RedComplexStructure
   use real.Real
   use int.Int
 
-  (* Normalized RED Jacobian at regular nonzero equilibrium *)
-  (* J^2 = -ω0^2 I, so J_norm = J/ω0 satisfies J_norm^2 = -I *)
+  (* Normalized RED complex structure.
+     Given a > 0, b > 0, set w = sqrt(a*b) > 0.
+     Then j12 = a/w, j21 = -b/w satisfies j12 * j21 = -1. *)
 
   type complex_structure = {
     j11 : real;
@@ -18,10 +19,27 @@ module RedComplexStructure
     j.j22 = 0.0 /\
     j.j12 *. j.j21 =. -1.0
 
-  lemma red_jacobian_normalized :
+  (* Positive normalization existence *)
+  lemma positive_normalization_exists :
     forall a b : real.
     a >. 0.0 /\ b >. 0.0 ->
-    let j = { j11 = 0.0; j12 = a; j21 = -. b; j22 = 0.0 } in
+    exists w : real. w >. 0.0 /\ w *. w =. a *. b
+
+  (* Corrected normalized complex structure *)
+  lemma red_jacobian_normalized :
+    forall a b w : real.
+    a >. 0.0 /\ b >. 0.0 /\ w >. 0.0 /\ w *. w =. a *. b ->
+    let j = { j11 = 0.0;
+              j12 = a /. w;
+              j21 = -. (b /. w);
+              j22 = 0.0 } in
     is_complex_structure j
+
+  (* Counterexample fixture: a=2, b=3 does not satisfy the original false claim *)
+  lemma counterexample_unnormalized :
+    let a = 2.0 in
+    let b = 3.0 in
+    a >. 0.0 /\ b >. 0.0 /\
+    not (a *. b =. 1.0)
 
 end
