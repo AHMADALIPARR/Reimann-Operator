@@ -29,3 +29,4 @@ import ReimannOperatorChecked.APD64.Grading
 import ReimannOperatorChecked.APD64.Fin9
 import ReimannOperatorChecked.APD64.Differentiability
 import ReimannOperatorChecked.APD64.SymbolicArray
+import ReimannOperatorChecked.APD64.Circuit
