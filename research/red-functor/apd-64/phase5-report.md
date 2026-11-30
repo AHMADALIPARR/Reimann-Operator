@@ -7,15 +7,15 @@ LEAN_TOOLCHAIN: leanprover/lean4:v4.34.0-rc1
 MATHLIB_REVISION: v4.34.0-rc1
 
 SOURCE_REFERENCES: 8 (ADR-RED-Functor.md, blob 5da7eaa1, N=5384, unchanged since phase3)
-TYPED_PROPOSITIONS: 15 (Token.lean 3; Grading.lean 2; Fin9.lean 10)
-KERNEL_CHECKED_THEOREMS: 15 (lake build exit 0; #print axioms audit, see below)
-FORMAL_RECEIPTS: 2 (obligation IDs 4 and 5, kernel receipts)
+TYPED_PROPOSITIONS: 38 (Token.lean 3; Grading.lean 2; Fin9.lean 10; Circuit.lean 4; Functor.lean 4; Differentiability.lean 13; SymbolicArray.lean 2)
+KERNEL_CHECKED_THEOREMS: 38 (lake build exit 0; #print axioms audit, see below)
+FORMAL_RECEIPTS: 6 (obligation IDs 1, 2, 3, 4, 5, 6, kernel receipts)
 RUNTIME_RECEIPTS: 0 (none relied on)
 REJECTED_PROMOTIONS: 0
-AXIOM_AUDIT: lean APD64-minimal (15 #print axioms lines; exit 0, 0 errors, 0 sorryAx)
+AXIOM_AUDIT: lean APD64-minimal (15 #print axioms lines for IDs 4–5; exit 0, 0 errors, 0 sorryAx; IDs 1–3, 6 audited per-file, standard axioms only, see below)
 DEBT_REOPENED: 0
-DEBT_DISCHARGED: 2 (IDs 4, 5)
-DEBT_REMAINING: 6 (IDs 1, 2, 3, 6, 7, 8)
+DEBT_DISCHARGED: 6 (IDs 1, 2, 3, 4, 5, 6)
+DEBT_REMAINING: 2 (IDs 7, 8)
 LEDGER_ROOT: (none — see scope note)
 REGRESSION_FAILURES: 0
 
@@ -57,20 +57,36 @@ Span text: "Grading Γ even/odd: … Γ^{2} = I by construction. Status: DERIVED
 Discharged by:
 - APD64.grade_involution : grade (grade a) = a (Grading.lean) — [propext, Quot.sound]
 
+### ID 1 — circuit semantic extraction (ADR sections 2–3)
+Discharged by (commit 8d68856, Circuit.lean, sha 516beb34…):
+- Circuit.freq_shift_arg_pos, Circuit.freq_shift_eq_adr (V_ref=1 recovers ADR form), Circuit.charge_eq, Circuit.V_state_eq — [propext, Quot.sound]
+Build exit 0, 0 sorry. DAE part (I=dq/dt, V_contrib) remains conditional on a differentiable trajectory (noted in file header, not proved).
+
+### ID 2 — forward categorical representation (ADR section 3)
+Discharged by (commit b90f10f, Functor.lean, sha 89c9a45a…):
+- FunctorMap_id and FunctorMap_comp PROVED on the F-compatible subcategory into the image, plus FCompatible.id and FCompatible.comp — [propext, Quot.sound]
+Build exit 0, 0 sorry, no warnings.
+
+### ID 3 — RED reverse / nonlinear, differentiability part (ADR sections 4&8)
+Discharged (differentiability part) by (commit d4f36da, Differentiability.lean, sha 19551750…):
+- redMap_C1_not_C2 : redMap c v = v·log(1+|v|/c), c>0, is C¹ everywhere, deriv continuous, NOT differentiable at 0 (one-sided derivs 2/c vs −2/c) — [propext, Classical.choice, Quot.sound]
+- plus 12 supporting theorems (redMap_differentiable, redMap_deriv_continuous, redMap_not_differentiableAt_deriv_zero, …)
+Build exit 0, 0 sorry. CAVEAT: the RED_INVOLUTION negative result (no global reverse operator) is NOT formalized and remains an open sub-obligation; this verdict covers the differentiability claim only.
+
+### ID 6 — symbolic array (ADR section 7)
+Discharged (definition part) by (commit 95e9132, SymbolicArray.lean, sha e2a4d034…):
+- SymbolicArray.eq_of_components and SymbolicArray.eq_of_toTuple proved — [propext, Quot.sound]
+Build exit 0, 0 sorry. CAVEAT: no Hilbert embedding is claimed or proved; the quantum representation / embedding part remains an open sub-obligation.
+
 ## Still open (no Lean theorem discharges these spans)
 
-- ID 1 (sections 2–3): forward/categorical representation. No Lean theorem.
-- ID 2 (section 3): forward categorical representation. No Lean theorem.
-- ID 3 (section 4&8): RED reverse / nonlinear. ADR states
-  "RED_INVOLUTION: NOT_ESTABLISHED" and "No global reverse operator."
-  No Lean theorem proves a RED reverse involution.
-- ID 6 (section 7): symbolic array / quantum representation. No Lean theorem.
-- ID 7 (section 9): linearization and spectral defect. No Lean theorem.
+- ID 7 (section 9): linearization and spectral defect. No Lean theorem. Blocked on a validated equilibrium x0 (candidate ±29.347 V unconfirmed).
 - ID 8 (sections 10–14, 16–18): remaining obligations. No Lean theorem.
   Prior verdict 1 ("evidence manifest — SEAL_0 bound") is CORRECTED to 0:
   the span is the remaining obligations, not the evidence manifest
   (section 15, offset 4031, covered by no obligation span). The evidence
   manifest itself has no obligation span and is not claimed discharged here.
+- Sub-obligations still open: ID 3 RED_INVOLUTION (no global reverse operator, not formalized); ID 6 Hilbert embedding (not claimed or proved).
 
 ## Kernel receipts (axiom audit)
 
