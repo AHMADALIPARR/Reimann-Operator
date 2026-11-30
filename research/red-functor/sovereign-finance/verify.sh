@@ -22,7 +22,7 @@ if grep -rnE '\b(sorry|admit|Admitted|Axiom)\b' coq lean haskell k --include='*.
 else echo "ok: no sorry/admit"; fi
 
 step "coq"
-for f in LedgerConservation DoubleEntry HolographicLedger Settlement RoundingBounds NoArbitrage; do
+for f in LedgerConservation DoubleEntry HolographicLedger Settlement RoundingBounds NoArbitrage CompoundInterest NetPresentValue BondPricing PutCallParity PortfolioVariance KellyCriterion; do
   coqc -Q coq SovereignFinance "coq/$f.v"
   echo "ok: coq/$f.v"
 done
