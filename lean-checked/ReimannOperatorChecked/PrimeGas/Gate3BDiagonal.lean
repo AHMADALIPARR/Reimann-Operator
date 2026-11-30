@@ -383,6 +383,236 @@ theorem diagOp_tendsto_diagOpFin {s : ℝ} (hs : 1 < s) :
     rw [norm_sub_rev]
     exact diagOp_sub_diagOpFin_norm_le s hs N
 
+/-! ## Section 6: Maximal-domain Hamiltonian -/
+
+/-- MAXIMAL_DOMAIN: the domain of H is the set of ψ with
+    ∑ E(n)² ‖ψ n‖² summable (i.e. E • ψ ∈ ℓ²). -/
+def HDomain : Submodule ℂ L2Nat where
+  carrier := {ψ | Summable fun n => (diagEnergy n) ^ 2 * ‖ψ n‖ ^ 2}
+  zero_mem' := by
+    simp
+  add_mem' := by
+    intro ψ φ hψ hφ
+    apply Summable.of_nonneg_of_le
+      (f := fun n => 2 * ((diagEnergy n) ^ 2 * ‖ψ n‖ ^ 2
+        + (diagEnergy n) ^ 2 * ‖φ n‖ ^ 2))
+    · intro n
+      positivity
+    · intro n
+      have hE : (0:ℝ) ≤ (diagEnergy n) ^ 2 := by positivity
+      have hadd : (ψ + φ) n = ψ n + φ n := by
+        rw [lp.coeFn_add, Pi.add_apply]
+      have hnorm : ‖(ψ + φ) n‖ ≤ ‖ψ n‖ + ‖φ n‖ := by
+        rw [hadd]
+        exact norm_add_le _ _
+      have hsq : ‖(ψ + φ) n‖ ^ 2 ≤ 2 * (‖ψ n‖ ^ 2 + ‖φ n‖ ^ 2) := by
+        have h1 : ‖(ψ + φ) n‖ ^ 2 ≤ (‖ψ n‖ + ‖φ n‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+        have h2 : (‖ψ n‖ + ‖φ n‖) ^ 2 ≤ 2 * (‖ψ n‖ ^ 2 + ‖φ n‖ ^ 2) := by
+          nlinarith [sq_nonneg (‖ψ n‖ - ‖φ n‖)]
+        exact le_trans h1 h2
+      calc (diagEnergy n) ^ 2 * ‖(ψ + φ) n‖ ^ 2
+          ≤ (diagEnergy n) ^ 2 * (2 * (‖ψ n‖ ^ 2 + ‖φ n‖ ^ 2)) :=
+            mul_le_mul_of_nonneg_left hsq hE
+        _ = 2 * ((diagEnergy n) ^ 2 * ‖ψ n‖ ^ 2
+            + (diagEnergy n) ^ 2 * ‖φ n‖ ^ 2) := by ring
+    · exact (hψ.add hφ).mul_left 2
+  smul_mem' := by
+    intro c ψ hψ
+    show Summable fun n => (diagEnergy n) ^ 2 * ‖(c • ψ) n‖ ^ 2
+    have h : (fun n => (diagEnergy n) ^ 2 * ‖(c • ψ) n‖ ^ 2)
+        = fun n => ‖c‖ ^ 2 * ((diagEnergy n) ^ 2 * ‖ψ n‖ ^ 2) := by
+      funext n
+      have h1 : (c • ψ) n = c * ψ n := by
+        rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+      rw [h1, norm_mul]
+      ring
+    rw [h]
+    exact hψ.mul_left _
+
+/-- The Hamiltonian as a linear map on its maximal domain. -/
+noncomputable def hamLinear : HDomain →ₗ[ℂ] L2Nat where
+  toFun ψ := ⟨fun n => (diagEnergy n : ℂ) * ψ.1 n, by
+    -- E • ψ ∈ ℓ² by definition of the domain.
+    apply memℓp_gen
+    show Summable fun n => ‖(diagEnergy n : ℂ) * ψ.1 n‖ ^ (2 : ℝ)
+    have h := ψ.2
+    -- h : Summable fun n => (diagEnergy n)^2 * ‖ψ.1 n‖^2
+    -- ‖(E:ℂ) * ψ n‖^2 = E^2 * ‖ψ n‖^2 (E ≥ 0).
+    have hpt : ∀ n, ‖(diagEnergy n : ℂ) * ψ.1 n‖ ^ (2 : ℝ)
+        = (diagEnergy n) ^ 2 * ‖ψ.1 n‖ ^ 2 := by
+      intro n
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (diagEnergy_nonneg n),
+        Real.mul_rpow (diagEnergy_nonneg n) (norm_nonneg _),
+        Real.rpow_two, Real.rpow_two]
+    simp_rw [hpt]
+    exact h⟩
+  map_add' ψ φ := by
+    apply Subtype.ext
+    funext n
+    show (diagEnergy n : ℂ) * (ψ.1 n + φ.1 n)
+        = (diagEnergy n : ℂ) * ψ.1 n + (diagEnergy n : ℂ) * φ.1 n
+    rw [mul_add]
+  map_smul' c ψ := by
+    apply Subtype.ext
+    funext n
+    show (diagEnergy n : ℂ) * (c * ψ.1 n) = c * ((diagEnergy n : ℂ) * ψ.1 n)
+    ring
+
+/-- HAMILTONIAN_SYMMETRY: inner (H psi) phi = inner psi (H phi) for psi, phi in the domain.
+    Both sides equal tsum n, E(n) * inner (psi n) (phi n) (E(n) real). -/
+theorem ham_symmetric (ψ φ : HDomain) :
+    inner ℂ (hamLinear ψ) φ.1 = inner ℂ ψ.1 (hamLinear φ) := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  apply tsum_congr
+  intro n
+  have hψ : (hamLinear ψ) n = (diagEnergy n : ℂ) * ψ.1 n := rfl
+  have hφ : (hamLinear φ) n = (diagEnergy n : ℂ) * φ.1 n := rfl
+  rw [hψ, hφ, ← smul_eq_mul, ← smul_eq_mul, inner_smul_left, inner_smul_right,
+    Complex.conj_ofReal]
+
+/-- HAMILTONIAN_POSITIVITY: inner (H psi) psi has nonneg real part. -/
+theorem ham_nonneg (ψ : HDomain) :
+    0 ≤ (inner ℂ (hamLinear ψ) ψ.1).re := by
+  rw [lp.inner_eq_tsum]
+  have hterm : ∀ n, inner ℂ ((hamLinear ψ) n) (ψ.1 n)
+      = ((diagEnergy n) * ‖ψ.1 n‖ ^ 2 : ℝ) := by
+    intro n
+    have h1 : (hamLinear ψ) n = (diagEnergy n : ℂ) * ψ.1 n := rfl
+    rw [h1]
+    -- General identity for a plain complex x (avoids the ψ.1 coercion in rw).
+    have key : ∀ (x : ℂ) (E : ℝ),
+        inner ℂ ((E : ℂ) * x) x = ((E * ‖x‖ ^ 2 : ℝ) : ℂ) := by
+      intro x E
+      rw [← smul_eq_mul, inner_smul_left, Complex.conj_ofReal,
+        inner_self_eq_norm_sq_to_K]
+      simp
+    exact key (ψ.1 n) (diagEnergy n)
+  simp_rw [hterm]
+  have hsum : Summable fun n => (diagEnergy n) * ‖ψ.1 n‖ ^ 2 := by
+    apply Summable.of_nonneg_of_le
+      (f := fun n => ‖ψ.1 n‖ ^ 2 + (diagEnergy n) ^ 2 * ‖ψ.1 n‖ ^ 2)
+    · intro n
+      exact mul_nonneg (diagEnergy_nonneg n) (by positivity)
+    · intro n
+      have hE : (diagEnergy n) ≤ 1 + (diagEnergy n) ^ 2 := by
+        nlinarith [sq_nonneg ((diagEnergy n) - 1), diagEnergy_nonneg n]
+      calc (diagEnergy n) * ‖ψ.1 n‖ ^ 2
+          ≤ (1 + (diagEnergy n) ^ 2) * ‖ψ.1 n‖ ^ 2 :=
+            mul_le_mul_of_nonneg_right hE (by positivity)
+        _ = ‖ψ.1 n‖ ^ 2 + (diagEnergy n) ^ 2 * ‖ψ.1 n‖ ^ 2 := by ring
+    · have h1 : Summable fun n => ‖ψ.1 n‖ ^ 2 := by
+        have h := L2Nat_summable_norm_sq ψ.1
+        simpa using h
+      exact h1.add ψ.2
+  have hsumC : Summable (fun i => ((diagEnergy i * ‖ψ.1 i‖ ^ 2 : ℝ) : ℂ)) :=
+    Complex.summable_ofReal.mpr hsum
+  rw [Complex.re_tsum hsumC]
+  simp only [Complex.ofReal_re]
+  apply tsum_nonneg
+  intro n
+  exact mul_nonneg (diagEnergy_nonneg n) (by positivity)
+
+/-- HAMILTONIAN_UNBOUNDEDNESS: H is not bounded; E(n) tends to infinity.
+    Suppose ‖Hψ‖ ≤ C‖ψ‖ for all ψ in the domain. Take the basis vector
+    e_n (1 at n, 0 elsewhere; in the domain by finite support).
+    Then ‖e_n‖ = 1 and ‖H e_n‖ = E(n), so E(n) ≤ C for all n —
+    contradicting diagEnergy_tendsto_atTop. -/
+theorem ham_unbounded : ¬ ∃ C : ℝ, ∀ ψ : HDomain, ‖hamLinear ψ‖ ≤ C * ‖ψ.1‖ := by
+  rintro ⟨C, hC⟩
+  obtain ⟨n, hn⟩ : ∃ n, max C 0 < diagEnergy n :=
+    (diagEnergy_tendsto_atTop.eventually_gt_atTop (max C 0)).exists
+  -- Basis vector e_n : 1 at n, 0 elsewhere.
+  let e : ℕ → ℂ := fun k => if k = n then 1 else 0
+  have he_n : e n = 1 := if_pos rfl
+  have he_k : ∀ k ≠ n, e k = 0 := fun k hkn => if_neg hkn
+  have he_mem : Memℓp e 2 := by
+    apply memℓp_gen
+    apply summable_of_hasFiniteSupport
+    apply Set.Finite.subset (Set.finite_singleton n)
+    intro k hk
+    simp only [Function.mem_support, ne_eq] at hk
+    by_contra hkn
+    rw [he_k k hkn] at hk
+    simp at hk
+  have he_dom : (⟨e, he_mem⟩ : L2Nat) ∈ HDomain := by
+    show Summable fun k => (diagEnergy k) ^ 2 * ‖e k‖ ^ 2
+    apply summable_of_hasFiniteSupport
+    apply Set.Finite.subset (Set.finite_singleton n)
+    intro k hk
+    simp only [Function.mem_support, ne_eq] at hk
+    by_contra hkn
+    rw [he_k k hkn] at hk
+    simp at hk
+  -- ‖e_n‖ = 1.
+  have hnorm_e : ‖(⟨e, he_mem⟩ : L2Nat)‖ = 1 := by
+    have h := lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num)
+      (⟨e, he_mem⟩ : L2Nat)
+    have htsum : ∑' k, ‖e k‖ ^ (2 : ℝ≥0∞).toReal = 1 := by
+      rw [tsum_eq_single n]
+      · rw [he_n]
+        simp
+      · intro k hkn
+        rw [he_k k hkn]
+        simp
+    rw [htsum] at h
+    -- h : ‖e_n‖ ^ (2:ℝ≥0∞).toReal = 1
+    have h2 : ‖(⟨e, he_mem⟩ : L2Nat)‖ ^ (2 : ℝ) = 1 := by
+      simpa using h
+    have h3 : ‖(⟨e, he_mem⟩ : L2Nat)‖ ^ 2 = 1 := by
+      rw [← Real.rpow_natCast]
+      exact h2
+    rcases sq_eq_one_iff.mp h3 with h4 | h4
+    · exact h4
+    · have hnn := norm_nonneg (⟨e, he_mem⟩ : L2Nat)
+      rw [h4] at hnn
+      norm_num at hnn
+  -- ‖H e_n‖ = E(n).
+  have hnorm_He : ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ = diagEnergy n := by
+    have h := lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num)
+      (hamLinear ⟨⟨e, he_mem⟩, he_dom⟩)
+    have htsum : ∑' k, ‖(hamLinear ⟨⟨e, he_mem⟩, he_dom⟩) k‖ ^ (2 : ℝ≥0∞).toReal
+        = (diagEnergy n) ^ 2 := by
+      rw [tsum_eq_single n]
+      · show ‖(diagEnergy n : ℂ) * e n‖ ^ (2 : ℝ≥0∞).toReal = (diagEnergy n) ^ 2
+        rw [he_n, mul_one, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (diagEnergy_nonneg n)]
+        simp
+      · intro k hkn
+        have h1 : (hamLinear ⟨⟨e, he_mem⟩, he_dom⟩) k = 0 := by
+          show (diagEnergy k : ℂ) * e k = 0
+          rw [he_k k hkn, mul_zero]
+        rw [h1]
+        simp
+    rw [htsum] at h
+    -- h : ‖H e_n‖ ^ (2:ℝ≥0∞).toReal = E(n)^2
+    have h2 : ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ ^ (2 : ℝ) = (diagEnergy n) ^ 2 := by
+      have h3 : ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ ^ (2 : ℝ)
+          = ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ ^ (2 : ℝ≥0∞).toReal := rfl
+      rw [h3, h]
+    have h4 : ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ ^ 2 = (diagEnergy n) ^ 2 := by
+      rw [← Real.rpow_natCast]
+      exact h2
+    -- both sides ≥ 0 and squares equal → equal
+    have hE : (0:ℝ) ≤ diagEnergy n := diagEnergy_nonneg n
+    have hnn := norm_nonneg (hamLinear ⟨⟨e, he_mem⟩, he_dom⟩)
+    exact (sq_eq_sq₀ hnn hE).mp h4
+  have hle := hC ⟨⟨e, he_mem⟩, he_dom⟩
+  -- hle : ‖hamLinear e_n‖ ≤ C * ‖e_n‖ (with the HDomain coercion on the RHS).
+  have h1 : ‖hamLinear ⟨⟨e, he_mem⟩, he_dom⟩‖ = diagEnergy n := hnorm_He
+  have h2 : ‖(⟨⟨e, he_mem⟩, he_dom⟩ : HDomain).1‖ = 1 := hnorm_e
+  have hC_le : C ≤ max C 0 := le_max_left C 0
+  -- Rewrite hle to the linear fact E(n) ≤ C, then contradict E(n) > max C 0 ≥ C.
+  rw [h1, h2, mul_one] at hle
+  linarith [hle, hn, hC_le]
+
+-- OPEN (registered, not proved here):
+--   DOMAIN_DENSITY: HDomain is dense in L2Nat (finite sequences are dense).
+--   HAMILTONIAN_CLOSEDNESS: H is closed (graph closed).
+--   HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001): H = H* on the maximal domain.
+-- These need unbounded-operator / adjoint machinery beyond this file.
+
 end Gate3B
 end PrimeGas
 end ReimannOperatorChecked
@@ -409,3 +639,6 @@ end ReimannOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagKernel_antitone
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_sub_diagOpFin_norm_le
 #print axioms ReimannOperatorChecked.PrimeGas.Gate3B.diagOp_tendsto_diagOpFin
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.ham_symmetric
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.ham_nonneg
+#print axioms ReimannOperatorChecked.PrimeGas.Gate3B.ham_unbounded
