@@ -19,7 +19,8 @@ theorem grade_add {n : Nat} {α : Type*} [AddGroup α] (a b : Fin n → α) :
   unfold grade
   by_cases h : k.val % 2 = 0
   · simp [h, Pi.add_apply]
-  · simp [h, Pi.add_apply, neg_add]
-    abel
+  · -- After simp: goal is typically -b k + -a k = -a k + -b k
+    simp [h, Pi.add_apply, neg_add]
+    exact add_comm (-b k) (-a k)
 
 end APD64
