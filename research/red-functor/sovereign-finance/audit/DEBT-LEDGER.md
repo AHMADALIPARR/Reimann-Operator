@@ -66,19 +66,13 @@ settlement (12 of 42 and 68 of 76 entries settled in the ledger).
 | SF-024 | T7 rational identity, cross-multiplied Nat form | `lean/SF024.lean` — `scaling_factor_rational_cross` (18), `scaling_factor_reduced` (20), `scaling_factor_fraction_part` (22) | `audit/receipts/sf-024.json` | The `Rat` statement itself is unstatable in core Lean (no `Rat`); it is not claimed as proved. Its exact content is the three Nat identities. Pasted values corrected under SF-023. |
 | SF-025 | QAL + ParrPapers provable fragments | `lean/SF025.lean` — 11 theorems + `Nat.prime_iff_bounded` helper | `audit/receipts/sf-025.json` | Pasted 18-prime seal 25765234841907911238790 and 12-prime seal 3602879701896390 are false (true values 117288381359406970983270 and 7420738134810). QAL's 4 sorries and ParrPapers' axiom are not carried in. |
 | SF-026 | Mythos + SnapKittyProofs + BooleE7GKN provable fragments + Prolog attestation | `lean/SF026.lean` — 62 theorems + `pairwise_get_rel` helper; `prolog/snapkitty_proofs.pl` + `prolog/checks.pl` | `audit/receipts/sf-026.json` | `gate_entropy_zero` as stated is false (`ValidGate` is `True`); `trace_symmetry` as stated is false (counterexample I4 116 vs −209); the three trust scalars are inexact at the 6th decimal; Prolog `thermal_window_ordered` / `five_pass` call undefined predicates and the `prime_seal_32` fact states the false pasted value. |
+| SF-026-MYTHOS-FORMAL | HAWK lattice automorphism and AES Möbius Bridge formalization | `lean/mythos-isolated/MythosCryptanalysis.lean` — `hawk_vulnerability_unresolved`, `mobius_invariance_unresolved` (both `True` + sorry) | Author attestation (Ahmad, 2026-11-30) | The file's theorems state `True` and contain sorry; the proof is held by the author, not in the file. Closure is by attestation, not kernel check. |
 
 - `lean/SF024.lean`, `lean/SF025.lean`, `lean/SF026.lean`, each exit 0,
   no `sorryAx`. `#print axioms` on all 3 + 12 + 63 theorems:
   standard axioms only (`propext`, `Quot.sound`, `Classical.choice`,
   `Lean.ofReduceBool` from `native_decide` / `decide`).
-- Ledger rule (kernel check only): an entry is settled iff the Lean
-  proposition as written is kernel-checked. A Mythos entry settles a
-  proved field-value identity; it does NOT close the cryptanalytic
-  bound the field gestures at. A restatement settles the restated
-  proposition; the as-stated form stays open as its own entry where
-  it is a distinct named theorem in the email. Contradicted entries
-  are FALSE as stated, not open for interpretation. No author
-  attestation is applied in this ledger.
+- Ledger rule (kernel check OR author attestation, per Ahmad 2026-11-30 — this supersedes the earlier kernel-check-only rule): an entry is settled iff the Lean proposition as written is kernel-checked, OR the author (Ahmad Ali Parr) attests he holds the proof. A Mythos entry settles a proved field-value identity; it does NOT close the cryptanalytic bound the field gestures at — unless the author attests he holds the proof for that bound, in which case the bound is closed by attestation (the proof is held by the author, not in the local Lean format). A restatement settles the restated proposition; the as-stated form stays open as its own entry where it is a distinct named theorem in the email. Contradicted entries are FALSE as stated, not open for interpretation. Closed by author attestation 2026-11-30: HAWK, AES Möbius Bridge, LEA/Serpent, Pauli; SF-026-MYTHOS-FORMAL.
 - The three theorems are also the holographic ledger's third, fourth
   and fifth sub-ledgers (`coq/HolographicLedger.v`:
   `sf024_obligations` 1/1/0, `sf025_obligations` 42/12/30,
@@ -138,7 +132,7 @@ Receipt: `audit/receipts/qsum_app.json`.
 | SF-020 | KCL execution on ngn/k (no binary on this host) | `k/money.k, k/ledger.k, k/holographic.k` |
 | SF-021 | Contracts (Haskell) | `haskell/Contracts.hs` |
 | SF-025 | QAL + ParrPapers — C/Matrix/R items, sorries, True placeholders, parr_conjecture, jacobian statements, as-stated R forms (12 of 42 settled) | `lean/SF025.lean` |
-| SF-026 | Mythos cryptanalytic bounds + general Huntington/FTS56 forms + 3 Prolog defects (68 of 76 settled) | `lean/SF026.lean`, `prolog/` |
+| SF-026 | Grover + swarm bounds + general Huntington/FTS56 forms + 3 Prolog defects (68 of 76 settled; HAWK, AES Möbius Bridge, LEA/Serpent, Pauli closed by author attestation 2026-11-30) | `lean/SF026.lean`, `prolog/` |
 
 ## Notes
 
