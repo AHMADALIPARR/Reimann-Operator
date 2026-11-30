@@ -32,3 +32,12 @@ smt:
 
 clean:
 	rm -f coq/*.vo coq/*.vos coq/*.vok coq/*.glob coq/.??*.aux
+
+sf026-ops:
+	mkdir -p build
+	gcc -O2 -Wall -Wextra -Werror -o build/sf026_ops c/sf026_ops.c
+	./build/sf026_ops > build/sf026_ops.out
+	grep -q "QRA_DETERMINISTIC=1" build/sf026_ops.out
+	grep -q "BOOL_IDEMPOTENT=1" build/sf026_ops.out
+	grep -q "BOOL_ABSORPTION=1" build/sf026_ops.out
+	grep -q "SF026_OPS_OK=1" build/sf026_ops.out
