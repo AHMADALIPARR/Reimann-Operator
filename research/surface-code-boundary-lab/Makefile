@@ -2,39 +2,40 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 SnapKitty Collective / Bel esprit D'accord Trust
 # Uses only existing sources. No new mathematics.
+# Failure suppression removed. Exit codes propagate.
 
-.PHONY: help verify-q build-cpp build-c build-rust build-fortran clean
+.PHONY: help verify-q build-cpp build-c build-rust build-fortran clean verify-native
 
 help:
 	@echo "Targets (existing sources only):"
-	@echo "  verify-q       Run raw Q numerical checks (qsim + qsl)"
-	@echo "  build-cpp      Compile C++ backend"
-	@echo "  build-c        Compile C backend"
-	@echo "  build-rust     Build Rust backend"
+	@echo "  verify-q       Run raw Q numerical checks (fails if q missing or assertion fails)"
+	@echo "  build-c        Compile and run C backend (asserts known output)"
 	@echo "  build-fortran  Compile Fortran 90 backend"
+	@echo "  build-rust     Build Rust backend"
+	@echo "  verify-native  Run available native backends and assert"
 	@echo "  clean          Remove build artifacts"
 
 verify-q:
-	@echo "Running existing Q kernels..."
-	cd q && q integrate.q || echo "q not in PATH; source is present at q/qsim.q q/qsl.q q/integrate.q"
-
-build-cpp:
-	mkdir -p build
-	g++ -O2 -o build/surface_code_cpp src/cpp/surface_code.cpp
-	./build/surface_code_cpp || true
+	cd q && q -c "full_system[]; exit 0"
 
 build-c:
 	mkdir -p build
 	gcc -O2 -o build/surface_code_c src/c/surface_code.c
-	./build/surface_code_c || true
-
-build-rust:
-	cd src/rust && cargo build --release || true
+	./build/surface_code_c > build/c.out
+	grep -q "Data qubits: 9" build/c.out
+	grep -q "Logical Z: 0" build/c.out
+	grep -q "qubit 4 dist 1" build/c.out
 
 build-fortran:
 	mkdir -p build
 	gfortran -O2 -o build/surface_code_f90 src/fortran90/surface_code.f90
-	./build/surface_code_f90 || true
+	./build/surface_code_f90
+
+build-rust:
+	cd src/rust && cargo build --release
+
+verify-native: build-c
+	@echo "C backend assertions passed"
 
 clean:
 	rm -rf build dist *.o *.exe

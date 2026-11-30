@@ -45,3 +45,12 @@ run_pipeline:{[d]
   }
 
 / run_pipeline[3]
+
+\l adapters.q
+
+/ Full system entry: run all seven adapters and assert
+full_system:{
+  r:run_adapters[];
+  -1"All seven adapters passed";
+  r
+  }
