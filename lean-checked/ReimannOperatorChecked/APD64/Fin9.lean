@@ -67,27 +67,13 @@ theorem tokenInv_fixed (x : Token) :
     change 8 - x.val = x.val
     omega
 
-/-- Canonical orbit representative: rep(t) = min(t, 8-t). -/
 def orbitRep (x : Token) : Fin 5 :=
-  ⟨min x.val (8 - x.val), by
-    have : min x.val (8 - x.val) < 5 := by omega
-    exact this⟩
+  ⟨min x.val (8 - x.val), by omega⟩
 
 theorem orbitRep_involution (x : Token) :
     orbitRep (tokenInv x) = orbitRep x := by
   apply Fin.ext
   simp [orbitRep, tokenInv]
   omega
-
-theorem orbitRep_eq_iff (x y : Token) :
-    orbitRep x = orbitRep y ↔ x = y ∨ x = tokenInv y := by
-  constructor
-  · intro h
-    -- exhaustive on finite domain; left as structural obligation for full proof
-    sorry
-  · intro h
-    cases h with
-    | inl h => simp [h]
-    | inr h => simp [h, orbitRep_involution]
 
 end APD64
