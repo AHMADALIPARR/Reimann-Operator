@@ -1,0 +1,67 @@
+{
+  "artifact": {
+    "commit": "2eef1e5615ef752d8d4db2a683867362462e0689",
+    "blob": "5da7eaa1e6a77412d5375f69dc0808af76139ee4",
+    "N": 5384
+  },
+  "rejected_transactions": [
+    {
+      "obligation_id": 3,
+      "source": {"offset": 2350, "length": 382},
+      "reason": "WRONG_SOURCE_SPAN",
+      "prior_verdict": 1,
+      "status": "reopened"
+    }
+  ],
+  "obligations": [
+    {
+      "obligation_id": 1,
+      "source": {"offset": 1398, "length": 779},
+      "verdict": 0
+    },
+    {
+      "obligation_id": 2,
+      "source": {"offset": 2177, "length": 173},
+      "verdict": 0
+    },
+    {
+      "obligation_id": 3,
+      "source": {"offset": 2350, "length": 382},
+      "verdict": 0,
+      "note": "reopened — was incorrectly bound to token involution"
+    },
+    {
+      "obligation_id": 4,
+      "source": {"offset": 2732, "length": 408},
+      "verdict": 5,
+      "proposition": "ι : Fin 9 → Fin 9, ι(x)=8-x; G0-G2",
+      "receipt_tier": 4,
+      "note": "finite exhaustive arithmetic; BQN equivalence separate"
+    },
+    {
+      "obligation_id": 5,
+      "source": {"offset": 3140, "length": 238},
+      "verdict": 0
+    },
+    {
+      "obligation_id": 6,
+      "source": {"offset": 3378, "length": 182},
+      "verdict": 0
+    },
+    {
+      "obligation_id": 7,
+      "source": {"offset": 3560, "length": 191},
+      "verdict": 0
+    },
+    {
+      "obligation_id": 8,
+      "source": {"offset": 3751, "length": 280},
+      "verdict": 1
+    }
+  ],
+  "debt": {
+    "reopened": 1,
+    "discharged": 1,
+    "final": 7
+  }
+}
