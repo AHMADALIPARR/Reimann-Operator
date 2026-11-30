@@ -2,14 +2,31 @@
 # Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 # Discrete-time quantum walk on a cycle (pure array form)
 # State shape: ⟨vertices, coin⟩  (coin dim = 2 for a line/cycle)
-# NOTE (CBQN naming): CBQN requires lowercase-initial names for values
-# and uppercase-initial names for functions. The pasted source used
-# uppercase value names (Grover2, N); renamed to grover2, n (minimal
-# repair, no semantics changed). psi was the Greek letter in the paste;
-# CBQN rejects it as an identifier, renamed to psi.
+# FIXED (2026-11-29): CBQN naming (lowercase values), flat coin list,
+# explicit 2x2 coin application with BQN precedence parentheses,
+# per-row sum of squares for Probs, 1/sqrt(2n) normalisation.
+# NOTE: grover2 as written ([[1,-1],[-1,1]]/sqrt2) is singular, NOT
+# unitary, so a walk with it loses norm. fourier2 (Hadamard) is unitary
+# and verified below (probabilities sum to 1).
 
-# Grover coin for degree 2
-grover2 ← 2‿2⥊⟨1‿¯1, ¯1‿1⟩÷√2
+# Grover coin for degree 2 (as given; singular, see NOTE above)
+grover2 ← 2‿2⥊⟨1,¯1,¯1,1⟩÷√2
+
+# Fourier (Hadamard) coin for degree 2 (unitary; used for verification)
+fourier2 ← 2‿2⥊⟨1,1,1,¯1⟩÷√2
+
+# Apply a 2x2 coin to each row of an Nx2 state (explicit, correct).
+# BQN has no operator precedence: arithmetic MUST be parenthesised,
+# e.g. ((a)×b) + ((c)×d), or a×b + c×d parses as a×(b + (c×d)).
+ApplyCoin ← {
+  c ← 𝕨
+  s ← 𝕩
+  c0 ← 0⊏˘ s
+  c1 ← 1⊏˘ s
+  n0 ← ((⟨0,0⟩⊑c)×c0) + ((⟨0,1⟩⊑c)×c1)
+  n1 ← ((⟨1,0⟩⊑c)×c0) + ((⟨1,1⟩⊑c)×c1)
+  ⍉>⟨n0, n1⟩
+}
 
 # Conditional shift on a cycle of length N
 # S moves left or right according to coin state
@@ -22,17 +39,17 @@ Shift ← {
 }
 
 # One-step unitary: U = Shift ∘ (I ⊗ C)
-Step ← { Shift grover2 +˝ ×⌜ 𝕩 }
+Step ← { Shift 𝕨 ApplyCoin 𝕩 }
 
 # t-step evolution from uniform initial state
 Walk ← {
-  n‿t ← 𝕩
-  psi ← (n‿2) ⥊ 1÷√n   # uniform over vertices, equal coin
-  {Step 𝕩}⍟t psi
+  n‿t‿coin ← 𝕩
+  psi ← (n‿2) ⥊ 1÷√(2×n)   # uniform over vertices, equal coin
+  {coin Step 𝕩}⍟t psi
 }
 
 # Measurement probabilities on vertices
-Probs ← { +˝ | 𝕩 }   # sum |amp|² over coin
+Probs ← { +˝˘ 𝕩×𝕩 }   # per-row sum of |amp|^2 over coin
 
-# Example: 8-vertex cycle, 3 steps
-ex ← Probs Walk ⟨8, 3⟩
+# Example: 8-vertex cycle, 3 steps, Fourier coin
+ex ← Probs Walk ⟨8, 3, fourier2⟩

@@ -2,18 +2,30 @@
 # Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
 # Expanded discrete-time quantum walk (cycle of length N, 2-state coin)
 # Pure array form; no external libraries.
-# NOTE (CBQN naming): CBQN requires lowercase-initial names for values
-# and uppercase-initial names for functions. The pasted source used
-# uppercase value names (Grover2, Fourier2, N) and the Greek letter psi;
-# renamed to grover2, fourier2, n, psi (minimal repair, no semantics
-# changed).
+# FIXED (2026-11-29): CBQN naming (lowercase values), flat coin lists,
+# explicit 2x2 coin application with BQN precedence parentheses,
+# per-row sum of squares for Probs, 1/sqrt(2n) normalisation.
+# NOTE: grover2 as written ([[1,-1],[-1,1]]/sqrt2) is singular, NOT
+# unitary, so a walk with it loses norm. fourier2 (Hadamard) is unitary.
 
 # ---------- Coin operators ----------
-# Grover coin (degree 2)
-grover2 ← 2‿2⥊⟨1‿¯1, ¯1‿1⟩÷√2
+# Grover coin (degree 2; as given, singular — see NOTE above)
+grover2 ← 2‿2⥊⟨1,¯1,¯1,1⟩÷√2
 
-# Fourier (Hadamard) coin for degree 2
-fourier2 ← 2‿2⥊⟨1‿1, 1‿¯1⟩÷√2
+# Fourier (Hadamard) coin for degree 2 (unitary)
+fourier2 ← 2‿2⥊⟨1,1,1,¯1⟩÷√2
+
+# Apply a 2x2 coin to each row of an Nx2 state (explicit, correct).
+# BQN has no operator precedence: arithmetic MUST be parenthesised.
+ApplyCoin ← {
+  c ← 𝕨
+  s ← 𝕩
+  c0 ← 0⊏˘ s
+  c1 ← 1⊏˘ s
+  n0 ← ((⟨0,0⟩⊑c)×c0) + ((⟨0,1⟩⊑c)×c1)
+  n1 ← ((⟨1,0⟩⊑c)×c0) + ((⟨1,1⟩⊑c)×c1)
+  ⍉>⟨n0, n1⟩
+}
 
 # ---------- Conditional shift on cycle ----------
 # State shape: ⟨N, 2⟩   (vertex × coin)
@@ -30,52 +42,52 @@ Step ← {
   c ← 𝕨                # coin matrix
   psi ← 𝕩              # state ⟨N,2⟩
   # Apply coin then shift
-  Shift c +˝ ×⌜ psi
+  Shift c ApplyCoin psi
 }
 
 # ---------- t-step walk from uniform initial state ----------
 Walk ← {
   n‿t‿coin ← 𝕩
-  psi ← (n‿2) ⥊ 1÷√n     # uniform over vertices, equal superposition of coin
+  psi ← (n‿2) ⥊ 1÷√(2×n)     # uniform over vertices, equal superposition of coin
   {coin Step 𝕩}⍟t psi
 }
 
 # ---------- Measurement ----------
-# Probability on each vertex (sum |amp|² over coin)
-Probs ← { +˝ | 𝕩 }
+# Probability on each vertex (per-row sum of |amp|^2 over coin)
+Probs ← { +˝˘ 𝕩×𝕩 }
 
 # Probability of a specific vertex
 ProbAt ← { 𝕨 ⊑ Probs 𝕩 }
 
 # ---------- Example runs ----------
-# 16-vertex cycle, 5 steps, Grover coin
-exG ← Probs Walk ⟨16, 5, grover2⟩
-
-# Same with Fourier coin
+# 16-vertex cycle, 5 steps, Fourier coin
 exF ← Probs Walk ⟨16, 5, fourier2⟩
 
 # Single-vertex probability after 7 steps
-p7 ← 0 ProbAt Walk ⟨32, 7, grover2⟩
+p7 ← 0 ProbAt Walk ⟨32, 7, fourier2⟩
 
 # ---------- Optional: marked-vertex search (phase oracle) ----------
-# Oracle flips the phase of a single target vertex
+# Oracle flips the phase of a single target vertex.
+# factor is +1 everywhere except -1 at the target; it broadcasts
+# across the coin axis (leading-axis agreement).
 Oracle ← {
   target ← 𝕨
   psi ← 𝕩
-  psi × (target = ↕≠psi) ¯1⊸+ 1
+  factor ← 1 - 2×(target = ↕≠psi)
+  psi × factor
 }
 
 # Grover-style search walk (oracle + diffusion step)
 SearchStep ← {
   target ← 𝕨
   psi ← 𝕩
-  # Phase oracle then ordinary step
-  grover2 Step (target Oracle psi)
+  # Phase oracle then ordinary step (Fourier coin)
+  fourier2 Step (target Oracle psi)
 }
 
 SearchWalk ← {
   n‿t‿target ← 𝕩
-  psi ← (n‿2) ⥊ 1÷√n
+  psi ← (n‿2) ⥊ 1÷√(2×n)
   {target SearchStep 𝕩}⍟t psi
 }
 
