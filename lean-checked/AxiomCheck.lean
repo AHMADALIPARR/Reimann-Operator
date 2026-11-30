@@ -151,3 +151,14 @@ open RiemannDiracOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.sub_real_smul_self_adjoint
 #print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.norm_identity
 #print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.bounded_below_of_nonreal
+
+-- v1.1.0 proof-debt closure: Gate 8 resolvent chain (complete).
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.injective_of_nonreal
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.antilipschitz_of_nonreal
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.closed_range_of_nonreal
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.adjoint_self_adjoint
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.adjoint_sub_smul
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.range_orthogonal_eq_bot
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.surjective_of_nonreal
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.bijective_of_nonreal
+#print axioms ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow.nonreal_bijective
