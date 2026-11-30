@@ -32,6 +32,12 @@ model must exist as a separately identified derivative artifact.
 | `manifests/` | Sealed evidence manifests (SEAL chain). |
 | `counterexamples/` | Negative controls and refuted claims. |
 
+## Top-level documents
+
+- `RED-EQUILIBRIUM-INVESTIGATION.md` — equilibria of the validated
+  governing equations: (0, 0) is nonregular (singular, excluded by
+  design); (±29.347340269379632 V, 0) are regular centers.
+
 ## operators/ — the pseudospectral abscissa suite
 
 Three mirrors of the same operator suite, for the linearised zeta-unfold

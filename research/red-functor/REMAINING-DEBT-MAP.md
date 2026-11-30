@@ -197,14 +197,22 @@ ambiguous. Do not treat them as items to close, and do not re-open
 them as questions. (Epistemic rule, 2026-11-29: what is contradicted
 stays contradicted; assumptions are not proofs.)
 
-- **Prime-seal values — FALSE.** The four claimed prime-seal values
-  are false:
-  - `7420738134810`
-  - `117288381359406970983270`
-  - `2305567963945518424753102147331756070`
-  - `525896479052627740771371797072411912900610967452630`
-  Recorded here as CONTRADICTED. They do not appear in this map's
-  open items, and they must not be reintroduced as pending.
+- **Prime-seal values — CORRECTED 2026-11-30.** The four values
+  previously listed here (`7420738134810`,
+  `117288381359406970983270`,
+  `2305567963945518424753102147331756070`,
+  `525896479052627740771371797072411912900610967452630`) are TRUE:
+  they are the correct products of the first 12, 18, 25, and 32
+  primes (verified by exact arithmetic; proved in `lean/SF025.lean`,
+  `lean/HKDSL.lean`, `lean/SF026.lean`). They are removed from this
+  list. What is FALSE, and stays CONTRADICTED here, are the PASTED
+  values they replace:
+  - `3602879701896390` (pasted in `hkdsl/ParrPapers.lean:214`)
+  - `25765234841907911238790` (pasted in `hkdsl/QAL.lean:355`)
+  - `6170769903263737367820073580` (pasted in the email)
+  - `2195823589215267512839366265062130` (pasted in
+    `hkdsl/SnapKittyProofs.lean:209,222` and
+    `prolog/snapkitty_proofs.pl:184,195`)
 - **scaling_factor_alt — FALSE.** `1024*97+512 = 99840 ≠ 100000`.
   The claimed value 100000 is contradicted by exact arithmetic
   (1024·97 = 99328; 99328 + 512 = 99840). Recorded here as
