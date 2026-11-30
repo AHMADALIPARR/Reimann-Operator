@@ -3,18 +3,19 @@
 Source of truth for statuses: `audit/proof-debt.jsonl`.
 Toolchain for every Coq verification below: Coq 8.18.0 (OCaml 4.14.1),
 `coqc -Q coq SovereignFinance coq/<File>.v` from the clone root.
-Hashes are `php -r 'echo hash_file("sha256", "<path>"), PHP_EOL;'`.
+Hashes are `sha256sum <path>` (php is not installed on this host).
 
 ## Count
 
 - Initial open: 15 (SF-004, SF-006, SF-009–SF-021)
 - Closed by Workstream B (2026-11-29): 8 (SF-004, SF-006, SF-009–SF-014)
-- Open now: 10 (SF-015–SF-021, SF-024–SF-026)
-- Closed total: 16 of 26
+- Closed by SF-024 (2026-11-29): 1 (SF-024, T7 rational)
+- Open now: 9 (SF-015–SF-021, SF-025, SF-026)
+- Closed total: 17 of 26
 
-The SF-015–SF-021 set is unchanged at 7. The three new open items
-(SF-024–SF-026) register the remainder of Ahmad's HK-DSL email that
-could not be integrated as core Lean.
+The SF-015–SF-021 set is unchanged at 7. SF-024 closed with the
+T7 rational identity; SF-025 and SF-026 stay open with partial
+settlement (12 of 42 and 68 of 76 entries settled in the ledger).
 
 ## Closed by Workstream B
 
@@ -58,6 +59,37 @@ could not be integrated as core Lean.
   `hkdsl_seed_outstanding`, 17/17/0, closed under the global context).
   The Reimann seed (13/6/7) is untouched.
 
+## SF-024–SF-026 (2026-11-29)
+
+| SF | Obligation | File + theorem | Receipt | Negative test |
+|----|------------|----------------|---------|---------------|
+| SF-024 | T7 rational identity, cross-multiplied Nat form | `lean/SF024.lean` — `scaling_factor_rational_cross` (18), `scaling_factor_reduced` (20), `scaling_factor_fraction_part` (22) | `audit/receipts/sf-024.json` | The `Rat` statement itself is unstatable in core Lean (no `Rat`); it is not claimed as proved. Its exact content is the three Nat identities. Pasted values corrected under SF-023. |
+| SF-025 | QAL + ParrPapers provable fragments | `lean/SF025.lean` — 11 theorems + `Nat.prime_iff_bounded` helper | `audit/receipts/sf-025.json` | Pasted 18-prime seal 25765234841907911238790 and 12-prime seal 3602879701896390 are false (true values 117288381359406970983270 and 7420738134810). QAL's 4 sorries and ParrPapers' axiom are not carried in. |
+| SF-026 | Mythos + SnapKittyProofs + BooleE7GKN provable fragments + Prolog attestation | `lean/SF026.lean` — 62 theorems + `pairwise_get_rel` helper; `prolog/snapkitty_proofs.pl` + `prolog/checks.pl` | `audit/receipts/sf-026.json` | `gate_entropy_zero` as stated is false (`ValidGate` is `True`); `trace_symmetry` as stated is false (counterexample I4 116 vs −209); the three trust scalars are inexact at the 6th decimal; Prolog `thermal_window_ordered` / `five_pass` call undefined predicates and the `prime_seal_32` fact states the false pasted value. |
+
+- `lean/SF024.lean`, `lean/SF025.lean`, `lean/SF026.lean`, each exit 0,
+  no `sorryAx`. `#print axioms` on all 3 + 12 + 63 theorems:
+  standard axioms only (`propext`, `Quot.sound`, `Classical.choice`,
+  `Lean.ofReduceBool` from `native_decide` / `decide`).
+- Ledger rule (kernel check only): an entry is settled iff the Lean
+  proposition as written is kernel-checked. A Mythos entry settles a
+  proved field-value identity; it does NOT close the cryptanalytic
+  bound the field gestures at. A restatement settles the restated
+  proposition; the as-stated form stays open as its own entry where
+  it is a distinct named theorem in the email. Contradicted entries
+  are FALSE as stated, not open for interpretation. No author
+  attestation is applied in this ledger.
+- The three theorems are also the holographic ledger's third, fourth
+  and fifth sub-ledgers (`coq/HolographicLedger.v`:
+  `sf024_obligations` 1/1/0, `sf025_obligations` 42/12/30,
+  `sf026_obligations` 76/68/8, closed under the global context).
+  The Reimann seed (13/6/7) and the HK-DSL sub-ledger (17/17/0) are
+  untouched.
+- Haskell operators mirror the proved statements
+  (`haskell/SFOperators.hs`: six prime seals, QRA route, FTS56 I4,
+  Grover, five-pass, worm, receipts); `haskell/Check.hs` runs them.
+  Prolog checks: 28 PASS, 3 KNOWN-BROKEN, 0 FAIL.
+
 ## Helper: qsum_app (already registered)
 
 `qsum_app` was proved earlier in `coq/DoubleEntry.v` (line 15, induction + ring)
@@ -78,9 +110,8 @@ Receipt: `audit/receipts/qsum_app.json`.
 | SF-019 | Risk measures | `lean/RiskMeasures.lean` |
 | SF-020 | KCL execution on ngn/k (no binary on this host) | `k/money.k, k/ledger.k, k/holographic.k` |
 | SF-021 | Contracts (Haskell) | `haskell/Contracts.hs` |
-| SF-024 | T7 rational identity — unstatable in core Lean (no `Rat`) | `lean/HKDSL.lean` (excluded; see header note) |
-| SF-025 | QAL + ParrPapers — Mathlib-dependent, contain `sorry` | (email: `namespace QAL`, `namespace ParrPapers`) |
-| SF-026 | Mythos + SnapKittyProofs + BooleE7GKN + Prolog — not yet integrated | (email: `namespace Mythos`, `namespace SnapKittyProofs`, `namespace BooleE7GKN`; Prolog tail) |
+| SF-025 | QAL + ParrPapers — C/Matrix/R items, sorries, True placeholders, parr_conjecture, jacobian statements, as-stated R forms (12 of 42 settled) | `lean/SF025.lean` |
+| SF-026 | Mythos cryptanalytic bounds + general Huntington/FTS56 forms + 3 Prolog defects (68 of 76 settled) | `lean/SF026.lean`, `prolog/` |
 
 ## Notes
 

@@ -3,7 +3,7 @@
 
 .PHONY: verify coq lean haskell smt clean
 
-verify: coq lean haskell smt
+verify: coq lean haskell prolog smt
 
 coq:
 	coqc -Q coq SovereignFinance coq/LedgerConservation.v
@@ -16,9 +16,15 @@ coq:
 lean:
 	lean lean/Transfer.lean
 	lean lean/HKDSL.lean
+	lean lean/SF024.lean
+	lean lean/SF025.lean
+	lean lean/SF026.lean
 
 haskell:
 	cd haskell && runghc Check.hs
+
+prolog:
+	cd prolog && swipl -s checks.pl -g run_checks -t halt
 
 smt:
 	z3 smt/Solvency.smt2

@@ -19,6 +19,9 @@ https://github.com/AHMADALIPARR/sovereign-finance
    convex portfolios, risk measures. (Open proof debt, last.)
 4. HK-DSL: Ahmad's handwritten mathematics (T1–T8, validity, NAND
    kernel), core Lean only, closed. See HK-DSL below.
+5. SF-024–SF-026: the remainder of the HK-DSL email (QAL, ParrPapers,
+   Mythos, SnapKittyProofs, BooleE7GKN, Prolog attestation), core Lean
+   only for the provable fragments. See SF-024–SF-026 below.
 
 ## Representations
 
@@ -39,15 +42,25 @@ Money is exact rational arithmetic (Q), never float.
   ledger: any sub-ledger of balanced transactions sums to zero,
   settled + outstanding = opened, seeded with the Reimann-Operator
   obligations (13 opened, 6 settled, 7 outstanding) plus an HK-DSL
-  sub-ledger (17 opened, 17 settled, 0 outstanding).
+  sub-ledger (17 opened, 17 settled, 0 outstanding) plus SF-024
+  (1/1/0), SF-025 (42/12/30) and SF-026 (76/68/8) sub-ledgers.
 - `lean/` — `Transfer.lean` proves transfer over `Int` with core Lean
   only (no Mathlib). `HKDSL.lean` is Ahmad's handwritten HK-DSL
   mathematics (T1–T8, validity, NAND kernel), also core Lean only:
-  17 theorems + 1 helper, `lean` exit 0, no `sorryAx`. The stochastic
+  17 theorems + 1 helper, `lean` exit 0, no `sorryAx`. `SF024.lean`
+  (T7 rational, cross-multiplied Nat form), `SF025.lean` (QAL +
+  ParrPapers provable fragments) and `SF026.lean` (Mythos +
+  SnapKittyProofs + BooleE7GKN provable fragments) are also core Lean
+  only, exit 0, no `sorryAx`. The stochastic
   Lean files are open.
 - `haskell/` — `Currency.hs`, `Ledger.hs`, `Settlement.hs` are the
   executable `Rational` mirror; `HoloLedger.hs` is the holographic
-  ledger mirror; `Check.hs` runs the checks.
+  ledger mirror; `SFOperators.hs` is the HK-DSL computational
+  operator module (prime seals, QRA route, FTS56 I4 over `Integer`,
+  Grover, five-pass, worm, receipts); `Check.hs` runs the checks.
+- `prolog/` — `snapkitty_proofs.pl` is the email's Prolog attestation
+  verbatim (its two broken rules and false seal fact documented, not
+  repaired); `checks.pl` runs 28 checks (3 known-broken, 0 fail).
 - `smt/` — Z3 constraint checks (`QF_LRA` / `QF_NRA`). A Z3 unsat is a
   constraint-consistency check, not a formal proof; the proofs are Coq.
 - `audit/` — theorem registry, assumptions, proof debt. Open items are
@@ -91,10 +104,55 @@ identity. `Function.Injective` / `Surjective` / `Bijective`,
 v4.19.0 and are carried in the file as local standard definitions.
 
 The email's remaining namespaces (QAL, ParrPapers, Mythos,
-SnapKittyProofs, BooleE7GKN) and its Prolog attestation are not in
-this file: QAL and ParrPapers need Mathlib and contain `sorry`;
-Mythos and BooleE7GKN carry Mathlib imports. They are registered as
-open proof debt SF-024–SF-026.
+SnapKittyProofs, BooleE7GKN) and its Prolog attestation are in
+`lean/SF025.lean`, `lean/SF026.lean` and `prolog/` as the provable
+fragments only. The rest is registered as open proof debt SF-025–SF-026.
+
+## SF-024–SF-026
+
+The remainder of Ahmad's handwritten email (2026-11-29), integrated
+as core Lean v4.19.0 only. An entry is settled only when the Lean
+proposition as written is kernel-checked with standard axioms only.
+A Mythos entry settles a proved field-value identity; it does NOT
+close the cryptanalytic bound the field gestures at (HAWK, AES,
+LEA/Serpent, Pauli, Grover, swarm) — those bounds are not stated as
+theorems anywhere and stay open. A restatement (Nat coordinates,
+`Pairwise`, Bool instances) settles the restated proposition; the
+as-stated form, where it is a distinct named theorem in the email,
+stays open as its own entry. An entry marked contradicted is FALSE
+as stated, not open for interpretation.
+
+- SF-024 (closed): T7 rational identity, cross-multiplied Nat form
+  (`scaling_factor_rational_cross`, `scaling_factor_reduced`,
+  `scaling_factor_fraction_part`). The `Rat` statement itself cannot
+  be stated in core Lean; the three theorems prove its exact content.
+- SF-025 (open, 42/12/30): QAL + ParrPapers provable fragments —
+  18-prime seal (true value), `hilbert_space_exponential`,
+  `classical_simulation_limit`, rate bounds as Nat,
+  extended prime seal (true value),
+  `fibonacci_banach_self_similarity`, WORM Nat-coordinate
+  monotone/no-deletion. Open: the C/Matrix/R items, 3 email sorries,
+  7 `True` placeholders, `parr_conjecture` (an axiom in the email,
+  proves nothing), 3 jacobian statements, and the as-stated R forms
+  of the 3 Nat restatements.
+- SF-026 (open, 76/68/8): Mythos 33 field-value theorems,
+  SnapKittyProofs 11 proved + 1 cross-reference
+  (`gate_entropy_zero_cross_ref`, a proved `True` statement pointing
+  at HKDSL `qra_zero_entropy`, not a proved entropy claim), BooleE7GKN
+  16 (Bool instances, De Morgan, FTS56 Int instance), 2 helpers,
+  Prolog 5. Open: the Mythos trust scalar,
+  `gate_entropy_zero` and `trace_symmetry` as stated (both
+  contradicted — `ValidGate` is defined as `True`, so uniqueness
+  fails; the trace-shift counterexample gives I4 116 vs −209), the
+  general Huntington and FTS56 forms, and 3 Prolog defects
+  (`thermal_window_ordered`, `five_pass`, the `prime_seal_32` fact).
+
+The three trust scalars are inexact at the 6th decimal against exact
+1/p^2 sums (Mythos exact 0.00021622 vs stated 0.000214; QAL exact
+0.45959643 vs 0.459597; Parr exact 0.45709746 vs 0.457096). The
+supplied `oracle_mapping` def is omitted: Float literal patterns do
+not elaborate in core Lean. The Prolog tail is carried verbatim with
+its defects documented, not repaired.
 
 ## KCL exactness bound
 
@@ -109,5 +167,5 @@ AGPL-3.0-only. See `LICENSE`.
 
 ## Verify
 
-`./verify.sh` — Coq, Lean, Haskell, Z3, plus a sorry/admit and
+`./verify.sh` — Coq, Lean, Haskell, Prolog, Z3, plus a sorry/admit and
 zero-Python gate. No step is claimed green unless it ran.

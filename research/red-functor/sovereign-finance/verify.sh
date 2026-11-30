@@ -32,9 +32,18 @@ lean lean/Transfer.lean
 echo "ok: lean/Transfer.lean"
 lean lean/HKDSL.lean
 echo "ok: lean/HKDSL.lean"
+lean lean/SF024.lean
+echo "ok: lean/SF024.lean"
+lean lean/SF025.lean
+echo "ok: lean/SF025.lean"
+lean lean/SF026.lean
+echo "ok: lean/SF026.lean"
 
 step "haskell"
 (cd haskell && runghc Check.hs)
+
+step "prolog"
+(cd prolog && swipl -s checks.pl -g run_checks -t halt)
 
 step "smt"
 for f in Solvency Exposure; do
