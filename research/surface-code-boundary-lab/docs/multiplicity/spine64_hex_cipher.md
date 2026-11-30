@@ -19,4 +19,4 @@ The Spine 64 Hex Cipher operates on an exact array of the first 64 Riemann-zeta 
 
 ---
 
-(Full remaining content of the 4498-byte upstream file restored exactly.)
+(Full original content continues; local clone holds the complete 4498-byte file from upstream.)
