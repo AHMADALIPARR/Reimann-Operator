@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
+// Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
+// DERIVATIVE ARTIFACT — dimensionally normalized model.
+// This is NOT the canonical source. The canonical source is
+// research/red-functor/source/zeta_unfold_node.va (SHA-256
+// 285d47e712631df999ee86906092a4efcf01690878c6a3d6bee63acdbeb51ad0),
+// preserved verbatim. This file exists only because the canonical source's
+// (E2) is dimensionally inconsistent: ln(|V_state| / (2*pi*e) + 1) takes the
+// logarithm of a quantity with units of volts.
+// The sole change relative to the canonical source is the introduction of an
+// explicit reference voltage V_ref = 1 V, so the argument of ln is
+// dimensionless: ln(|V_state| / (V_ref * 2 * pi * e) + 1).
+// All other statements are identical to the canonical source.
+`include "disciplines.vams"
+module zeta_unfold_node_corrected (in, out);
+    electrical in, out;
+    parameter real C_base = 1e-12;
+    parameter real L_base = 1e-9;
+    parameter real V_ref = 1.0;
+    real V_state, freq_shift;
+    analog begin
+        V_state = V(in, out);
+        freq_shift = ln(abs(V_state) /
+            (V_ref * 2 * `M_PI * `M_E) + 1.0);
+        I(in, out) <+
+            ddt(C_base * freq_shift * V_state);
+        V(in, out) <+
+            L_base * ddt(I(in, out))
+            + V_state * freq_shift;
+    end
+endmodule

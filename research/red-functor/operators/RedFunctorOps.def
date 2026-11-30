@@ -1,0 +1,184 @@
+(* SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0 *)
+(* Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab *)
+DEFINITION MODULE RedFunctorOps;
+(* =========================================================================
+   RED Protocol: Pseudospectral Abscissa & Functorial Operator Suite
+   Language : ISO Modula-2 (Definition Module)
+   Scope    : Certified alpha_eps(A) computation, Kreiss constant bounds,
+              and sealed Evidence Manifest for linearised zeta-unfold
+              Jacobians A = DT(x0) and discretised transfer operators.
+   ========================================================================= *)
+
+FROM SYSTEM IMPORT ADDRESS;
+
+CONST
+  MaxDim      = 256;
+  MaxKrylov   = 32;
+  MaxIters    = 128;
+
+TYPE
+  RealType = LONGREAL;
+
+  Complex = RECORD
+    re, im : RealType;
+  END;
+
+  Vector = ARRAY [0..MaxDim-1] OF Complex;
+
+  Matrix = ARRAY [0..MaxDim-1], [0..MaxDim-1] OF Complex;
+
+  RealVector = ARRAY [0..MaxDim-1] OF RealType;
+
+  CertifiedInterval = RECORD
+    lowerBound : RealType;
+    upperBound : RealType;
+    certified  : BOOLEAN;
+  END;
+
+  OperatorKind = (
+    opJacobianZetaUnfold,
+    opArithmeticTransfer,
+    opDelayDiscretised,
+    opNonlinearEVP
+  );
+
+  AlgorithmMode = (
+    algCrissCrossBLO,
+    algBennerMitchell,
+    algRankOneGO,
+    algLevelSetFlow,
+    algSubspaceKV,
+    algSubspaceLuV,
+    algDelayPredictorCorrector
+  );
+
+  MatVecProc = PROCEDURE(CARDINAL, VAR Vector, VAR Vector);
+
+  RedFunctor = RECORD
+    dim          : CARDINAL;
+    opKind       : OperatorKind;
+    algMode      : AlgorithmMode;
+    eps          : RealType;
+    tol          : RealType;
+    subspaceDim  : CARDINAL;
+    maxIter      : CARDINAL;
+    applyA       : MatVecProc;
+    applyAStar   : MatVecProc;
+    denseA       : Matrix;
+    hasDense     : BOOLEAN;
+  END;
+
+  EvidenceManifest = RECORD
+    opKind             : OperatorKind;
+    algMode            : AlgorithmMode;
+    eps                : RealType;
+    abscissaInterval   : CertifiedInterval;
+    spectralAbscissa   : RealType;
+    numericalAbscissa  : RealType;
+    kreissLowerBound   : RealType;
+    normalityDefect    : RealType;
+    unitarityDefect    : RealType;
+    rightmostPseudoVec : Vector;
+    subspaceBasis      : Matrix;
+    hessenbergH        : Matrix;
+    krylovDim          : CARDINAL;
+    iterationsUsed     : CARDINAL;
+    sealed             : BOOLEAN;
+    noZetaInference    : BOOLEAN;
+  END;
+
+(* --- Functor Construction --- *)
+PROCEDURE CreateRedFunctor(
+  VAR F       : RedFunctor;
+  dim         : CARDINAL;
+  kind        : OperatorKind;
+  mode        : AlgorithmMode;
+  eps, tol    : RealType;
+  subspaceDim : CARDINAL
+);
+
+(* --- 1. Classical & Benner-Mitchell Criss-Cross --- *)
+PROCEDURE BuildHamiltonianPencil(
+  n          : CARDINAL;
+  VAR A      : Matrix;
+  eta, eps   : RealType;
+  VAR H      : Matrix
+);
+
+PROCEDURE CrissCrossBLO(
+  VAR F      : RedFunctor;
+  VAR A      : Matrix;
+  VAR res    : CertifiedInterval;
+  VAR zBest  : Complex;
+  VAR iters  : CARDINAL
+);
+
+PROCEDURE BennerMitchellFastSearch(
+  VAR F      : RedFunctor;
+  VAR A      : Matrix;
+  omega      : RealType;
+  etaLeft    : RealType;
+  etaRight   : RealType;
+  VAR etaOut : RealType;
+  VAR ok     : BOOLEAN
+);
+
+(* --- 2. Guglielmi-Overton Rank-One Iteration --- *)
+PROCEDURE RankOneIterationGO(
+  VAR F      : RedFunctor;
+  VAR A      : Matrix;
+  VAR res    : CertifiedInterval;
+  VAR xRight : Vector;
+  VAR yLeft  : Vector;
+  VAR iters  : CARDINAL
+);
+
+(* --- 3. Level-Set / Projected Gradient Flow Polisher --- *)
+PROCEDURE LevelSetGradientFlow(
+  VAR F      : RedFunctor;
+  VAR A      : Matrix;
+  VAR zCurr  : Complex;
+  steps      : CARDINAL;
+  stepSize   : RealType;
+  VAR zOut   : Complex
+);
+
+(* --- 4. Arnoldi & Subspace Acceleration --- *)
+PROCEDURE ArnoldiProcess(
+  VAR F      : RedFunctor;
+  VAR vStart : Vector;
+  m          : CARDINAL;
+  VAR V      : Matrix;
+  VAR H      : Matrix;
+  VAR beta   : RealType
+);
+
+PROCEDURE SubspaceAcceleratedPSA(
+  VAR F      : RedFunctor;
+  VAR vStart : Vector;
+  VAR res    : CertifiedInterval;
+  VAR V      : Matrix;
+  VAR H      : Matrix;
+  VAR pVec   : Vector;
+  VAR iters  : CARDINAL
+);
+
+(* --- 5. Delay & Nonlinear Eigenvalue Predictor-Corrector --- *)
+PROCEDURE DelayNonlinearPredictorCorrector(
+  VAR F      : RedFunctor;
+  VAR A0     : Matrix;
+  VAR A1     : Matrix;
+  tau        : RealType;
+  VAR res    : CertifiedInterval;
+  VAR zStar  : Complex
+);
+
+(* --- RED Protocol Manifest Sealing --- *)
+PROCEDURE ExecuteRedFunctorAndSeal(
+  VAR F        : RedFunctor;
+  VAR A        : Matrix;
+  VAR vStart   : Vector;
+  VAR manifest : EvidenceManifest
+);
+
+END RedFunctorOps.

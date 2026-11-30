@@ -75,6 +75,7 @@ open RiemannDiracOperatorChecked
 #print axioms ReimannOperatorChecked.Operator.correspondence_is_conditional
 
 -- v1.1.0 proof-debt closure: Gate 1 (thermodynamic differentiation).
+-- v1.1.0 Gate 1: thermodynamic differentiation, general prime set P.
 #print axioms ReimannOperatorChecked.PrimeGas.rpow_neg_lt_one_gen
 #print axioms ReimannOperatorChecked.PrimeGas.Zgen_pos
 #print axioms ReimannOperatorChecked.PrimeGas.logZgen_eq_log
@@ -94,6 +95,7 @@ open RiemannDiracOperatorChecked
 #print axioms ReimannOperatorChecked.PrimeGas.Sgen_pos
 
 -- v1.1.0 proof-debt closure: Gate 2 (truncation bounds, general).
+-- v1.1.0 Gate 2: truncation bounds (integral test + integer tail).
 #print axioms ReimannOperatorChecked.PrimeGas.summable_nat_rpow_neg
 #print axioms ReimannOperatorChecked.PrimeGas.integrableOn_Ioi_one_rpow_neg
 #print axioms ReimannOperatorChecked.PrimeGas.integral_Ioi_rpow_neg

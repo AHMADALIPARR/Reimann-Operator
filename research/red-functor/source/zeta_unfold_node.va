@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
+// Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
+// Canonical source artifact for the RED Functor research program.
+// Preserved verbatim as the original research input (ADR-RED-Functor §1).
+// Do not silently repair this source. Any corrected or dimensionally
+// normalized model must exist as a separately identified derivative artifact.
+`include "disciplines.vams"
+module zeta_unfold_node (in, out);
+    electrical in, out;
+    parameter real C_base = 1e-12;
+    parameter real L_base = 1e-9;
+    real V_state, freq_shift;
+    analog begin
+        V_state = V(in, out);
+        freq_shift = ln(abs(V_state) /
+            (2 * `M_PI * `M_E) + 1.0);
+        I(in, out) <+
+            ddt(C_base * freq_shift * V_state);
+        V(in, out) <+
+            L_base * ddt(I(in, out))
+            + V_state * freq_shift;
+    end
+endmodule
