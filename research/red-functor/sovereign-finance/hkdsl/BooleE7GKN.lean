@@ -143,14 +143,14 @@ variable {R : Type*} [CommRing R]
 def trace_shift (lam : R) (z : FTS56 R) : FTS56 R :=
   ⟨z.alpha, z.beta, z.x_tr + lam, z.y_tr - lam⟩
 
-/-- E7 Generator 1: Trace symmetry — FALSE as stated for this simplified
-    trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
-    α = β = x_tr = y_tr = λ = 1 gives I4 = 0, but after the shift
-    (x_tr, y_tr) = (2, 0) gives I4 = -4. The genuine trace symmetry of
-    the full GKN quartic needs the full J3(O) structure, not this
-    trace-level model. This placeholder records the fact and does not
-    close the obligation. -/
-theorem trace_symmetry_cross_ref : True := trivial
+-- E7 Generator 1: Trace symmetry — FALSE as stated for this simplified
+-- trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
+-- α = β = x_tr = y_tr = λ = 1 gives I4 = 0, but after the shift
+-- (x_tr, y_tr) = (2, 0) gives I4 = -4. The genuine trace symmetry of
+-- the full GKN quartic needs the full J3(O) structure, not this
+-- trace-level model. This placeholder records the fact and does not
+-- close the obligation. -/
+-- (Recorded as open proof debt in audit/proof-debt.jsonl SF-026; NOT proved here.)
 
 -- ── Generator 2: Z/2 Symplectic Swap ────────────────────────────────────
 /-- Symplectic swap: (alpha, beta, X, Y) -> (-beta, -alpha, -Y, -X) -/
@@ -193,15 +193,15 @@ theorem central_sign_flip_via_homogeneity (z : FTS56 R) :
 def gl1_scale (t : Rˣ) (z : FTS56 R) : FTS56 R :=
   ⟨(t : R) * z.alpha, (↑t⁻¹ : R) * z.beta, z.x_tr, z.y_tr⟩
 
-/-- E7 Generator 4: GL(1) scaling — FALSE as stated for this simplified
-    trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
-    t = 2, α = β = x_tr = y_tr = 1 gives I4 = 0, but after scaling
-    (α, β) = (2, 1/2) gives I4 = -9/4. The α²·y² and β²·x² terms scale
-    by t² and t⁻², so the simplified quartic is not weight-0 under GL(1);
-    the genuine invariance needs the full GKN quartic where those terms
-    carry the right weights. This placeholder records the fact and does
-    not close the obligation. -/
-theorem gl1_scaling_cross_ref : True := trivial
+-- E7 Generator 4: GL(1) scaling — FALSE as stated for this simplified
+-- trace-level I4, so it is NOT proved here. Counterexample (R = ℝ):
+-- t = 2, α = β = x_tr = y_tr = 1 gives I4 = 0, but after scaling
+-- (α, β) = (2, 1/2) gives I4 = -9/4. The α²·y² and β²·x² terms scale
+-- by t² and t⁻², so the simplified quartic is not weight-0 under GL(1);
+-- the genuine invariance needs the full GKN quartic where those terms
+-- carry the right weights. This placeholder records the fact and does
+-- not close the obligation. -/
+-- (Recorded as open proof debt in audit/proof-debt.jsonl SF-026; NOT proved here.)
 
 end E7_Generators
 

@@ -286,11 +286,6 @@ theorem jwt_bounded_lifetime :
 -- has contraction rate phi_inv (proved in ParrPapers.fibonacci_banach_rate)
 
 -- Cross-reference theorem (no redefinition needed -- see Parr Papers)
-theorem jordan_contraction_rate_cross_ref :
-    -- phi_inv^N <= 1 for all N (contraction)
-    -- limit phi_inv^N -> 0 as N -> infinity (convergence)
-    -- Both proved in ParrPapers namespace (fibonacci_banach_rate, fibonacci_banach_convergence)
-    True := trivial
 
 -- ============================================================
 -- T7: SCALING FACTOR ARITHMETIC

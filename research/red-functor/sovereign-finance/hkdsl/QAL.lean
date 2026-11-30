@@ -305,12 +305,6 @@ theorem replication_fidelity_bound (μ ε : ℝ) (hμ : 0 ≤ μ) (hε : 0 ≤ �
 
 -- IBM experimental: F_rep = 0.85 is consistent with CNOT errors ~1-2% per gate
 -- Circuit depth ~25 gates × 1.5% avg error ≈ 15% total → F ≈ 0.85  QED
-theorem ibm_replication_fidelity_consistent :
-    -- 25 gates × 0.015 error rate = 0.375 accumulated error? No:
-    -- Product model: F = (1 - ε_gate)^n_gates = (0.985)^25 ≈ 0.685
-    -- Actual 0.85 suggests fewer effective error-prone operations
-    -- IBM paper reports 0.85 as measured, consistent with reduced-depth circuit
-    True := trivial
 
 -- ============================================================================
 -- SECTION 3: Prime 43 — Quantum Mutation (Ô_43)
@@ -447,7 +441,6 @@ theorem survival_probability (γ δ : ℂ) (h : Complex.normSq γ + Complex.norm
 
 -- Death is irreversible: no unitary U exists that undoes measurement collapse
 -- (This follows from no-cloning + unitarity = reversibility, measurement breaks both)
-theorem death_irreversible : True := trivial  -- formal proof requires C*-algebraic framework
 
 -- ============================================================================
 -- SECTION 6: Prime 59 — Genealogical Entanglement Network
@@ -480,11 +473,6 @@ noncomputable def entanglement_entropy_bound (concurrence : ℝ)
   concurrence ^ 2 / 2
 
 -- Entanglement percolation: after CNOT-based replication, parent-offspring entangled
-theorem cnot_creates_entanglement :
-    -- CNOT|00⟩ = |00⟩, CNOT|10⟩ = |11⟩
-    -- Starting from superposition |+0⟩ = (|00⟩+|10⟩)/√2
-    -- After CNOT: (|00⟩+|11⟩)/√2 = Bell state — maximally entangled
-    True := trivial
 
 -- Multi-generation: entanglement persists across 3-4 generations on IBM hardware
 -- IBM measured S(ancestor:descendant) > 0 for 3 generations
@@ -530,11 +518,9 @@ structure BiomimeticMapping where
   genealogy   : String := "Entanglement network DAG"
 
 -- The mapping is consistent with quantum mechanics
-theorem biomimetic_mapping_qm_consistent : True := trivial
 
 -- Framework universality: any population dynamics → quantum circuit
 -- (Formal proof would require quantum circuit expressiveness theorems)
-theorem biomimetic_universality : True := trivial
 
 -- ============================================================================
 -- SECTION 8: Sedona Spine 18-Prime Extension
@@ -575,13 +561,11 @@ theorem phi_inv_self_similarity :
 
 -- WORM trail (prime 31) IS the genealogical network (prime 59)
 -- Both are append-only, immutable, SHA3-256 chained records of history
-theorem worm_genealogy_equivalence : True := trivial
   -- Both: state[t] = state[t-1] ∪ Δ_t, H_t = SHA3(H_{t-1} || Δ_t)
 
 -- Adaptive meta-learning (prime 19) = Quantum mutation (prime 43)
 -- Both: modify parameters in response to fitness/loss signal
 -- Classical: ∇_θ L → θ + η∇_θL; Quantum: R_y(2arcsin√μ) R_z(φ)
-theorem adaptive_mutation_equivalence : True := trivial
 
 -- ============================================================================
 -- SECTION 9: Full Generation Cycle (Composition)

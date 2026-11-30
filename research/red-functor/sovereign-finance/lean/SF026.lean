@@ -29,9 +29,10 @@
 --   gate_entropy_zero as stated in the email is FALSE (ValidGate is a True
 --   stub, so uniqueness fails; the email's own uniqueness proof cannot
 --   hold). It is NOT included. The real content — QRA determinism — is
---   proved in lean/HKDSL.lean (qra_zero_entropy) and cross-referenced here
---   by gate_entropy_zero_cross_ref, a proved True statement in the same
---   pattern as HKDSL T6.
+--   proved in lean/HKDSL.lean (qra_zero_entropy). The as-stated claim is
+--   recorded as open proof debt (audit/proof-debt.jsonl SF-026); the
+--   True := trivial cross-reference that used to stand here was carved out
+--   2026-11-30.
 --   CORRECTED VALUE: the 32-prime seal is
 --   525896479052627740771371797072411912900610967452630, not the pasted
 --   2195823589215267512839366265062130.
@@ -579,7 +580,6 @@ theorem no_reuse (r : LinearResource A) (_h : r.consumed = false) :
 def ValidGate (_i _j : Fin 6) : Prop :=
   True
 
-theorem gate_entropy_zero_cross_ref : True := trivial
 
 -- ============================================================
 -- SECTION 5: WORM RECEIPT DISCIPLINE (Invariant I6)
@@ -873,7 +873,6 @@ end BooleE7GKN
 #print axioms SnapKittyProofs.five_pass_acceptance
 #print axioms SnapKittyProofs.no_cloning
 #print axioms SnapKittyProofs.no_reuse
-#print axioms SnapKittyProofs.gate_entropy_zero_cross_ref
 #print axioms SnapKittyProofs.worm_monotone
 #print axioms SnapKittyProofs.epistemic_separation
 #print axioms SnapKittyProofs.theorem_pack_length

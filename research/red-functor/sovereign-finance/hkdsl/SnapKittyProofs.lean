@@ -127,7 +127,6 @@ def ValidGate (i j : Fin 6) : Prop :=
 -- not included. The real content — QRA determinism — is proved in
 -- lean/HKDSL.lean (qra_zero_entropy); the cross-reference below is a
 -- proved True statement, not a proof of gate entropy zero.
-theorem gate_entropy_zero_cross_ref : True := trivial
 
 -- ============================================================
 -- SECTION 5: WORM RECEIPT DISCIPLINE (Invariant I6)
