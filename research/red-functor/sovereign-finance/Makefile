@@ -37,7 +37,9 @@ sf026-ops:
 	mkdir -p build
 	gcc -O2 -Wall -Wextra -Werror -o build/sf026_ops c/sf026_ops.c
 	./build/sf026_ops > build/sf026_ops.out
-	grep -q "QRA_DETERMINISTIC=1" build/sf026_ops.out
-	grep -q "BOOL_IDEMPOTENT=1" build/sf026_ops.out
-	grep -q "BOOL_ABSORPTION=1" build/sf026_ops.out
-	grep -q "SF026_OPS_OK=1" build/sf026_ops.out
+	grep -q "DETERMINISM=1" build/sf026_ops.out
+	grep -q "ALL_REACHABLE=1" build/sf026_ops.out
+	grep -q "BOOL_DEMORGAN=1" build/sf026_ops.out
+	grep -q "BOOL_NAND_RECON=1" build/sf026_ops.out
+	grep -q "DENY" build/sf026_ops.out
+	grep -q "SF026_FULL_OK=1" build/sf026_ops.out
