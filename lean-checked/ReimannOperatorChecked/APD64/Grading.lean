@@ -18,9 +18,8 @@ theorem grade_add {n : Nat} {α : Type*} [AddGroup α] (a b : Fin n → α) :
   funext k
   unfold grade
   by_cases h : k.val % 2 = 0
-  · -- even case: grade (a+b) k = (a+b) k = a k + b k = grade a k + grade b k
-    simp [h, Pi.add_apply]
-  · -- odd case: grade (a+b) k = -(a+b) k = -a k + -b k = grade a k + grade b k
-    simp [h, Pi.add_apply, neg_add]
+  · simp [h, Pi.add_apply]
+  · simp [h, Pi.add_apply, neg_add]
+    abel
 
 end APD64
