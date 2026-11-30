@@ -2,7 +2,7 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Extended integration driver (original headers, numerical assertions):
+Extended driver (REDB, heat_trace, Sedona constants; prior assertions preserved):
   Command: make verify-drivers
   Exit: 0
   Output:
@@ -13,9 +13,17 @@ Extended integration driver (original headers, numerical assertions):
     PREMIDORAL_PSI_IM=0.0000000000
     PREMIDORAL_BOUNDARY_RT=1
     RED_RESOLVED_ROOTS=8
+    PREMIDORAL_REDB_RT=360
+    RED_HEAT_TRACE=0.0027777778
+    SEDONA_P64_LEN=64
+    SEDONA_GOLDILOCKS_LEN=20
     ALL_ASSERTIONS_PASSED
-  Intermediate chain: factor -> reconstruct -> energy -> psi (exp(E)=360)
-  Assertions on exact values: PASS
 
-Fortran and CUDA-Q targets restored (no failure suppression).
+Downstream connections:
+  factor result -> pm_bin_encode_multvec / pm_bin_decode_multvec -> reconstruct 360
+  energy -> heat_trace(beta=1) = 0.0027777778
+  Sedona published P64 length and goldilocks string length asserted
+
+Seven prior assertions retained as regression checks.
+Fortran and CUDA-Q targets remain; failures propagate.
 Q entry point preserved.

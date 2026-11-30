@@ -47,8 +47,10 @@ build-drivers:
 	mkdir -p build
 	gcc -O2 -o build/integrate_drivers src/c/integrate_drivers.c \
 	  -I../premidoral/c -I../red-functor/apd-64 \
+	  -I../red-functor/mathieu-operator/c \
 	  ../premidoral/c/premidoral.c \
-	  ../red-functor/apd-64/arena.c -lm
+	  ../red-functor/apd-64/arena.c \
+	  ../red-functor/mathieu-operator/c/red_binarray.c -lm
 
 verify-drivers: build-drivers
 	./build/integrate_drivers > build/drivers.out
@@ -56,6 +58,9 @@ verify-drivers: build-drivers
 	grep -q "PREMIDORAL_ENERGY=5.8861040315" build/drivers.out
 	grep -q "PREMIDORAL_PSI_RE=360.0000000000" build/drivers.out
 	grep -q "RED_RESOLVED_ROOTS=8" build/drivers.out
+	grep -q "PREMIDORAL_REDB_RT=360" build/drivers.out
+	grep -q "RED_HEAT_TRACE=" build/drivers.out
+	grep -q "SEDONA_P64_LEN=64" build/drivers.out
 	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:
