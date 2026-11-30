@@ -19,9 +19,9 @@ theorem grade_add {n : Nat} {α : Type*} [AddCommGroup α] (a b : Fin n → α) 
   unfold grade
   by_cases h : k.val % 2 = 0
   · simp [h, Pi.add_apply]
-  · simp [h, Pi.add_apply]
-    -- -(a k + b k) = -a k + -b k  (and addition is commutative)
-    rw [neg_add]
-    abel
+  · -- After simp the residual goal is pure commutativity of addition:
+    --   -b k + -a k = -a k + -b k
+    simp [h, Pi.add_apply]
+    exact add_comm (-b k) (-a k)
 
 end APD64
