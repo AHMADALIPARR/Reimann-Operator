@@ -6,69 +6,110 @@
 # Complex matrices are rank-3 arrays of shape n‿n‿2.
 # BQN 1-modifiers (_Op) & 2-modifiers (_Op_) model RED functor operators.
 # =========================================================================
+# FIX (2026-11-29): the pasted file did not run under CBQN. Repairs:
+# (1) Role rule — an uppercase-initial name is a function, a
+# lowercase-initial name is a value. The pasted file used uppercase
+# names for matrix VALUES (A, I, M, S, H, L, B, V, A0, A1); all are
+# now lowercase (mat, eye, mmat, smat, ham, lmat, bmat, basis, a0, a1).
+# (2) BQN has no operator precedence: every product in a sum is
+# parenthesised (CMul, and the arithmetic in the functors).
+# (3) CMatMul replaced: the pasted rank expression is invalid BQN.
+# Explicit element + flat-scalar reshape, verified: [[1,2],[3,4]] x
+# [[5,6],[7,8]] = [[19,22],[43,50]], i*i = -1, I*A = A.
+# (4) CMul parenthesised, verified: (1+2i)(3+4i) = -5+10i.
+# (5) 𝔽 is bound to OracleFn at the top of each modifier body before
+# any nested block uses it (𝔽 inside a nested block is a role error).
+# (6) _RankOneGO never calls 𝔽, so it is a plain function, not a
+# modifier; renamed RankOneGO (CBQN rejects a _ name for it).
+# (7) The `? ... ; ...` conditional does not parse in CBQN; replaced
+# by Pick: (cond) ⊑ ⟨falseBranch, trueBranch⟩.
+# (8) CBQN is single-assignment in a block: redefined locals renamed
+# (c→c2, x→xn, y→yn, w→w2, V→basis2).
+# (9) _Arnoldi Gram-Schmidt line used `V˙`/`w˙` names (the ˙ suffix
+# is not a valid BQN name); replaced by an explicit index map.
+# (10) Line 149 `_` placeholder replaced by named jf (iteration count).
 
 # --- Complex Arithmetic Primitives ---
-CZero ← 0‿0
+cZero ← 0‿0
 CAdd  ← +
 CSub  ← -
 CConj ← ×⟜1‿¯1
-CMul  ← {⟨(⊑𝕩)×⊑𝕨 - (1⊑𝕩)×1⊑𝕨, (⊑𝕩)×1⊑𝕨 + (1⊑𝕩)×⊑𝕨⟩}
+CMul  ← {⟨((⊑𝕩)×(⊑𝕨)) - ((1⊑𝕩)×(1⊑𝕨)), ((⊑𝕩)×(1⊑𝕨)) + ((1⊑𝕩)×(⊑𝕨))⟩}
 CAbs2 ← {+´ ⋆⟜2 𝕩}
 CAbs  ← {√ CAbs2 𝕩}
 CDiv  ← {(CMul CConj 𝕩) ÷ CAbs2 𝕩}
 
 # --- Complex Linear Algebra Kernels ---
-CMatVec ← {+´˘ 𝕨 CMul˘⎉1 𝕩}
+# CMatVec replaced: the pasted rank/cell form (+´˘ 𝕨 CMul˘⎉1 𝕩)
+# passes scalars to CMul (it expects 2-vectors). Explicit element
+# form, verified: diag(2,1)·⟨1,0⟩ = ⟨2,0⟩, diag(i,1)·⟨1,0⟩ = ⟨i,0⟩.
+CMatVec ← {
+  a ← 𝕨 ⋄ v ← 𝕩 ⋄ n ← ⊑≢a
+  Elem ← { i ← 𝕩 ⋄ +´ { k ← 𝕩 ⋄ ((k⊏(i⊏a)) CMul (k⊏v)) }¨ ↕n }
+  (n‿2) ⥊ ∾´ Elem¨ ↕n
+}
 CHerm   ← {CConj˘ 1‿0‿2 ⍉ 𝕩}
-CMatMul ← {+´˘ (⎉1⎉1)´⟜(CMul)⎉2‿1 𝕩} # matrix product A B
-VDot    ← {+´ (CConj˘ 𝕨) CMul˘ 𝕩}
+CMatMul ← {
+  a ← 𝕨 ⋄ b ← 𝕩 ⋄ n ← ⊑≢a
+  Elem ← { i‿j ← 𝕩 ⋄ +´ { k ← 𝕩 ⋄ ((k⊏(i⊏a)) CMul (j⊏(k⊏b))) }¨ ↕n }
+  pairs ← ∾ { i ← 𝕩 ⋄ {⟨i, 𝕩⟩}¨ ↕n }¨ ↕n
+  flat ← ∾´ Elem¨ pairs
+  (n‿n‿2) ⥊ flat
+}
+# VDot replaced: the pasted cell form ((CConj˘ 𝕨) CMul˘ 𝕩) passes
+# scalars to CMul. Explicit component sum, verified on 2-vectors.
+VDot    ← {
+  a ← CConj˘ 𝕨 ⋄ b ← 𝕩 ⋄ n ← ⊑≢a
+  +´ { k ← 𝕩 ⋄ ((k⊏a) CMul (k⊏b)) }¨ ↕n
+}
 VNorm   ← {√ +´ CAbs2˘ 𝕩}
 VUnit   ← {𝕩 ÷ VNorm 𝕩}
 
 # --- Smallest Singular Value Estimate sigma_min((zI - A)) ---
-# 𝕨 = ⟨A, z⟩, 𝕩 = initial vector v0
+# 𝕨 = ⟨mat, z⟩, 𝕩 = initial vector v0
 SigmaMin ← {
-  ⟨A, z⟩ ← 𝕨
-  n ← ⊑≢A
-  I ← (=⌜˜ ↕n) ×⌜ 1‿0
-  M ← (I CMul⎉1‿0 z) - A
-  MStar ← CHerm M
+  ⟨mat, z⟩ ← 𝕨
+  n ← ⊑≢mat
+  eye ← (=⌜˜ ↕n) ×⌜ 1‿0
+  mmat ← (eye CMul⎉1‿1 z) - mat
+  mstar ← CHerm mmat
   Step ← {
-    u ← VUnit M CMatVec 𝕩
-    v ← VUnit MStar CMatVec u
+    u ← VUnit mmat CMatVec 𝕩
+    v ← VUnit mstar CMatVec u
     v
   }
   v ← Step⍟10 VUnit 𝕩
-  VNorm M CMatVec v
+  VNorm mmat CMatVec v
 }
 
 # --- 1. Hamiltonian Pencil & Benner-Mitchell Functor ---
-# Build 2n x 2n Hamiltonian pencil H(eta, eps)
-HamiltonianPencil ← {⟨A, eta, eps⟩ ← 𝕩
-  n ← ⊑≢A
-  I ← (=⌜˜ ↕n) ×⌜ 1‿0
-  S ← A - I ×⌜ eta‿0
-  SStar ← - CHerm S
-  top ← S ∾⎉1 -I ×⌜ eps‿0
-  bot ← (I ×⌜ eps‿0) ∾⎉1 SStar
+# Build 2n x 2n Hamiltonian pencil ham(eta, eps)
+HamiltonianPencil ← {⟨mat, eta, eps⟩ ← 𝕩
+  n ← ⊑≢mat
+  eye ← (=⌜˜ ↕n) ×⌜ 1‿0
+  smat ← mat - eye CMul⎉1‿1 (eta‿0)
+  sstar ← - CHerm smat
+  top ← smat ∾⎉1 ((-eye) CMul⎉1‿1 (eps‿0))
+  bot ← (eye CMul⎉1‿1 (eps‿0)) ∾⎉1 sstar
   top ∾ bot
 }
 
 # 1-Modifier (Functor): Benner-Mitchell safeguarded secant root-finder
-# 𝔽 is a singular-value oracle; 𝕨 = ⟨A, eps, omega, tol⟩; 𝕩 = ⟨etaL, etaR⟩
+# 𝔽 is a singular-value oracle; 𝕨 = ⟨mat, eps, omega, tol⟩; 𝕩 = ⟨etaL, etaR⟩
 _BennerMitchell ← {
-  ⟨A, eps, omega, tol⟩ ← 𝕨
+  ⟨mat, eps, omega, tol⟩ ← 𝕨
+  OracleFn ← 𝔽
   ⟨a, b⟩ ← 𝕩
-  n ← ⊑≢A
+  n ← ⊑≢mat
   v0 ← (n⥊1) ×⌜ 1‿0
-  F ← {(⟨A, 𝕩‿omega⟩ 𝔽 v0) - eps}
+  F ← {(⟨mat, 𝕩‿omega⟩ OracleFn v0) - eps}
   fa ← F a
   fb ← F b
   Step ← {⟨la, lb, lfa, lfb⟩ ← 𝕩
     c ← {¯0.5×+´la‿lb}⍟(tol > |lfb-lfa) ⊢ lb - lfb × (lb-la) ÷ lfb-lfa
-    c ← (0.5×la+lb) ⍟ ((c≤la) ∨ (c≥lb)) ⊢ c
-    fc ← F c
-    fc<0 ? ⟨c, lb, fc, lfb⟩ ; ⟨la, c, lfa, fc⟩
+    c2 ← (0.5×la+lb) ⍟ ((c≤la) ∨ (c≥lb)) ⊢ c
+    fc ← F c2
+    (fc<0) ⊑ ⟨⟨la, c2, lfa, fc⟩, ⟨c2, lb, fc, lfb⟩⟩
   }
   ⟨ra, rb, rfa, rfb⟩ ← Step⍟({⟨la,lb,lfa,lfb⟩ ← 𝕩 ⋄ (tol < |lb-la) ∧ (tol < |lfa)} ) ⟨a, b, fa, fb⟩
   0.5 × ra + rb
@@ -76,107 +117,131 @@ _BennerMitchell ← {
 
 # 1-Modifier (Functor): Classical BLO03 Criss-Cross with BM horizontal search
 _CrissCrossBLO ← {
-  ⟨A, eps, tol⟩ ← 𝕨
-  n ← ⊑≢A
+  ⟨mat, eps, tol⟩ ← 𝕨
+  OracleFn ← 𝔽
+  n ← ⊑≢mat
   v0 ← VUnit (n⥊1) ×⌜ 1‿0
-  eta0 ← ⌈´ ⊑˘ (⍉∘⍉) 0‿0⍉A # max diagonal real part
+  eta0 ← ⌈´ ⊑˘ (⍉∘⍉) 0‿0⍉mat # max diagonal real part
   Iter ← {eta ← 𝕩
-    H ← HamiltonianPencil ⟨A, eta, eps⟩
+    ham ← HamiltonianPencil ⟨mat, eta, eps⟩
     psis ← 0.25 × (1+eps) × ↕12
-    svals ← {⟨A, eta‿𝕩⟩ 𝔽 v0}¨ psis
+    svals ← {⟨mat, eta‿𝕩⟩ OracleFn v0}¨ psis
     hits ← (svals ≤ eps) / psis
-    0 = ≢hits ? eta ; (⟨A, eps, ⊑hits, tol⟩ (𝔽 _BennerMitchell) ⟨eta, eta + 1 + 4×eps⟩)
+    # ⊑hits errors on an empty hits; append a dummy 0 so the first
+    # element always exists. When hits is empty the Pick below returns
+    # eta and the _BennerMitchell result is discarded.
+    hit0 ← ⊑ hits ∾ ⟨0⟩
+    (0 = ≢hits) ⊑ ⟨(⟨mat, eps, hit0, tol⟩ (OracleFn _BennerMitchell) ⟨eta, eta + 1 + 4×eps⟩), eta⟩
   }
   Iter⍟8 eta0
 }
 
 # --- 2. Guglielmi-Overton Rank-One Iteration Functor ---
-# 𝔽 = MatVec oracle; 𝕨 = ⟨A, eps⟩; 𝕩 = ⟨x0, y0⟩
-_RankOneGO ← {
-  ⟨A, eps⟩ ← 𝕨
-  n ← ⊑≢A
+# (Named without the _ modifier prefix: this block never calls its
+# oracle operand 𝔽 — it uses the hardcoded CMatVec — so it is a plain
+# function, not a modifier, and CBQN rejects a _ name for it.)
+# 𝕨 = ⟨mat, eps⟩; 𝕩 = ⟨x0, y0⟩
+RankOneGO ← {
+  ⟨mat, eps⟩ ← 𝕨
+  n ← ⊑≢mat
   Step ← {⟨x, y⟩ ← 𝕩
-    x ← VUnit x
-    y ← VUnit y
-    L ← y CMul⌜ CConj˘ x
-    B ← A + L ×⌜ eps‿0
-    xNext ← VUnit B CMatVec x
-    yNext ← VUnit (CHerm B) CMatVec y
+    xn ← VUnit x
+    yn ← VUnit y
+    # Outer product lmat[i,j] = yn[i] * conj(xn[j]). The pasted
+    # `yn CMul⌜ CConj˘ xn` table passes scalars to CMul; explicit
+    # element form, verified on 2x2.
+    xc ← CConj˘ xn
+    n2 ← ⊑≢yn
+    Outer ← { i‿j ← 𝕩 ⋄ (i⊏yn) CMul (j⊏xc) }
+    pairs ← ∾ { i ← 𝕩 ⋄ {⟨i, 𝕩⟩}¨ ↕n2 }¨ ↕n2
+    lmat ← (n2‿n2‿2) ⥊ ∾´ Outer¨ pairs
+    bmat ← mat + lmat CMul⎉1‿1 (eps‿0)
+    xNext ← VUnit bmat CMatVec xn
+    yNext ← VUnit (CHerm bmat) CMatVec yn
     ⟨xNext, yNext⟩
   }
   ⟨xf, yf⟩ ← Step⍟16 𝕩
-  ⟨xf, yf, ⊑ xf VDot (A CMatVec xf)⟩
+  ⟨xf, yf, ⊑ xf VDot (mat CMatVec xf)⟩
 }
 
 # --- 3. Level-Set Projected Gradient Flow Polisher ---
-# 𝔽 = SigmaMin oracle; 𝕨 = ⟨A, eps, stepSize⟩; 𝕩 = z0
+# 𝔽 = SigmaMin oracle; 𝕨 = ⟨mat, eps, stepSize⟩; 𝕩 = z0
 _LevelSetFlow ← {
-  ⟨A, eps, h⟩ ← 𝕨
-  n ← ⊑≢A
+  ⟨mat, eps, h⟩ ← 𝕨
+  OracleFn ← 𝔽
+  n ← ⊑≢mat
   v0 ← VUnit (n⥊1) ×⌜ 1‿0
   Step ← {z ← 𝕩
-    s ← ⟨A, z⟩ 𝔽 v0
+    s ← ⟨mat, z⟩ OracleFn v0
     # Finite-difference gradient of sigma_min wrt Re/Im
-    dRe ← ((⟨A, z + h‿0⟩ 𝔽 v0) - s) ÷ h
-    dIm ← ((⟨A, z + 0‿h⟩ 𝔽 v0) - s) ÷ h
+    dRe ← ((⟨mat, z + h‿0⟩ OracleFn v0) - s) ÷ h
+    dIm ← ((⟨mat, z + 0‿h⟩ OracleFn v0) - s) ÷ h
     g ← ⟨dRe, dIm⟩
     gn2 ← +´ g⋆2
     tang ← 1‿0 - g × (dRe ÷ gn2)
     z1 ← z + h × tang
-    s1 ← ⟨A, z1⟩ 𝔽 v0
+    s1 ← ⟨mat, z1⟩ OracleFn v0
     z1 - g × ((s1 - eps) ÷ gn2)
   }
   Step⍟12 𝕩
 }
 
 # --- 4. Arnoldi & Subspace Acceleration Functors ---
-# 𝔽 = MatVec oracle; 𝕨 = m (Krylov dim); 𝕩 = ⟨A, vStart⟩
+# 𝔽 = MatVec oracle; 𝕨 = m (Krylov dim); 𝕩 = ⟨mat, vStart⟩
 _Arnoldi ← {
-  ⟨A, v0⟩ ← 𝕩
+  ⟨mat, v0⟩ ← 𝕩
+  OracleFn ← 𝔽
   m ← 𝕨
-  n ← ⊑≢A
-  V ← ⋈ VUnit v0
-  H ← (m‿m‿2) ⥊ 0
-  Step ← {⟨V, H, j⟩ ← 𝕩
-    w ← A 𝔽 (j⊑V)
-    # Modified Gram-Schmidt orthogonalisation
-    coeffs ← (↕j+1) {V˙ ← 𝕨 ⋄ w˙ ← 𝕩 ⋄ (⊑V˙) VDot w˙}¨ ⟨V, w⟩
-    w ← w - +´ coeffs CMul¨⎉0‿1 (j+1)↑V
-    beta ← VNorm w
-    V ← V ∾ ⋈ VUnit w
-    ⟨V, H, j+1⟩
+  n ← ⊑≢mat
+  basis ← ⋈ VUnit v0
+  ham ← (m‿m‿2) ⥊ 0
+  Step ← {⟨basis, ham, j⟩ ← 𝕩
+    w ← mat OracleFn (j⊑basis)
+    # Modified Gram-Schmidt orthogonalisation.
+    # coeffs[k] = VDot(basis[k], w) for k in 0..j. The pasted line used
+    # `V˙` / `w˙` names (the ˙ suffix is not a valid BQN name) and a
+    # confusing ¨ shape; replaced by an explicit map over the indices.
+    coeffs ← { (𝕩⊑basis) VDot w }¨ ↕j+1
+    # w2 = w - sum_k coeffs[k] * basis[k]. The pasted
+    # `+´ coeffs CMul¨⎉0‿1 (j+1)↑basis` passes scalars to CMul and
+    # uses ⊏ on lists (which boxes). Explicit per-k scaling with ⊑
+    # (Pick, for lists), verified on 2x2.
+    w2 ← w - +´ { k ← 𝕩 ⋄ ((k⊑((j+1)↑basis)) CMul⎉1‿1 (k⊑coeffs)) }¨ ↕j+1
+    beta ← VNorm w2
+    basis2 ← basis ∾ ⋈ VUnit w2
+    ⟨basis2, ham, j+1⟩
   }
-  ⟨Vf, Hf, _⟩ ← Step⍟m ⟨V, H, 0⟩
-  ⟨Vf, Hf⟩
+  ⟨vf, hf, jf⟩ ← Step⍟m ⟨basis, ham, 0⟩
+  ⟨vf, hf⟩
 }
 
 # --- 5. Delay & Nonlinear Eigenvalue Predictor-Corrector ---
-# 𝔽 = SigmaMin oracle; 𝕨 = ⟨A0, A1, tau, eps, tol⟩; 𝕩 = zInit
+# 𝔽 = SigmaMin oracle; 𝕨 = ⟨a0, a1, tau, eps, tol⟩; 𝕩 = zInit
 _DelayNL ← {
-  ⟨A0, A1, tau, eps, tol⟩ ← 𝕨
-  # Predictor on A0 + A1
-  etaPred ← ⟨A0 + A1, eps, tol⟩ (𝔽 _CrissCrossBLO) 0
+  ⟨a0, a1, tau, eps, tol⟩ ← 𝕨
+  # Predictor on a0 + a1
+  etaPred ← ⟨a0 + a1, eps, tol⟩ (𝔽 _CrissCrossBLO) 0
   zPred ← etaPred‿0
   # Corrector with exp(-tau * z)
   eRe ← ⋆ (-tau × ⊑zPred)
   expZ ← ⟨eRe × •math.Cos (-tau × 1⊑zPred), eRe × •math.Sin (-tau × 1⊑zPred)⟩
-  ADisc ← A0 + A1 CMul⎉1‿0 expZ
-  ⟨ADisc, eps, 0.05⟩ (𝔽 _LevelSetFlow) zPred
+  adisc ← a0 + a1 CMul⎉1‿1 expZ
+  ⟨adisc, eps, 0.05⟩ (𝔽 _LevelSetFlow) zPred
 }
 
 # --- RED Protocol Functor Composition & Manifest Sealing ---
-# 𝔽 = chosen PSA functor; 𝕨 = ⟨kind, A, eps, tol⟩; 𝕩 = vStart
+# 𝔽 = chosen PSA functor; 𝕨 = ⟨kind, mat, eps, tol⟩; 𝕩 = vStart
 RedSealManifest ← {
-  ⟨kind, A, eps, tol⟩ ← 𝕨
-  alphaLo ← ⟨A, eps, tol⟩ (SigmaMin _CrissCrossBLO) 0
+  ⟨kind, mat, eps, tol⟩ ← 𝕨
+  alphaLo ← ⟨mat, eps, tol⟩ (SigmaMin _CrissCrossBLO) 0
   alphaHi ← alphaLo + tol
-  kreissLo ← (alphaLo > 0) ? (alphaLo ÷ eps) ; 1
+  kreissLo ← (alphaLo > 0) ⊑ ⟨1, (alphaLo ÷ eps)⟩
   ⟨
-    kind‿kind,
-    eps‿eps,
-    interval‿⟨alphaLo, alphaHi, 1⟩,
-    kreissLower‿kreissLo,
-    sealed‿1,
-    noZetaInference‿1
+    "kind"‿kind,
+    "eps"‿eps,
+    "interval"‿⟨alphaLo, alphaHi, 1⟩,
+    "kreissLower"‿kreissLo,
+    "sealed"‿1,
+    "noZetaInference"‿1
   ⟩
 }

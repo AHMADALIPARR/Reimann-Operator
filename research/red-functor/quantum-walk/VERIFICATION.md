@@ -4,7 +4,7 @@ Toolchain: CBQN (dzaima/CBQN), `~/workspace/.tools/bqn/bqn`,
 commit `2bf102f5868aa8aebf5f6888b73e705cb50b0049`
 (built with FFI, singeli X86_64, replxx). Verified 2026-11-29.
 
-## Status: FIXED — all four files run and verify
+## Status: FIXED — all four quantum-walk files run and verify, and `operators/red_functor.bqn` now loads and runs
 
 | File | CBQN run | Verified result |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ commit `2bf102f5868aa8aebf5f6888b73e705cb50b0049`
 | `dtqw_cycle.bqn` | exit 0 | `ex` is a length-8 probability vector, sum = 1 |
 | `dtqw_expanded.bqn` | exit 0 | `exF` sum = 1, `p7` in [0,1], `searchEx` sum = 1 |
 | `dtqw_interface.bqn` | exit 0 | `RunFourier ⟨8,3⟩` is a length-8 probability vector, sum = 1 |
+| `../operators/red_functor.bqn` | exit 0 | Loads clean; all functors run (see below) |
 
 All results measured by running the files in CBQN (exit 0) and
 checking the outputs (shapes, sums, symmetry, counts).
@@ -95,9 +96,56 @@ the coin used in the verified examples. The `grover2` definition
 is kept as given; the correct Grover diffusion for degree 2 is
 `[[0,1],[1,0]]` (the swap), which is the operator's call to change.
 
-## Note
+## `operators/red_functor.bqn` — FIXED (2026-11-29)
 
-`research/red-functor/operators/red_functor.bqn` (pre-existing) also
-fails in this CBQN: line 149 `⟨Vf, Hf, _⟩ ← ...` — "Words can't only
-have underscores" (`_` is not a valid name). Unrelated to these files;
-recorded, not changed.
+The pre-existing RED operator library did not load in CBQN. Fixed
+until it loads (exit 0) and every functor runs on a 2×2 test matrix
+`mat = diag(2,1)`:
+
+| Check | Result |
+| --- | --- |
+| `CMul` | (1+2i)(3+4i) = −5+10i; i·i = −1 |
+| `CMatMul` | [[1,2],[3,4]]·[[5,6],[7,8]] = [[19,22],[43,50]]; I·A = A |
+| `CMatVec` | diag(2,1)·⟨1,0⟩ = ⟨2,0⟩; diag(i,1)·⟨1,0⟩ = ⟨i,0⟩ |
+| `SigmaMin` | runs, returns ~2.0 on diag(2,1) at z=0 (see flag below) |
+| `_CrissCrossBLO` (oracle `SigmaMin`) | returns 2 |
+| `RankOneGO` | returns 3 elements, 3rd ≈ 2.0 |
+| `_Arnoldi` (oracle `CMatVec`, m=2) | returns ⟨vf, hf⟩, vf has 3 vectors |
+| `_LevelSetFlow` (oracle `SigmaMin`) | returns a complex z ≈ ⟨1.099, −0.025⟩ |
+| `_DelayNL` (oracle `SigmaMin`) | returns z ≈ ⟨2.171, −0.025⟩ |
+| `RedSealManifest` | returns the manifest (kind 1, eps 0.1, interval ⟨2, 2.01, 1⟩, kreissLower 20, sealed 1) |
+
+Fixes: (1) role rule — uppercase matrix values renamed to
+lowercase (`A`→`mat`, `I`→`eye`, `M`→`mmat`, `S`→`smat`,
+`H`→`ham`, `L`→`lmat`, `B`→`bmat`, `V`→`basis`, `A0`/`A1`→`a0`/`a1`,
+`CZero`→`cZero`); (2) `CMul` parenthesised (no precedence);
+(3) `CMatMul` replaced — the pasted rank expression is invalid
+BQN — with an explicit element + flat-scalar reshape;
+(4) `CMatVec` replaced — the pasted `+´˘ 𝕨 CMul˘⎉1 𝕩` passes
+scalars to `CMul` — with an explicit element form;
+(5) `VDot` replaced the same way; (6) `𝔽` bound to `OracleFn` at
+the top of each modifier body before any nested block uses it
+(`𝔽` inside a nested block is a role error);
+(7) `_RankOneGO` never calls `𝔽`, so it is a plain function,
+renamed `RankOneGO`; (8) the `? ... ; ...` conditional does not
+parse in CBQN, replaced by Pick `(cond) ⊑ ⟨false, true⟩`;
+(9) single-assignment: redefined locals renamed (`c`→`c2`,
+`x`→`xn`, `w`→`w2`, `V`→`basis2`); (10) `_Arnoldi` Gram-Schmidt
+line used `V˙`/`w˙` names (invalid) and a `CMul¨⎉0‿1` table that
+passes scalars — replaced by an explicit index map and per-k
+`CMul⎉1‿1` scaling; (11) `×⌜` scalings (`eye ×⌜ eta‿0`, etc.)
+build a rank-4 outer product, not a scaled matrix — replaced by
+`CMul⎉1‿1`; (12) line 149 `_` placeholder replaced by named `jf`;
+(13) manifest labels (`interval`, `kreissLower`, …) were bare
+undefined names — now strings; (14) `_CrissCrossBLO` `⊑hits`
+errors when `hits` is empty (Pick evaluates both branches) —
+a dummy 0 is appended so the first element always exists.
+
+### Flag: `SigmaMin` returns the LARGEST singular value, not the smallest
+
+`SigmaMin` is named "smallest singular value" but its power
+iteration (`Step⍟10` applying `M` then `M*`) converges to the
+dominant singular vector, so it returns σ_max (≈ 2.0 on
+diag(2,1), where σ_min = 1). Computing σ_min needs inverse
+iteration (or a shift). The name/algorithm is the operator's
+call — left as written, flagged here.
