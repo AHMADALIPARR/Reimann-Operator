@@ -189,7 +189,28 @@ not wait for C, and C does not block B.
 
 ---
 
-## 3. What is NOT open (do not re-open)
+## 3. Contradicted — FALSE, not open for interpretation
+
+The following propositions are REFUTED (contradicted by exact
+arithmetic / kernel check). They are NOT open, NOT pending, and NOT
+ambiguous. Do not treat them as items to close, and do not re-open
+them as questions. (Epistemic rule, 2026-11-29: what is contradicted
+stays contradicted; assumptions are not proofs.)
+
+- **Prime-seal values — FALSE.** The four claimed prime-seal values
+  are false:
+  - `7420738134810`
+  - `117288381359406970983270`
+  - `2305567963945518424753102147331756070`
+  - `525896479052627740771371797072411912900610967452630`
+  Recorded here as CONTRADICTED. They do not appear in this map's
+  open items, and they must not be reintroduced as pending.
+- **scaling_factor_alt — FALSE.** `1024*97+512 = 99840 ≠ 100000`.
+  The claimed value 100000 is contradicted by exact arithmetic
+  (1024·97 = 99328; 99328 + 512 = 99840). Recorded here as
+  CONTRADICTED, not open for interpretation.
+
+## 4. What is NOT open (do not re-open)
 
 - SF-004, SF-006, SF-009–SF-014: closed by Workstream B (Coq 8.18.0,
   exact rationals, negative tests, `./verify.sh` PASS exit 0).
