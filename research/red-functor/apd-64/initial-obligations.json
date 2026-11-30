@@ -1,0 +1,61 @@
+{
+  "artifact": {
+    "commit": "2eef1e5615ef752d8d4db2a683867362462e0689",
+    "blob": "5da7eaa1e6a77412d5375f69dc0808af76139ee4",
+    "path": "research/red-functor/ADR-RED-Functor.md",
+    "N": 5384,
+    "sha256": "5da7eaa1e6a77412d5375f69dc0808af76139ee4"
+  },
+  "obligations": [
+    {
+      "obligation_id": 1,
+      "source": {"offset": 1398, "length": 779},
+      "verdict": 0,
+      "note": "forward categorical representation — unelaborated"
+    },
+    {
+      "obligation_id": 2,
+      "source": {"offset": 2177, "length": 173},
+      "verdict": 0,
+      "note": "RED reverse / nonlinear — differentiability claim present, involution open"
+    },
+    {
+      "obligation_id": 3,
+      "source": {"offset": 2350, "length": 382},
+      "verdict": 1,
+      "note": "token involution — finite complement established"
+    },
+    {
+      "obligation_id": 4,
+      "source": {"offset": 2732, "length": 408},
+      "verdict": 1,
+      "note": "grading operator — Γ² = I by construction"
+    },
+    {
+      "obligation_id": 5,
+      "source": {"offset": 3140, "length": 238},
+      "verdict": 0,
+      "note": "symbolic array / quantum — no embedding"
+    },
+    {
+      "obligation_id": 6,
+      "source": {"offset": 3378, "length": 182},
+      "verdict": 0,
+      "note": "spectral defect — blocked on equilibrium"
+    },
+    {
+      "obligation_id": 7,
+      "source": {"offset": 3560, "length": 191},
+      "verdict": 0,
+      "note": "remaining obligations — open"
+    },
+    {
+      "obligation_id": 8,
+      "source": {"offset": 3751, "length": 280},
+      "verdict": 1,
+      "note": "evidence manifest — SEAL_0 bound"
+    }
+  ],
+  "unique_debt_initial": 5,
+  "states_used": "numerical only (0x00..0x85)"
+}
