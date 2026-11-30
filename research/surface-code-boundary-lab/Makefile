@@ -3,10 +3,10 @@
 # Failure suppression removed. Exit codes propagate.
 # No new mathematics.
 
-.PHONY: help build-c build-cpp build-rust build-drivers verify-drivers verify-q clean
+.PHONY: help build-c build-cpp build-rust build-fortran build-cudaq build-drivers verify-drivers verify-q clean
 
 help:
-	@echo "build-c build-cpp build-rust build-drivers verify-drivers verify-q"
+	@echo "build-c build-cpp build-rust build-fortran build-cudaq build-drivers verify-drivers verify-q"
 
 build-c:
 	mkdir -p build
@@ -32,17 +32,31 @@ build-rust:
 	grep -q "Z-plaquettes: 4" build/rust.out
 	grep -q "qubit 4: dist 1" build/rust.out
 
+build-fortran:
+	mkdir -p build
+	gfortran -O2 -o build/surface_code_f90 src/fortran90/surface_code.f90
+	./build/surface_code_f90 > build/fortran.out
+	grep -q "Data qubits:" build/fortran.out
+
+build-cudaq:
+	mkdir -p build
+	nvq++ -o build/repetition_syndrome src/cudaq/repetition_syndrome.cpp
+	./build/repetition_syndrome
+
 build-drivers:
 	mkdir -p build
 	gcc -O2 -o build/integrate_drivers src/c/integrate_drivers.c \
-	  ../../research/premidoral/c/premidoral.c \
-	  ../../research/red-functor/apd-64/arena.c -lm
+	  -I../premidoral/c -I../red-functor/apd-64 \
+	  ../premidoral/c/premidoral.c \
+	  ../red-functor/apd-64/arena.c -lm
 
 verify-drivers: build-drivers
 	./build/integrate_drivers > build/drivers.out
 	grep -q "PREMIDORAL_RECON=360" build/drivers.out
+	grep -q "PREMIDORAL_ENERGY=5.8861040315" build/drivers.out
+	grep -q "PREMIDORAL_PSI_RE=360.0000000000" build/drivers.out
 	grep -q "RED_RESOLVED_ROOTS=8" build/drivers.out
-	grep -q "PREMIDORAL_ENERGY=" build/drivers.out
+	grep -q "ALL_ASSERTIONS_PASSED" build/drivers.out
 
 verify-q:
 	cd q && q -c "full_system[]; exit 0"

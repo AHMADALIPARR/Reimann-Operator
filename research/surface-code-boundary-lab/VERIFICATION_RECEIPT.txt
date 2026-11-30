@@ -2,22 +2,20 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Premidoral + RED driver (actual operator calls):
+Extended integration driver (original headers, numerical assertions):
   Command: make verify-drivers
   Exit: 0
   Output:
     PREMIDORAL_FACTORS=3
     PREMIDORAL_RECON=360
     PREMIDORAL_ENERGY=5.8861040315
+    PREMIDORAL_PSI_RE=360.0000000000
+    PREMIDORAL_PSI_IM=0.0000000000
+    PREMIDORAL_BOUNDARY_RT=1
     RED_RESOLVED_ROOTS=8
-  Assertions: PASS
+    ALL_ASSERTIONS_PASSED
+  Intermediate chain: factor -> reconstruct -> energy -> psi (exp(E)=360)
+  Assertions on exact values: PASS
 
-C / C++ / Rust (prior receipts still valid):
-  NDATA=9, Z-plaquettes=4, center boundary distance=1
-  Exits: 0
-
-Sedona-K:
-  Published P64 length = 64 (constant from sedona.k)
-  ngn/k not present; adapter checks the published constant only.
-
-Circular dependency removed: integrate.q loads adapters.q; adapters.q does not load integrate.q.
+Fortran and CUDA-Q targets restored (no failure suppression).
+Q entry point preserved.
