@@ -2,30 +2,25 @@ Numerical verification receipt
 ==============================
 Date: 2026-11-29
 
-Native C stages from frozen calculator (GNU11 -O2 -Wall -Wextra -Werror):
-  Command: make verify-native
+ELF pipeline functional verification:
+  Command: make verify-elf-pipeline
   Exit: 0
 
-  test_poly:  13/13 PASS, exit 0
-  ampl_check: PASS, exit 0
-    x = -1: residual = 0, violation = 0
-    x = 1: residual = 0, violation = 0
-    max violation over S = 0
-    AMPL check PASS: certified global maximum 0, x^4 - 1 vanishes on S
-  vanish_vm:  built, usage printed, exit 0
-  vanish_elf: built, usage printed, exit 0
-  vanish_load: built, usage printed, exit 0
-  vanish_link: built, usage printed, exit 0
+  Inputs from committed ex1.cert.xml.
+  Seal: ex1.elf, 7 instructions, exit 0
+    .vanish.text  8c1fb3da9ab65cd7df9a58fdbdbc9d581433ff015a9aca04c53ac6136c64135b
+    .vanish.ast   696ddd60f1a5e26260e2ef0fc0f3a878e0722cece7875e57d907b210ffd23f74
+  Load: LOAD OK, exit 0
+  VM: ASSERT_ZERO OK, VERIFY_PROOF OK, exit 0
 
-Tool detection (runtime, not hardcoded):
-  racket: ABSENT
-  emacs: ABSENT
-  xsltproc: ABSENT
-  lean: ABSENT
-  lake: ABSENT
-  ampl: ABSENT
+  Link ex1+ex2: 15 instructions, exit 0
+  Load linked: LOAD OK, exit 0
 
-Certificates present: ex1.cert.xml ex2.cert.xml ex3.cert.xml ex4.cert.xml
-Frozen calculator source unmodified.
-research/integration/ (90 checks) unmodified.
+  Corrupted artifact:
+    vanish-load: hash mismatch, exit 1
+    vanish-vm: hash mismatch, exit 1
+
+Build verification separate from functional verification.
+Failure suppression removed. Exact exit-code comparison for negative tests.
+Frozen calculator and research/integration/ unmodified.
 Zero Python.
