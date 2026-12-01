@@ -78,4 +78,11 @@ if(BUILD_TESTING)
              WORKING_DIRECTORY ${RO_ROOT})
     set_tests_properties(prolog_adr007_check PROPERTIES TIMEOUT 120)
   endif()
+  # ADR-008 Phase 11 adversarial negative controls: bad input must be
+  # rejected (corrupted P64, non-coprime moduli, wrong residues, tampered
+  # ledger). The script exits 0 only when every control fails as expected.
+  add_test(NAME adversarial_controls
+           COMMAND bash ${RO_ROOT}/tests/adversarial_controls.sh $<TARGET_FILE:ro>
+           WORKING_DIRECTORY ${RO_ROOT})
+  set_tests_properties(adversarial_controls PROPERTIES TIMEOUT 120)
 endif()
