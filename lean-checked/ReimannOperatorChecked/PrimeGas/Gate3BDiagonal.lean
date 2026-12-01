@@ -11,11 +11,12 @@
 --   Section 2: diagonal sequence properties (energy, kernel, summability, zeta identity)
 --   Section 5: finite trace convergence + rigorous tail bound
 -- Remaining bridges are registered explicitly at the end and NOT assumed:
---   G3-BRIDGE-001: maximal-domain H is self-adjoint
+--   G3-BRIDGE-001: maximal-domain H is self-adjoint  [CLOSED in Gate3BSelfAdjoint.lean]
 --   G3-BRIDGE-002: D_s = exp(-sH)
 --   G3-BRIDGE-003: D_s belongs to the trace class
 --   G3-BRIDGE-004: operator trace of D_s equals the sum of its diagonal entries
--- The original Gate 3 remains open until all four bridges are verified.
+-- The original Gate 3 remains open until all four bridges are verified
+-- (G3-BRIDGE-001 closed 2026-11-30: Gate3BSelfAdjoint.lean, ham_isSelfAdjoint).
 -- See lean-checked/GATE3-INFRASTRUCTURE-GAP.md.
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -607,11 +608,11 @@ theorem ham_unbounded : ¬ ∃ C : ℝ, ∀ ψ : HDomain, ‖hamLinear ψ‖ ≤
   rw [h1, h2, mul_one] at hle
   linarith [hle, hn, hC_le]
 
--- OPEN (registered, not proved here):
---   DOMAIN_DENSITY: HDomain is dense in L2Nat (finite sequences are dense).
---   HAMILTONIAN_CLOSEDNESS: H is closed (graph closed).
---   HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001): H = H* on the maximal domain.
--- These need unbounded-operator / adjoint machinery beyond this file.
+-- CLOSED in Gate3BSelfAdjoint.lean (2026-11-30, LinearPMap adjoint, standard axioms only):
+--   DOMAIN_DENSITY: HDomain is dense in L2Nat (finite sequences are dense) — HDomain_dense.
+--   HAMILTONIAN_CLOSEDNESS: H is closed (graph closed) — ham_isClosed, ham_graph_isClosed.
+--   HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001): H = H* on the maximal domain —
+--     ham_adjoint_domain, ham_adjoint_eq, ham_isSelfAdjoint.
 
 end Gate3B
 end PrimeGas
