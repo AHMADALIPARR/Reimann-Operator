@@ -59,11 +59,20 @@ lean treasury/lean/TreasuryKernel.lean
 echo "ok: treasury/lean/TreasuryKernel.lean"
 (cd treasury/haskell && runghc TreasuryCheck.hs)
 
+step "treasury forge supply v0.2 (FRG-001..FRG-003)"
+coqc -Q treasury/coq ForgeSupply "treasury/coq/ForgeSupply.v"
+echo "ok: treasury/coq/ForgeSupply.v"
+lean treasury/lean/ForgeSupply.lean
+echo "ok: treasury/lean/ForgeSupply.lean"
+(cd treasury/haskell && runghc ForgeCheck.hs)
+
 step "open proof debt (not compiled, listed)"
 grep -c '"status":"open"' audit/proof-debt.jsonl | xargs echo "open obligations:"
 grep -c '"status":"closed"' audit/proof-debt.jsonl | xargs echo "closed obligations:"
 grep -c '"status":"open"' audit/treasury-registry.jsonl | xargs echo "open treasury obligations:"
 grep -c '"status":"closed"' audit/treasury-registry.jsonl | xargs echo "closed treasury obligations:"
+grep -c '"status":"open"' audit/forge-registry.jsonl | xargs echo "open forge obligations:"
+grep -c '"status":"closed"' audit/forge-registry.jsonl | xargs echo "closed forge obligations:"
 
 if [ "$fail" -ne 0 ]; then echo "VERIFY: FAIL"; exit 1; fi
 echo "VERIFY: PASS"

@@ -9,6 +9,9 @@ treasury:
 	coqc -Q treasury/coq TreasuryKernel treasury/coq/TreasuryKernel.v
 	lean treasury/lean/TreasuryKernel.lean
 	cd treasury/haskell && runghc TreasuryCheck.hs
+	coqc -Q treasury/coq ForgeSupply treasury/coq/ForgeSupply.v
+	lean treasury/lean/ForgeSupply.lean
+	cd treasury/haskell && runghc ForgeCheck.hs
 
 coq:
 	coqc -Q coq SovereignFinance coq/LedgerConservation.v

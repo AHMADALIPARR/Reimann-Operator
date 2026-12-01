@@ -1,0 +1,110 @@
+{
+  "kernel": "Sovereign Treasury Kernel v0.2 (SOVEREIGN-TREASURY v0.2 \u2014 Verified Multi-Asset Settlement Kernel)",
+  "parent": "d7990f9b5af88178d63e5d206741b6f80ca9a93f",
+  "v01_fixes": {
+    "finding_1_convert_negative_fx": "convert now returns Maybe and rejects a non-positive rate (Haskell TreasuryCheck 2/2 PASS)",
+    "finding_2_phantom_currency": "nominal role annotations on Money, Account, Instruction, TreasuryState + KnownCurrency singletons (compile-time)",
+    "finding_3_duplicate_account_ids": "addAccount rejects a duplicate id (Haskell TreasuryCheck PASS)",
+    "finding_4_public_constructors": "TreasuryState and Account constructors hidden; state built only via emptyState/addAccount, mutated only via applyInstruction; read-only accessors",
+    "finding_5_string_authorization": "Principal is minted only by the treasury (at account creation) or by authenticate (credential check); Instruction carries a Principal, not a raw string. Credential is a plain string here; production must store a hash (recorded in the source).",
+    "finding_6_first_vs_every": "Haskell replaceFirst updates only the FIRST matching account, exactly like Coq/Lean upd_bal; uniqueness makes first-match and replace-all coincide on every reachable state",
+    "finding_7_durable_atomicity": "NOT claimed here; TR-014 (persistent journal / crash recovery) is open in the treasury registry",
+    "finding_8_journal_metadata": "JournalEntry now carries instruction id, account, asset, signed amount, timestamp and provenance (Haskell TreasuryCheck PASS)"
+  },
+  "coq": {
+    "files": [
+      "treasury/coq/TreasuryKernel.v",
+      "treasury/coq/ForgeSupply.v"
+    ],
+    "sha256": {
+      "TreasuryKernel.v": "e275e9684b295b155f0ca99bdac27677a7bb4d3b7ce9b964183a1b770cd0ca3d",
+      "ForgeSupply.v": "6ef132b4fb2ed753a4526ba6eb2b3e520b16c50d413d4bc85f5c64ad0e2cbcea"
+    },
+    "command": "coqc TreasuryKernel.v; coqc ForgeSupply.v",
+    "exit": 0,
+    "theorems": {
+      "TreasuryKernel.v": [
+        "tr001_conservation",
+        "tr002_unauthorized",
+        "tr003_insufficient",
+        "tr004_idempotent",
+        "tr005_atomic_journal"
+      ],
+      "ForgeSupply.v": [
+        "frg001_supply_identity",
+        "frg001_mint",
+        "frg001_burn",
+        "frg001_burn_rejected",
+        "frg002_available",
+        "frg002_reserve",
+        "frg002_release",
+        "frg002_reserve_rejected"
+      ]
+    },
+    "axioms": "none (no Axiom commands, no Admitted)"
+  },
+  "lean": {
+    "files": [
+      "treasury/lean/TreasuryKernel.lean",
+      "treasury/lean/ForgeSupply.lean"
+    ],
+    "sha256": {
+      "TreasuryKernel.lean": "b75bf670c25f82e853b528b501ada68ddcd2cccff2cf2d8867e4bf30709d5026",
+      "ForgeSupply.lean": "9a56dd728fe90aa16f9e2abc4fa6d02595d98ae58c43e3d2e03d3f4b029222cf"
+    },
+    "command": "lean TreasuryKernel.lean; lean ForgeSupply.lean (core Lean v4.19.0)",
+    "exit": 0,
+    "theorems": {
+      "TreasuryKernel.lean": [
+        "tr001_conservation",
+        "tr002_unauthorized",
+        "tr003_insufficient",
+        "tr004_idempotent",
+        "tr005_atomic_journal"
+      ],
+      "ForgeSupply.lean": [
+        "frg001_supply_identity",
+        "frg001_mint",
+        "frg001_burn",
+        "frg001_burn_rejected",
+        "frg002_available",
+        "frg002_reserve",
+        "frg002_release",
+        "frg002_reserve_rejected"
+      ]
+    },
+    "axioms": "TreasuryKernel: [propext, Quot.sound] all five; ForgeSupply: frg001 [propext, Quot.sound], frg002 [propext, Classical.choice, Quot.sound] (#print axioms, exit 0, zero sorry)"
+  },
+  "haskell": {
+    "files": [
+      "treasury/haskell/TreasuryKernel.hs",
+      "treasury/haskell/TreasuryCheck.hs",
+      "treasury/haskell/ForgeAsset.hs",
+      "treasury/haskell/ForgeCheck.hs"
+    ],
+    "sha256": {
+      "TreasuryKernel.hs": "4c336fdc80d429965572588cd3de8dcaa8161ecdd4a2fa55ec077bb346b1a31e",
+      "TreasuryCheck.hs": "cc458ed9826987331f6554583dbda5fc3919d6c3e88dfcf4b393f5c8e4974e28",
+      "ForgeAsset.hs": "7da2f2dd078eae234e34baaf244a7ba47653d48ebd10812e9bf1bc6343478b36",
+      "ForgeCheck.hs": "e758eb939dda593a6b914e5e4abf732e9b4e01c0347acb30a8a47e3fa596faaf"
+    },
+    "command": "runghc TreasuryCheck.hs; runghc ForgeCheck.hs",
+    "exit": 0,
+    "checks": "TreasuryCheck 13/13 PASS (TREASURY: PASS); ForgeCheck 16/16 PASS (FORGE: PASS)"
+  },
+  "registries": {
+    "treasury": {
+      "file": "audit/treasury-registry.jsonl",
+      "total": 15,
+      "closed": 5,
+      "open": 10
+    },
+    "forge": {
+      "file": "audit/forge-registry.jsonl",
+      "total": 15,
+      "closed": 3,
+      "open": 12
+    }
+  },
+  "note": "TR-006 (concurrency) and TR-007..TR-009/TR-014 (persistent journal) are the next workstreams; they are open in the treasury registry. The agent allocation in the review (Codex 1-4 + independent verifier) is a plan for Ahmad, not work done here."
+}
