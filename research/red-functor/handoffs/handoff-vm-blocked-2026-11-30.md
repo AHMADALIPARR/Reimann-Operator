@@ -86,6 +86,15 @@ open in Reimann-Operator).
   `receipt.txt`; run `admission.smt2` with an SMT solver (expected
   UNSAT ×3).
 
+- **Update 2026-11-30 (later host, branch `l500-pq-twin-ossl35`):** This item is no longer blocked. The later host has OpenSSL 3.5.9; the harness built with
+  `gcc -std=c11 -O2 -Wall -Wextra -Werror -I/usr/include pq_twin.c -o pq_twin -L/usr/lib/x86_64-linux-gnu -lssl -lcrypto`
+  (pkg-config was not installed; flags taken from openssl.pc 3.5.9), build exit 0.
+  `./pq_twin` exit 0, output identical to `receipt.txt` (including 48 Boolean cases, negative/tamper/replay checks).
+  `admission.smt2` was run: z3 5.3.3 and cvc5 1.3.1 (`--incremental`) both UNSAT ×3, exit 0.
+  See `experimental/l500-lab/c/pq-twin/transcript-ossl-3.5.9-2026-11-30.txt`.
+  Historical note above (original VM OpenSSL 3.0.13, no SMT solver) remains accurate for that host.
+  This does **not** close the L500 Lean crypto premise. L502 was not touched.
+
 ## 5. Full lake build / full verify.sh — runs here, but do NOT re-run
 
 - **What:** A full `lake build` (~25–30 min isolated, 1.5 CPUs) and
