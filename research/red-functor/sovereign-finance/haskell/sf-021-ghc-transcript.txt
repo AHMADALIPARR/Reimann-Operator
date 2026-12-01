@@ -1,0 +1,212 @@
+SF-021 GHC 9.6.6 execution transcript
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+
+Date: 2026-11-30 17:30:48 PST (America/Los_Angeles)
+Repo: AHMADALIPARR/Reimann-Operator
+Branch: sf-021-ghc (based on origin/main 77ae800)
+Compiler: The Glorious Glasgow Haskell Compilation System, version 9.6.6
+  /usr/bin/ghc     sha256 ce084fbba2c99b51ff08ad4183459389444c7cc1e0e6177b3f6430636973eb49
+  /usr/bin/runghc  sha256 e1f9ff90c01b589b614bcd41e2704b96bfddf125a3ca76a847602a91578f14bb
+Working directory for the Haskell runs:
+  research/red-functor/sovereign-finance/haskell
+Packages: base-4.18.2.1 only (ghc-pkg has no QuickCheck/tasty/hspec;
+  none were installed or vendored).
+
+haskell/Contracts.hs is first-party (audit tag [1P]), not a frozen
+verbatim drop. The module was constructed in place. Frozen paths
+(hkdsl/*, prolog/snapkitty_proofs.pl, klong/interchange.k, etc.)
+were not touched.
+
+============================================================
+1. As-received source (origin/main 77ae800) — defects
+============================================================
+
+haskell/Contracts.hs is a four-line stub and defines nothing:
+
+-- OPEN proof obligation: contracts. Not implemented.
+-- See audit/proof-debt.jsonl.
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2026 AHMADALIPARR
+
+The handoff / remaining-debt map require: construct the module
+(definitions + properties), verify with runghc, and record the
+exact checks. The as-received Check.hs does not import Contracts
+(REMAINING-DEBT-MAP: Check.hs covers transfer/ledger/settlement/
+FX/parity, not contracts).
+
+Compiling the stub as-received (temp copy, not the worktree):
+
+$ ghc -Wall Contracts.hs
+exit:1
+stdout/stderr:
+[1 of 2] Compiling Main             ( Contracts.hs, Contracts.o )
+
+Contracts.hs:1:1: error:
+    The IO action ‘main’ is not defined in module ‘Main’
+  |
+1 | -- OPEN proof obligation: contracts. Not implemented.
+  | ^
+
+$ runghc Contracts.hs
+exit:1
+stdout/stderr:
+Contracts.hs:0:53: error: [GHC-88464]
+    Variable not in scope: main :: IO a0
+    Suggested fix: Perhaps use ‘min’ (imported from Prelude)
+
+============================================================
+2. Fixes (SF-021 scope only)
+============================================================
+
+1. Constructed haskell/Contracts.hs. Reason: the file was a stub
+   and had no contract definitions or properties, which is the
+   whole SF-021 obligation. The new module is a first-party
+   exact-Rational mirror:
+   - certain-cashflow combinators Zero, One, Give, And, Scale,
+     When, plus derived zcb and couponBond
+   - cashflows, aggregateFlows, presentValue, settleContract
+     (settlement is a balanced holder/counterparty transaction)
+   - qpow, discountFactor, compoundRec, compoundClosed, npv,
+     couponSum, bondPrice, bondPriceClosed, mirroring the closed
+     Coq identities in CompoundInterest.v, NetPresentValue.v,
+     BondPricing.v, PutCallParity.v and NoArbitrage.v
+   - European callPayoff / putPayoff of a supplied spot (payoff
+     identities only; no pricing model, no stochastic calculus)
+   - contractChecks: 37 named exact-Rational properties
+   This is not a kernel proof.
+
+2. compoundRec rewritten as a single guarded definition. Reason:
+   the first draft used a separate equation `compoundRec a _r n`
+   with a negative-period guard; ghc -Wall reported
+   -Wunused-matches on the unused binding ‘a’. After the fix,
+   ghc -Wall -Werror exits 0 with no warnings.
+
+3. Added haskell/CheckContracts.hs, the SF-021 driver. Reason:
+   the ledger requires verification with runghc and a recorded
+   transcript of the exact checks. This is the dedicated runner.
+
+4. Check.hs now also runs contractChecks before "HASKELL: PASS".
+   Reason: verify.sh already calls `runghc Check.hs`; hooking the
+   new properties there means the existing Haskell step covers
+   SF-021 without widening the obligation. No pre-existing check
+   was changed.
+
+============================================================
+3. ghc -Wall -Werror (fresh output directory)
+============================================================
+
+$ ghc -Wall -Werror -outputdir /tmp/sf021-wall-fresh \
+    -o /tmp/sf021-wall-fresh/CheckContracts CheckContracts.hs
+exit:0
+stdout/stderr:
+[1 of 5] Compiling Currency         ( Currency.hs, /tmp/sf021-wall-fresh/Currency.o )
+[2 of 5] Compiling Ledger           ( Ledger.hs, /tmp/sf021-wall-fresh/Ledger.o )
+[3 of 5] Compiling Contracts        ( Contracts.hs, /tmp/sf021-wall-fresh/Contracts.o )
+[4 of 5] Compiling Main             ( CheckContracts.hs, /tmp/sf021-wall-fresh/Main.o )
+[5 of 5] Linking /tmp/sf021-wall-fresh/CheckContracts
+
+Build artifacts were written under /tmp, not into the repository.
+
+============================================================
+4. ./CheckContracts (compiled binary)
+============================================================
+
+$ /tmp/sf021-wall-fresh/CheckContracts
+  (same binary also at /tmp/sf021-build/CheckContracts; both exit 0)
+exit:0
+stderr: (empty)
+stdout:
+PASS: give involution, same aggregated flows
+PASS: give negates present value
+PASS: holder and counterparty present values sum to zero
+PASS: And Zero c same flows as c
+PASS: And c Zero same flows as c
+PASS: And is commutative on aggregated flows
+PASS: And is associative on aggregated flows
+PASS: Scale k (Scale k' c) same flows as Scale (k*k') c
+PASS: Scale 0 c has zero present value
+PASS: Scale 1 c same flows as c
+PASS: Scale distributes over And
+PASS: When 0 c same flows as c
+PASS: When n shifts every cashflow time by n
+PASS: settlement of every fixture is a balanced transaction
+PASS: settling Give c negates the holder net of c
+PASS: zcb t k present value is k * discountFactor r t
+PASS: couponBond present value equals bondPrice
+PASS: qpow 1 n = 1
+PASS: discountFactor is the inverse of compounding
+PASS: present-value-then-forward returns K
+PASS: compoundRec equals compoundClosed
+PASS: compound example: 100 at 1/10 for 2 periods is 121
+PASS: compound is not simple interest (121 /= 120)
+PASS: compound at zero rate returns the principal
+PASS: npv of no cashflows is 0
+PASS: npv example: r=1, flow 2 at t=1, is 1
+PASS: npv at time zero is the cashflow itself
+PASS: npv of a concatenation is the sum of npvs
+PASS: npv scales linearly
+PASS: npv is not the undiscounted sum (1 /= 2)
+PASS: bondPrice equals the geometric closed form, r /= 0
+PASS: bondPrice at zero rate is n*C + F
+PASS: call minus put payoff equals S - K (ITM, OTM, ATM, equal negatives)
+PASS: discounted put-call example: S=10, K=8, r=1, n=1, C-P = 6
+PASS: discounted parity is not the undiscounted identity (6 /= 2)
+PASS: in-the-money call payoff 10 vs 8 is 2; put is 0
+PASS: in-the-money put payoff 8 vs 10 is 2; call is 0
+SF-021: 37 checks PASS
+
+============================================================
+5. runghc CheckContracts.hs
+============================================================
+
+$ runghc CheckContracts.hs
+exit:0
+stderr: (empty)
+stdout: identical to section 4 (37 PASS lines + "SF-021: 37 checks PASS").
+
+============================================================
+6. runghc Check.hs (umbrella, including the 37 new checks)
+============================================================
+
+$ runghc Check.hs
+exit:0
+stderr: (empty)
+stdout: the pre-existing tranche-1 / SF-023–SF-026 checks, then the
+37 contract checks above, then:
+HASKELL: PASS
+
+PASS lines: 98. FAIL lines: 0.
+(61 pre-existing checks + 37 SF-021 checks.)
+
+============================================================
+7. Source hashes after the fixes
+============================================================
+
+$ sha256sum Contracts.hs CheckContracts.hs Check.hs Currency.hs Ledger.hs
+76572910981b3c6497c2817b9de34e12e70da63d19232ea7fb29efa09c4e697f  Contracts.hs
+3dc7a03e63c3a291d711f52fd414d385a64d43e088210cc3047a0f7904ceacde  CheckContracts.hs
+c0588d2821eadb02e87c6b36559d721d739cb65b5b130e7ad2063c713a925adc  Check.hs
+69a38b0ecfd77fb005860548056c309ac56469e3c617acd19bab554257e9c8c2  Currency.hs
+391a5f8f9b5afb60c1bf158c2e9e16ceced1bfc49fc6b07d60286c2b624c975a  Ledger.hs
+
+Currency.hs and Ledger.hs are unchanged from origin/main.
+
+============================================================
+8. Files changed for this closure
+============================================================
+
+haskell/Contracts.hs — constructed (replaced the four-line stub).
+haskell/CheckContracts.hs — new, the executable checks recorded
+  above.
+haskell/sf-021-ghc-transcript.txt — this file.
+haskell/Check.hs — two insertions: import Contracts
+  (contractChecks), and mapM_ (uncurry check) contractChecks
+  before the existing "HASKELL: PASS".
+audit/proof-debt.jsonl — SF-021 row only, status closed, receipt
+  points here.
+
+Other ledger rows, DEBT-LEDGER.md, inventory.md, README.md,
+assumptions.jsonl, REMAINING-DEBT-MAP.md, the handoff files,
+frozen/vendored drops, verify.sh, and a full lake build were
+not touched or run.

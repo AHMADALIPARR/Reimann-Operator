@@ -43,6 +43,7 @@ import SFOperators
   , seal55
   , wormAppend
   )
+import Contracts (contractChecks)
 import Settlement (settleBatch)
 import System.Exit (exitFailure)
 
@@ -145,4 +146,5 @@ main = do
     (length ["T1:QLG_Six_Solutions", "T2:SLA_Homomorphism", "T3:QRA_Zero_Entropy",
       "T4:Tripartite_Isomorphism", "T5:JWT_Witness_Bounded", "T6:Jordan_Contraction",
       "T7:Scaling_Arithmetic", "T8:Prime_Seal_Arithmetic"] == 8)
+  mapM_ (uncurry check) contractChecks
   putStrLn "HASKELL: PASS"
