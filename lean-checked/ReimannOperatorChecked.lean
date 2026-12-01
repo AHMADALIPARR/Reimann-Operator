@@ -15,6 +15,7 @@ import ReimannOperatorChecked.PrimeGas.ThermodynamicDifferentiation
 import ReimannOperatorChecked.PrimeGas.HamiltonianDiagonal
 import ReimannOperatorChecked.PrimeGas.Gate3BDiagonal
 import ReimannOperatorChecked.PrimeGas.Gate3BSelfAdjoint
+import ReimannOperatorChecked.PrimeGas.Gate3BTrace
 import ReimannOperatorChecked.PrimeGas.RedReferenceFunctor
 import ReimannOperatorChecked.PrimeGas.RedEnergyConservation
 import ReimannOperatorChecked.PrimeGas.RedEquilibriumMinima

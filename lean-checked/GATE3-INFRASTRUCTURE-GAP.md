@@ -89,3 +89,28 @@ Classical.choice, Quot.sound) proves, for `ham := ⟨HDomain, hamLinear⟩`:
 
 Still open: items (3)–(5) (G3-BRIDGE-002..004), tracked separately.
 Gate 3 as a whole stays BLOCKED until those close.
+## Update 2026-11-30 — G3-BRIDGE-002..004 (`PrimeGas/Gate3BTrace.lean`)
+
+Diagonal case, zero-based (H eₙ = log(n+1) eₙ, maximal domain `HDomain` from
+`Gate3BDiagonal.lean`). Kernel-checked; `#print axioms` = `[propext, Classical.choice,
+Quot.sound]` for every theorem; no sorry / admit / new axioms.
+
+| Bridge | Status | Lean |
+|---|---|---|
+| G3-BRIDGE-002 D_s = exp(−sH) | **CLOSED (diagonal functional calculus)** | `heatOp`, `heatOp_apply_exp`, `heatOp_mem_HDomain`, `ham_heatOp_apply`, `ham_heatOp_norm_le`, `ham_heatOp_commute`, `heatOp_isSelfAdjoint`, `heatOp_isPositive`, `heatOp_mul`, `heatOp_zero`, `heatOp_eq_diagOp` |
+| G3-BRIDGE-003 D_s trace class (s > 1) | **CLOSED (canonical-basis formulation — see caveat)** | `IsTraceClassStd`, `cfcAbs_heatOp`, `heatOp_isTraceClassStd`, `heatOp_traceClass_basis`, `heatOp_eq_adjoint_mul_half`, `heatOp_half_hilbertSchmidt` |
+| G3-BRIDGE-004 Tr(D_s) = ζ(s) (s > 1) | **CLOSED** | `traceStd_heatOp_eq_zeta`, `traceStd_heatOp_eq_tsum`, `hasSum_trace_heatOp`, `hasSum_trace_heatOp_basis` (every Hilbert basis), `traceStd_diagOp_eq_zeta`, `gate3B_trace_identity` |
+
+Caveats (not weakened, labelled):
+
+* Mathlib (v4.34.0-rc1) still has **no trace-class / Schatten-1 class**. Trace class is
+  stated in the textbook form ∑ₙ ⟨|T| eₙ, eₙ⟩ < ∞ in the canonical basis, with
+  |T| = `CFC.abs T` (Mathlib's C*-algebra absolute value). For D_s the condition is also
+  proved in every Hilbert basis, and D_s = (D_{s/2})† D_{s/2} with D_{s/2} Hilbert–Schmidt.
+  General basis-independence of `IsTraceClassStd` / `traceStd` is not proved.
+* exp(−sH) is the **diagonal** functional calculus (entries e^{−s log(n+1)}), linked to
+  unbounded H through `HDomain` / `hamLinear`. The Borel functional calculus of an
+  unbounded self-adjoint operator is still absent from Mathlib; identifying D_s with
+  that calculus additionally needs G3-BRIDGE-001 plus that infrastructure.
+* Gate 3 as a whole remains open until G3-BRIDGE-001 (self-adjointness of unbounded H,
+  separate module `Gate3BSelfAdjoint.lean`) is verified and accepted.
