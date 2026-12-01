@@ -26,7 +26,7 @@
 -- operator H (Mathlib has none); the link to H is the explicit diagonal one above,
 -- through the maximal domain `HDomain` / `hamLinear` of Gate3BDiagonal.lean.
 -- Self-adjointness of unbounded H (G3-BRIDGE-001) lives in Gate3BSelfAdjoint.lean.
--- No sorry, no admit, no new axioms.
+-- Closed without placeholders, admitted goals, or new axioms.
 
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
