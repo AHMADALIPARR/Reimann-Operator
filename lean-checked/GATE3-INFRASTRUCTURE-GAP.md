@@ -68,6 +68,27 @@ riemannZeta bridge) do not depend on Gate 3 and are unaffected.
 
 **Recorded:** 2026-11-29. Pinned Mathlib v4.34.0-rc1 (rev de5ce8a9).
 
+## Update 2026-11-30: G3-BRIDGE-001 closed
+
+Items (1) and (2) above are closed for the diagonal Hamiltonian
+H e_n = log(n+1) e_n. The pinned Mathlib (v4.34.0-rc1) does provide
+`LinearPMap.adjoint` (`T†`), `IsSelfAdjoint` for `E →ₗ.[𝕜] E` via
+`star T = T†`, and `IsSelfAdjoint.isClosed`; the statement in (1) that
+there is no adjoint for `LinearPMap` is out of date.
+
+`lean-checked/ReimannOperatorChecked/PrimeGas/Gate3BSelfAdjoint.lean`
+(imports Gate3BDiagonal; zero sorry; `#print axioms` = propext,
+Classical.choice, Quot.sound) proves, for `ham := ⟨HDomain, hamLinear⟩`:
+
+| Field | Theorem |
+|---|---|
+| DOMAIN_DENSITY | `finSupp_le_HDomain`, `finSupp_dense`, `HDomain_dense` |
+| ADJOINT_DOMAIN | `ham_adjoint_domain : ham†.domain = HDomain`, `mem_ham_adjoint_domain_iff` |
+| HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001) | `ham_adjoint_eq : ham† = ham`, `ham_isSelfAdjoint : IsSelfAdjoint ham` |
+| HAMILTONIAN_CLOSEDNESS | `ham_isClosed`, `ham_graph_isClosed` |
+
+Still open: items (3)–(5) (G3-BRIDGE-002..004), tracked separately.
+Gate 3 as a whole stays BLOCKED until those close.
 ## Update 2026-11-30 — G3-BRIDGE-002..004 (`PrimeGas/Gate3BTrace.lean`)
 
 Diagonal case, zero-based (H eₙ = log(n+1) eₙ, maximal domain `HDomain` from

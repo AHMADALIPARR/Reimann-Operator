@@ -23,6 +23,7 @@ kernel-checked theorem counts as PROVED) / OPEN.
 | RED-ENERGY-001 — A8 | Nonlinear RED energy conservation, `dH/dt = 0` along trajectories | DISCHARGED (PROVED) | `lean-checked/ReimannOperatorChecked/PrimeGas/RedEnergyConservation.lean` — `redEnergy_hasDerivAt_zero` :141, `redEnergy_deriv_zero` :175, `redEnergy_const` :185; supporting `hasDerivAt_redPotential` :116 (U′ from the integral definition via FTC), `deriv_redPotential` :129 | red-lean-receipt.json |
 | RED-EQUIL-001 — A9 | Second-derivative positivity at BOTH regular equilibria | DISCHARGED (PROVED) | `lean-checked/ReimannOperatorChecked/PrimeGas/RedEquilibriumMinima.lean` — `redPotentialDeriv_second_pos` :226, `redPotentialDeriv_second_neg` :237, `deriv_deriv_redPotential_pos` :250, `deriv_deriv_redPotential_neg` :255; exact `U''(v0) = C * ((e-1)/e) * ((2e-1)/e)` in `hasDerivAt_redPotentialDeriv_pos` :171, `hasDerivAt_redPotentialDeriv_neg` :197 | red-lean-receipt.json |
 | RED-EQUIL-002 — A9 | Strict local energy minima at BOTH regular equilibria (±29.347340269379632 V, 0) | DISCHARGED (PROVED) | same file — potential: `redPotential_strictLocalMin_pos` :437, `redPotential_strictLocalMin_neg` :442; full energy H(v,i): `redEnergy_strictLocalMin_pos` :449, `redEnergy_strictLocalMin_neg` :473 (δ = 1/2; exact equilibria `redVpos = (exp 1 - 1) * redC` :43, `redVneg = -redVpos` :44; decimals ±29.347340269379632 V and g′(v0) = 1.632120558828558 are the verified numeric evaluations of these exact forms, audit 2026-11-29 §2.2) | red-lean-receipt.json |
+| RED-STABILITY-001 — A11 | Nonlinear Lyapunov stability of BOTH regular equilibria (±29.347340269379632 V, 0): ∀ ε > 0, ∃ δ > 0, every qualifying trajectory starting within δ (sup metric on (v, i)) stays within ε at every time of its interval (forwards and backwards) | DISCHARGED (PROVED) | `lean-checked/ReimannOperatorChecked/PrimeGas/RedLyapunovStability.lean` — `red_lyapunov_stable_pos` :229, `red_lyapunov_stable_neg` :238 (general form `red_lyapunov_stable_of_strictMin` :195); qualifying trajectory `RedQualifyingTrajectory` :76 (order-connected time interval, continuity on it, A8 state-form equations + g′(v) ≠ 0 at interior times); interval energy conservation `RedQualifyingTrajectory.energy_eq` :98 (MVT from A8); trapping-region lemma `red_trap` :131, explicit traps `red_trap_region_pos` :248 / `red_trap_region_neg` :275; sublevel gap on compact spheres `red_sphere_energy_gap` :180; non-vacuity: constant equilibrium trajectories qualify, `redQualifying_const_pos` :304 / `_neg` :320, `red_lyapunov_hyps_satisfiable_pos` :337 / `_neg` :343. Axioms: [propext, Classical.choice, Quot.sound] only | `lake build ReimannOperatorChecked.PrimeGas.RedLyapunovStability` exit 0 (2026-11-30) |
 | RED-SIGMAMIN-001 — A4 | SigmaMin returned σ_max, not σ_min (audit §1.5/§5.1; diag(2,1) gave ≈2.0) | DISCHARGED (verified by test) | `research/red-functor/operators/red_functor.bqn`, `SigmaMin` lines 147–158 (inverse iteration on regularised Gram matrix via new `CSolve`, 40 iters, eps=1e-12·(1+max diag G), deterministic start-vector tilt) | sigma-min-receipt.json — A6: diag(2,1) now 1 (was ≈2.0); all 14 SigmaMin cases PASS at 1e-9 |
 | RED-SIGMAMIN-002 — A5 | Independent exact 2×2 singular-value oracle (closed form, no iteration) | DISCHARGED (verified by test) | `research/red-functor/operators/sigma_oracle.bqn` (NEW), `SigmaOracle` lines 29–40 (eigenvalues of AᴴA: λ=(tr±√((g00−g11)²+4\|g01\|²))/2, σ=√λ) | sigma-min-receipt.json — A6: 10 oracle cases PASS; standalone run exit 0 (diag(2,1)→⟨1,2⟩, rotation→⟨1,1⟩, singular→⟨0,2⟩) |
 | RED-SIGMAMIN-003 — A4 | CSolve complex linear solve for inverse iteration | DISCHARGED (verified by test) | `research/red-functor/operators/red_functor.bqn`, `CSolve` lines 95–121 (Gaussian elimination, partial pivoting) | sigma-min-receipt.json — 7 known systems exact (incl. pivot swap + complex + 3×3) |
@@ -61,6 +62,14 @@ kernel-checked theorem counts as PROVED) / OPEN.
   strict local minima follow from the sign of U′ on each side of each
   equilibrium (U′ < 0 left, U′ > 0 right) via strict monotonicity, plus
   `(1/2) L i² ≥ 0` with equality only at `i = 0`.
+- A11 (Lyapunov stability) is proved from A8 + A9 only: interval energy
+  conservation by the mean value theorem, a positive energy gap on the
+  compact sphere of radius r (minimum attained), continuity of H at the
+  equilibrium, and the intermediate value theorem on t ↦ dist(x(t), x*).
+  No existence or global-solution assumption is made; the statement
+  quantifies over every qualifying trajectory on any interval. NOT
+  claimed: asymptotic stability (false for this conservative system),
+  existence/uniqueness of solutions, anything at the zero state.
 - All Lean theorems depend only on the standard axioms
   `[propext, Classical.choice, Quot.sound]` (`#print axioms`).
   No `sorry`/`admit` in any checked-track file.
@@ -73,5 +82,5 @@ kernel-checked theorem counts as PROVED) / OPEN.
 
 ## Counts
 
-- Discharged in this program: 15 (6 Lean PROVED + 9 BQN verified-by-test). The RED-SIGMAMIN-004 open follow-up (BM-001/BM-002) is closed; see the BM-001/BM-002 rows above.
+- Discharged in this program: 16 (7 Lean PROVED + 9 BQN verified-by-test). The RED-SIGMAMIN-004 open follow-up (BM-001/BM-002) is closed; see the BM-001/BM-002 rows above.
 - Open: 2 (continuous circuit, zero state by design).
