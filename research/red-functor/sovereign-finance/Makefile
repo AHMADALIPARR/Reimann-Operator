@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 AHMADALIPARR
 
-.PHONY: verify coq lean haskell smt clean
+.PHONY: verify coq lean haskell smt treasury clean
 
-verify: coq lean haskell prolog smt
+verify: coq lean haskell prolog smt treasury
+
+treasury:
+	coqc -Q treasury/coq TreasuryKernel treasury/coq/TreasuryKernel.v
+	lean treasury/lean/TreasuryKernel.lean
+	cd treasury/haskell && runghc TreasuryCheck.hs
 
 coq:
 	coqc -Q coq SovereignFinance coq/LedgerConservation.v

@@ -1,0 +1,55 @@
+{
+  "kernel": "Sovereign Treasury Kernel v0.1",
+  "parent": "e2b0d7d884e9611eaea0c9fd4b3f73537f88a87d",
+  "coq": {
+    "file": "treasury/coq/TreasuryKernel.v",
+    "sha256": "e275e9684b295b155f0ca99bdac27677a7bb4d3b7ce9b964183a1b770cd0ca3d",
+    "command": "coqc TreasuryKernel.v",
+    "exit": 0,
+    "theorems": [
+      "tr001_conservation",
+      "tr002_unauthorized",
+      "tr003_insufficient",
+      "tr004_idempotent",
+      "tr005_atomic_journal"
+    ],
+    "axioms": "none (Qeq is the rational equality; no Axiom commands, no Admitted)"
+  },
+  "lean": {
+    "file": "treasury/lean/TreasuryKernel.lean",
+    "sha256": "b75bf670c25f82e853b528b501ada68ddcd2cccff2cf2d8867e4bf30709d5026",
+    "command": "lean TreasuryKernel.lean (core Lean v4.19.0)",
+    "exit": 0,
+    "theorems": [
+      "tr001_conservation",
+      "tr002_unauthorized",
+      "tr003_insufficient",
+      "tr004_idempotent",
+      "tr005_atomic_journal"
+    ],
+    "axioms": "[propext, Quot.sound] for all 5 theorems (#print axioms, exit 0, zero sorry)"
+  },
+  "haskell": {
+    "files": [
+      "treasury/haskell/TreasuryKernel.hs",
+      "treasury/haskell/TreasuryCheck.hs"
+    ],
+    "sha256": {
+      "TreasuryKernel.hs": "da55e5cd2088c1b76f7cf0d98470dd4993d6e681e198f07b9d163a99aa36a304",
+      "TreasuryCheck.hs": "5da402a12c2d2352bbaf0442fae5909e3f18c33511969a1105c200a3c649f124"
+    },
+    "command": "runghc TreasuryCheck.hs",
+    "exit": 0,
+    "checks": "9/9 PASS, TREASURY: PASS"
+  },
+  "registry": {
+    "file": "audit/treasury-registry.jsonl",
+    "total": 15,
+    "closed": 5,
+    "open": 10
+  },
+  "debt_ledger_fix": {
+    "file": "audit/DEBT-LEDGER.md",
+    "note": "Closed total corrected 21 -> 22, open 479 -> 478 (SF-020 KCL closure). JSONL verified: 500 total, 478 open, 22 closed."
+  }
+}

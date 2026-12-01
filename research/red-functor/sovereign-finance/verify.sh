@@ -16,8 +16,8 @@ if find . -name '*.py' -print -quit | grep -q .; then
   echo "FAIL: .py files present"; fail=1
 else echo "ok: no .py files"; fi
 
-step "sorry/admit gate (coq, lean, haskell, k)"
-if grep -rnE '\b(sorry|admit|Admitted|Axiom)\b' coq lean haskell k --include='*.v' --include='*.lean' --include='*.hs' --include='*.k' | grep -v 'OPEN' ; then
+step "sorry/admit gate (coq, lean, haskell, k, treasury)"
+if grep -rnE '\b(sorry|admit|Admitted|Axiom)\b' coq lean haskell k treasury --include='*.v' --include='*.lean' --include='*.hs' --include='*.k' | grep -v 'OPEN' ; then
   echo "FAIL: sorry/admit found"; fail=1
 else echo "ok: no sorry/admit"; fi
 
@@ -52,9 +52,18 @@ for f in Solvency Exposure; do
   if printf '%s\n' "$out" | grep -qv '^unsat$'; then echo "FAIL: expected only unsat"; fail=1; fi
 done
 
+step "treasury kernel v0.1 (TR-001..TR-005)"
+coqc -Q treasury/coq TreasuryKernel "treasury/coq/TreasuryKernel.v"
+echo "ok: treasury/coq/TreasuryKernel.v"
+lean treasury/lean/TreasuryKernel.lean
+echo "ok: treasury/lean/TreasuryKernel.lean"
+(cd treasury/haskell && runghc TreasuryCheck.hs)
+
 step "open proof debt (not compiled, listed)"
 grep -c '"status":"open"' audit/proof-debt.jsonl | xargs echo "open obligations:"
 grep -c '"status":"closed"' audit/proof-debt.jsonl | xargs echo "closed obligations:"
+grep -c '"status":"open"' audit/treasury-registry.jsonl | xargs echo "open treasury obligations:"
+grep -c '"status":"closed"' audit/treasury-registry.jsonl | xargs echo "closed treasury obligations:"
 
 if [ "$fail" -ne 0 ]; then echo "VERIFY: FAIL"; exit 1; fi
 echo "VERIFY: PASS"
