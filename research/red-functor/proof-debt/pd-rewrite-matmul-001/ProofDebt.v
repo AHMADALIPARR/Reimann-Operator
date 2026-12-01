@@ -1,3 +1,5 @@
+(* SPDX-License-Identifier: AGPL-3.0-only *)
+(* Copyright (C) 2026 AHMADALIPARR *)
 (* PD-REWRITE-MATMUL-001
    Destructive-rewrite proof-debt gate.
    Zero Admitted. Zero unapproved axioms.
@@ -154,22 +156,211 @@ Proof.
     + exact IH.
 Qed.
 
-(* ---------- Associativity obligation (recorded, not discharged) ---------- *)
+(* ---------- Associativity obligation (discharged 2026-11-30) ---------- *)
 
 Definition assoc_obligation (m n p q : nat)
   (A : Mat m n) (B : Mat n p) (C : Mat p q) : Prop :=
   matmul (matmul A B) C = matmul A (matmul B C).
 
-(* The obligation is open. It is not Admitted.
-   It is recorded as debt. *)
+(* The obligation is discharged in Coq by [assoc_obligation_holds].
+   It was never Admitted. [open_assoc] is kept so the historical
+   debt unit OpenObligation 8 remains nameable. *)
 
 Definition open_assoc : DebtUnit := OpenObligation 8.
 
-(* NOTE: the earlier `assoc_not_discharged` theorem claimed
-   ~ (forall ... assoc_obligation ...). That statement is FALSE:
-   matmul is associative, so the universal holds and its negation
-   cannot be proved. The theorem is removed; the obligation stays
-   registered here via assoc_obligation + open_assoc. *)
+(* Pointwise helpers for the associativity proof. *)
+
+Definition vscale (x : nat) {n : nat} (u : Vector.t nat n) : Vector.t nat n :=
+  Vector.map (fun y => x * y) u.
+
+Definition vadd {n : nat} (u w : Vector.t nat n) : Vector.t nat n :=
+  Vector.map2 Nat.add u w.
+
+Lemma nth_all_fin (n : nat) (i : Fin.t n) :
+  Vector.nth (all_fin n) i = i.
+Proof.
+  induction i as [|n i IH].
+  - reflexivity.
+  - simpl.
+    rewrite (Vector.nth_map Fin.FS (all_fin n) i i eq_refl).
+    rewrite IH. reflexivity.
+Qed.
+
+Lemma nth_get_col {n p : nat} (B : Mat n p) (j : Fin.t p) (i : Fin.t n) :
+  Vector.nth (get_col B j) i = Vector.nth (Vector.nth B i) j.
+Proof.
+  unfold get_col.
+  apply (Vector.nth_map (fun row => Vector.nth row j) B i i eq_refl).
+Qed.
+
+Lemma nth_matmul_row {n p : nat}
+    (row : Vector.t nat n) (B : Mat n p) (j : Fin.t p) :
+  Vector.nth (matmul_row row B) j = dot n row (get_col B j).
+Proof.
+  unfold matmul_row.
+  rewrite (Vector.nth_map (fun k => dot n row (get_col B k))
+                          (all_fin p) j j eq_refl).
+  rewrite nth_all_fin. reflexivity.
+Qed.
+
+Lemma nth_vscale {n : nat} (x : nat) (u : Vector.t nat n) (i : Fin.t n) :
+  Vector.nth (vscale x u) i = x * Vector.nth u i.
+Proof.
+  unfold vscale.
+  apply (Vector.nth_map (fun y => x * y) u i i eq_refl).
+Qed.
+
+Lemma nth_vadd {n : nat} (u w : Vector.t nat n) (i : Fin.t n) :
+  Vector.nth (vadd u w) i = Vector.nth u i + Vector.nth w i.
+Proof.
+  unfold vadd.
+  apply (Vector.nth_map2 Nat.add u w i i i eq_refl eq_refl).
+Qed.
+
+Lemma get_col_cons {n p : nat}
+    (brow : Vector.t nat p) (brows : Mat n p) (k : Fin.t p) :
+  get_col (Vector.cons _ brow _ brows) k
+  = Vector.cons _ (Vector.nth brow k) _ (get_col brows k).
+Proof.
+  unfold get_col. simpl. reflexivity.
+Qed.
+
+Lemma vadd_cons {n : nat}
+    (a : nat) (u : Vector.t nat n) (b : nat) (w : Vector.t nat n) :
+  vadd (Vector.cons _ a _ u) (Vector.cons _ b _ w)
+  = Vector.cons _ (a + b) _ (vadd u w).
+Proof.
+  unfold vadd. simpl. reflexivity.
+Qed.
+
+Lemma vscale_cons {n : nat} (x a : nat) (u : Vector.t nat n) :
+  vscale x (Vector.cons _ a _ u)
+  = Vector.cons _ (x * a) _ (vscale x u).
+Proof.
+  unfold vscale. simpl. reflexivity.
+Qed.
+
+Lemma map_cons {A B : Type} {n : nat}
+    (f : A -> B) (x : A) (xs : Vector.t A n) :
+  Vector.map f (Vector.cons _ x _ xs)
+  = Vector.cons _ (f x) _ (Vector.map f xs).
+Proof.
+  reflexivity.
+Qed.
+
+Lemma dot_cons {n : nat}
+    (x : nat) (xs : Vector.t nat n) (y : nat) (ys : Vector.t nat n) :
+  dot (S n) (Vector.cons _ x _ xs) (Vector.cons _ y _ ys)
+  = x * y + dot n xs ys.
+Proof.
+  reflexivity.
+Qed.
+
+Lemma dot_vadd {n : nat} (u w v : Vector.t nat n) :
+  dot n (vadd u w) v = dot n u v + dot n w v.
+Proof.
+  revert w v.
+  induction u as [|a n u IH]; intros w v.
+  - rewrite (Vector.nil_spec w), (Vector.nil_spec v). reflexivity.
+  - rewrite (Vector.eta w), (Vector.eta v).
+    rewrite vadd_cons, !dot_cons, IH.
+    lia.
+Qed.
+
+Lemma dot_vscale {n : nat} (x : nat) (u v : Vector.t nat n) :
+  dot n (vscale x u) v = x * dot n u v.
+Proof.
+  revert v.
+  induction u as [|a n u IH]; intros v.
+  - rewrite (Vector.nil_spec v). unfold vscale. simpl. rewrite Nat.mul_0_r. reflexivity.
+  - rewrite (Vector.eta v), vscale_cons, !dot_cons, IH.
+    lia.
+Qed.
+
+Lemma matmul_row_cons {n p : nat}
+    (x : nat) (xs : Vector.t nat n)
+    (brow : Vector.t nat p) (brows : Mat n p) :
+  matmul_row (Vector.cons _ x _ xs) (Vector.cons _ brow _ brows)
+  = vadd (vscale x brow) (matmul_row xs brows).
+Proof.
+  apply Vector.eq_nth_iff.
+  intros j1 j2 Heq. subst j2.
+  rewrite nth_matmul_row, nth_vadd, nth_vscale, nth_matmul_row.
+  rewrite get_col_cons, dot_cons.
+  reflexivity.
+Qed.
+
+Lemma matmul_cons {m n p : nat}
+    (row : Vector.t nat n) (rows : Mat m n) (B : Mat n p) :
+  matmul (Vector.cons _ row _ rows) B
+  = Vector.cons _ (matmul_row row B) _ (matmul rows B).
+Proof.
+  reflexivity.
+Qed.
+
+Lemma matmul_nil {n p : nat} (B : Mat n p) :
+  matmul (Vector.nil (Vector.t nat n)) B = Vector.nil _.
+Proof.
+  reflexivity.
+Qed.
+
+Lemma get_col_nil {p : nat} (j : Fin.t p) :
+  get_col (Vector.nil (Vector.t nat p)) j = Vector.nil _.
+Proof.
+  unfold get_col. simpl. reflexivity.
+Qed.
+
+Lemma dot_zero_vec {n : nat} (z v : Vector.t nat n) :
+  (forall i, Vector.nth z i = 0) ->
+  dot n z v = 0.
+Proof.
+  revert v.
+  induction z as [|a n z IH]; intros v Hz.
+  - rewrite (Vector.nil_spec v). reflexivity.
+  - pose proof (Hz Fin.F1) as Ha. simpl in Ha.
+    rewrite (Vector.eta v), dot_cons, Ha.
+    rewrite IH; [lia|].
+    intros i. apply (Hz (Fin.FS i)).
+Qed.
+
+Lemma dot_matmul_assoc {n p q : nat}
+    (row : Vector.t nat n) (B : Mat n p) (C : Mat p q) (j : Fin.t q) :
+  dot p (matmul_row row B) (get_col C j)
+  = dot n row (get_col (matmul B C) j).
+Proof.
+  revert row B.
+  induction n as [|n IH]; intros row B.
+  - rewrite (Vector.nil_spec row), (Vector.nil_spec B).
+    rewrite matmul_nil, get_col_nil.
+    simpl.
+    apply dot_zero_vec.
+    intros i. rewrite nth_matmul_row. reflexivity.
+  - rewrite (Vector.eta row), (Vector.eta B).
+    rewrite matmul_row_cons, dot_vadd, dot_vscale.
+    rewrite matmul_cons, get_col_cons, dot_cons, nth_matmul_row.
+    rewrite IH. reflexivity.
+Qed.
+
+
+Lemma matmul_row_assoc {n p q : nat}
+    (row : Vector.t nat n) (B : Mat n p) (C : Mat p q) :
+  matmul_row (matmul_row row B) C = matmul_row row (matmul B C).
+Proof.
+  apply Vector.eq_nth_iff.
+  intros j1 j2 Heq. subst j2.
+  rewrite !nth_matmul_row.
+  apply dot_matmul_assoc.
+Qed.
+
+Theorem assoc_obligation_holds {m n p q : nat}
+    (A : Mat m n) (B : Mat n p) (C : Mat p q) :
+  assoc_obligation m n p q A B C.
+Proof.
+  unfold assoc_obligation.
+  induction A as [|row m rows IH].
+  - reflexivity.
+  - simpl. rewrite IH, matmul_row_assoc. reflexivity.
+Qed.
 
 (* ---------- Debt conservation ---------- *)
 
