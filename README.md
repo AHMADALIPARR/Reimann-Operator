@@ -182,9 +182,25 @@ operators, and the G3-BRIDGE-001..004 bridges (self-adjointness
 of the maximal-domain diagonal Hamiltonian, the diagonal heat
 semigroup exp(−sH), trace class, and Tr = zeta(s)) close the
 remaining gaps one at a time. The RED equilibria are now proved
-nonlinearly Lyapunov stable (RED-STABILITY-001, A11). The two
-Gate 8 sorries in the legacy `lean/RiemannDiracOperator.lean`
-(lines 99 and 151, the Connes Trace Formula) remain open.
+nonlinearly Lyapunov stable (RED-STABILITY-001, A11).
+
+**Closed (2).** `eigenvalue_im_eq_zero`
+(`lean-checked/ReimannOperatorChecked/RiemannDiracOperator_checked.lean:65`,
+zero `sorry`): $A = A^*,\ Au = \mu u \implies \mathrm{Im}(\mu) = 0$.
+`critical_line_of_dirac_operator` (`:79`, zero `sorry`):
+$\zeta(s) = 0,\ 0 < \mathrm{Re}(s) < 1 \implies \mathrm{Re}(s) = \frac{1}{2}$,
+conditional on the spectral correspondence.
+
+**Never closed by anyone (3) — closable.** Each is a precise
+statement with an identified blocker, not RH itself:
+`self_adjoint_spectrum_is_real` (`lean/RiemannDiracOperator.lean:90`,
+`sorry` :99): $\lambda \in \sigma(D) \implies \mathrm{Im}(\lambda) = 0$.
+`riemann_hypothesis_via_dirac_operator` (`:114`, `sorry` :151):
+RH via the Connes trace formula. H10 zeta trace identity
+(`lean-checked/ReimannOperatorChecked/PrimeGas/HamiltonianDiagonal.lean`,
+BLOCKED on Mathlib infrastructure for unbounded self-adjoint and
+trace-class operators): $\mathrm{Tr}(e^{-sH}) = \zeta(s)$ for
+$H e_n = \log(n)\, e_n$.
 
 ## Sovereign finance, the Treasury Kernel, and the language registry
 
@@ -200,8 +216,15 @@ payments, atomic journal posting) in Coq, Lean, and Haskell, with
 a production registry kept separate from the 470 Parr-Folio
 research statements. v0.2 fixes eight v0.1 review findings and
 adds the FORGE asset model (FRG-001..FRG-003: supply invariant
-S_t = S_0 + M_t - B_t, reservation invariant, the universal asset
-type). SF-020 (KCL executed on ngn/k) and SF-021 (Haskell
+$S_t = S_0 + M_t - B_t$, reservation invariant, the universal asset
+type). TR-006 proves concurrency preserves solvency:
+$\forall\, is, st.\ \mathrm{Solvency}(st) \implies \mathrm{Solvency}(\mathrm{applySeq}(is, st))$
+where $\mathrm{Solvency}(st) \iff \sum_a \mathrm{bal}_a(st) = T_0 \land \forall a,\ \mathrm{bal}_a(st) \geq 0$ —
+`tr006_solvency` in `treasury/coq/TreasuryKernel.v` (Coq, exit 0, no
+axioms) and `treasury/lean/TreasuryKernel.lean` (Lean, exit 0,
+`[propext, Quot.sound]`), STM in `treasury/haskell/Concurrency.hs` +
+`ConcurrencyCheck.hs` (400/400 transfers, total conserved), TLA+ in
+`treasury/tla/Concurrency.tla` (TLC: no error, 209 states). SF-020 (KCL executed on ngn/k) and SF-021 (Haskell
 contracts, 37 checks) are closed. The full finance README is
 `research/red-functor/sovereign-finance/README.md`.
 
@@ -481,6 +504,8 @@ The built PDF is available as an artifact from the CI run or can be generated lo
 ├── research/red-functor/          # RED reference functor, APD-64, sovereign finance, proof debt
 │   ├── sovereign-finance/         # Exact money, Treasury Kernel, FORGE, proof-debt ledger
 │   │   ├── treasury/              # Sovereign Treasury Kernel (Coq/Lean/Haskell, TR-001..015)
+│   │   │   ├── haskell/Concurrency.hs, ConcurrencyCheck.hs  # TR-006 STM (400/400)
+│   │   │   └── tla/Concurrency.tla, Concurrency.cfg          # TR-006 TLA+ (TLC, 209 states)
 │   │   ├── audit/                 # proof-debt.jsonl, treasury-registry.jsonl, forge-registry.jsonl, receipts
 │   │   ├── hkdsl/                 # ParrFolioAlgebra.lean/.v (500 open PF debt statements)
 │   │   └── verify.sh              # Coq, Lean, Haskell, Prolog, Z3, treasury, FORGE, gates
