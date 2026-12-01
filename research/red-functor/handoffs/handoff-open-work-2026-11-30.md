@@ -127,11 +127,11 @@ into the codec/functor work.
 | Item | Status |
 |---|---|
 | L501, L503 | CLOSED (63033e47) |
-| L500 crypto premise | OPEN |
+| L500 crypto premise | OPEN (unchanged). The OpenSSL 3.5.9 PQ twin host run does not discharge this Lean formal premise (concrete-state preservation + trusted keys). |
 | L502 | **BLOCKED, awaiting Ahmad's direction.** ELF/VM receipts on GitHub are REAL — closing awaits his call. |
 | L504, L505, L506 | OPEN |
 | "1599 lab" | **Unidentified** — not on remote main, awaiting Ahmad's clarification |
-| PQ twin (`c/pq-twin/`) | Source present; build/run blocked on this host (OpenSSL 3.0.13, needs 3.5+). See `handoff-vm-blocked-2026-11-30.md` |
+| PQ twin (`c/pq-twin/`) | RUN 2026-11-30 on OpenSSL 3.5.9 (gcc 14.2.0): build exit 0, `./pq_twin` exit 0. Output matches `receipt.txt` (ML-DSA-65 sig=3309, SLH-DSA-SHA2-192s sig=16224, BOOLEAN_CASES=48 ADMIT=6 DENY=42, negative/tamper/replay rejected, PQTWIN_REFERENCE_OK=1). Transcript: `experimental/l500-lab/c/pq-twin/transcript-ossl-3.5.9-2026-11-30.txt` on branch `l500-pq-twin-ossl35`. SMT `admission.smt2`: z3 5.3.3 and cvc5 1.3.1 (`--incremental`) both UNSAT ×3, exit 0. Does **not** close the L500 crypto premise. Scope limits in `c/pq-twin/README.md` still apply. |
 | `lean/RiemannDiracOperator.lean` sorries | See Gate 8 above (lines 99, 151) |
 
 ## 8. UORW (depends on Reimann-Operator CRT work)
