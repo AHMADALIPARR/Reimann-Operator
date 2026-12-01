@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0
+# Copyright (C) 2026 Ahmad Ali Parr / SnapKitty Research Lab
+# Reproduced run of pq_twin on OpenSSL 3.5.9, 2026-11-30 16:27:12 PST (America/Los_Angeles).
+# Full log: transcript-ossl-3.5.9-2026-11-30.txt
+# pkg-config was not installed; flags taken from openssl.pc 3.5.9.
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I/usr/include pq_twin.c -o pq_twin -L/usr/lib/x86_64-linux-gnu -lssl -lcrypto
+# build exit: 0
+./pq_twin
+ML-DSA-65 signature=3309; SLH-DSA-SHA2-192s signature=16224
+BOOLEAN_CASES=48 ADMIT=6 DENY=42
+SYNTHETIC_POLICY_FIXTURES=PASS
+REPLAY_REJECTED=1
+PQTWIN_REFERENCE_OK=1
+# pq_twin exit: 0
+
+OpenSSL runtime: OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+SMT: RUN
+# /home/box/tools/bin/z3 -smt2 admission.smt2
+# Z3 version 5.3.3
+unsat
+unsat
+unsat
+# z3 exit: 0
+# /home/box/tools/bin/cvc5 --incremental admission.smt2
+# cvc5 version 1.3.1
+unsat
+unsat
+unsat
+# cvc5 exit: 0
