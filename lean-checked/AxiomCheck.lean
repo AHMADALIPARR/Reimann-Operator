@@ -15,6 +15,7 @@ open RiemannDiracOperatorChecked
 #print axioms second_connector_fails_reachability
 #print axioms weil_bound_exists
 #print axioms weil_bound_genus_two
+#print axioms sovereignty_lock
 
 -- ADR-008: axioms of the new machine-checked theorems.
 -- Arithmetic (CRT / word semantics / residue equivalence).

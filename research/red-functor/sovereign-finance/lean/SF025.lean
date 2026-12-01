@@ -15,6 +15,9 @@
 --   unrepaired file's own native_decide):
 --   18-prime seal is 117288381359406970983270, not 25765234841907911238790.
 --   12-prime seal is 7420738134810, not 3602879701896390.
+-- KERNEL CHECK (2026-11-30): every former `native_decide` in this file is now
+--   a kernel `decide`, so no
+--   theorem here depends on Lean.ofReduceBool or Lean.trustCompiler.
 -- RESTATEMENTS (same content, core-statable form; the supplied form needs
 --   types that do not exist in core Lean):
 --   qal_rate_bounds: the supplied rates mu = 0.08, gamma = 0.45, phi = 0.5
@@ -90,7 +93,7 @@ def prime_seal_18 : Nat := all_18_primes.foldl (· * ·) 1
 
 /-- True 18-prime seal (pasted 25765234841907911238790 is false). -/
 theorem prime_seal_18_value :
-    prime_seal_18 = 117288381359406970983270 := by native_decide
+    prime_seal_18 = 117288381359406970983270 := by decide
 
 theorem phi_inv_self_similarity :
     (3 : Nat) ∈ all_18_primes ∧ (23 : Nat) ∈ all_18_primes ∧ (41 : Nat) ∈ all_18_primes := by
@@ -109,7 +112,7 @@ theorem hilbert_space_exponential (N : Nat) :
     rw [e1, show 2 * n + 2 = (2 * n + 1) + 1 from by omega,
       Nat.pow_succ, Nat.pow_succ, Nat.pow_succ, ih, Nat.mul_assoc]
 
-theorem classical_simulation_limit : (2 : Nat) ^ 40 = 1099511627776 := by native_decide
+theorem classical_simulation_limit : (2 : Nat) ^ 40 = 1099511627776 := by decide
 
 -- ============================================================
 -- SECTION 9: IBM rate bounds, integer form.
@@ -137,7 +140,7 @@ theorem extended_primes_are_prime : extended_primes.all Nat.Prime := by decide
 
 /-- True 12-prime seal (pasted 3602879701896390 is false). -/
 theorem extended_prime_seal_value :
-    extended_prime_seal = 7420738134810 := by native_decide
+    extended_prime_seal = 7420738134810 := by decide
 
 theorem fibonacci_banach_self_similarity :
     (3 : Nat) ∈ extended_primes ∧ (23 : Nat) ∈ extended_primes := by decide
