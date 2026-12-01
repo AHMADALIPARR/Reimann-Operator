@@ -63,6 +63,9 @@
 --   against exact 1/p^2 sums); the Prolog attestation (preserved verbatim
 --   in prolog/snapkitty_proofs.pl, with two broken rules documented there
 --   and in the ledger).
+-- KERNEL CHECK (2026-11-30): every former `native_decide` in this file is now
+--   a kernel `decide` (prime-list checks raise maxRecDepth locally), so no
+--   theorem here depends on Lean.ofReduceBool or Lean.trustCompiler.
 -- All theorems: exit 0, zero errors, no unfinished proofs, standard axioms only.
 
 /-- Standard primality (core Lean v4.19.0 has no `Nat.Prime`). -/
@@ -177,7 +180,7 @@ def hawk_256_attack : HAWKAttack where
 
 theorem hawk_key_halved :
     hawk_256_attack.original_security - hawk_256_attack.reduced_security = 26 := by
-  native_decide
+  decide
 
 theorem hawk_specific_no_mlkem :
     hawk_256_attack.hawk_specific = true := by rfl
@@ -209,14 +212,14 @@ def aes_7_round_attack : AESMobiusAttack where
   autonomous := true
 
 theorem aes_rounds_not_full :
-    aes_7_round_attack.rounds_broken < aes_7_round_attack.total_rounds := by native_decide
+    aes_7_round_attack.rounds_broken < aes_7_round_attack.total_rounds := by decide
 
 theorem mobius_eliminates_256_guesses :
     aes_7_round_attack.guess_elimination = 256 := by rfl
 
 theorem aes_speedup_range :
     aes_7_round_attack.min_speedup >= 200 ∨ aes_7_round_attack.max_speedup <= 800 := by
-  native_decide
+  decide
 
 theorem aes_fully_autonomous :
     aes_7_round_attack.autonomous = true := by rfl
@@ -241,10 +244,10 @@ def lea_13_attack : LEAAttack where
   end_to_end := true
 
 theorem lea_practical :
-    lea_13_attack.practical = true ∨ lea_13_attack.end_to_end = true := by native_decide
+    lea_13_attack.practical = true ∨ lea_13_attack.end_to_end = true := by decide
 
 theorem lea_plaintexts_feasible :
-    lea_13_attack.max_plaintexts_log2 <= 30 := by native_decide
+    lea_13_attack.max_plaintexts_log2 <= 30 := by decide
 
 structure SerpentAttack where
   rounds_broken : Nat
@@ -259,7 +262,7 @@ def serpent_6_attack : SerpentAttack where
   improves_decryption_log2 := 90
 
 theorem serpent_reduced_round :
-    serpent_6_attack.rounds_broken < serpent_6_attack.total_rounds := by native_decide
+    serpent_6_attack.rounds_broken < serpent_6_attack.total_rounds := by decide
 
 -- ============================================================
 -- SECTION 5: Pauli Oracle Compiler (Prime 233)
@@ -299,7 +302,7 @@ def t_gate_cost_per_call : Nat := 1
 theorem pauli_covers_three_oracles :
     (OracleType.bernstein_vazirani != OracleType.deutsch_jozsa) ∨
     (OracleType.deutsch_jozsa != OracleType.kuperberg) ∨
-    (OracleType.kuperberg != OracleType.bernstein_vazirani) := by native_decide
+    (OracleType.kuperberg != OracleType.bernstein_vazirani) := by decide
 
 -- ============================================================
 -- SECTION 6: 1024-Agent Swarm Staging (Prime 229)
@@ -326,10 +329,10 @@ def mythos_swarm : SwarmConfig where
 
 theorem swarm_partitions_evenly :
     mythos_swarm.agents_per_role * mythos_swarm.roles.length = mythos_swarm.total_agents := by
-  native_decide
+  decide
 
 theorem swarm_four_roles :
-    mythos_swarm.roles.length = 4 := by native_decide
+    mythos_swarm.roles.length = 4 := by decide
 
 theorem swarm_cycle_stealing_enabled :
     mythos_swarm.cycle_stealing = true := by rfl
@@ -347,10 +350,10 @@ theorem grover_quadratic_only (n : Nat) (hn : n > 0) :
   omega
 
 theorem key_doubling_defeats_grover :
-    grover_speedup 256 = 128 := by native_decide
+    grover_speedup 256 = 128 := by decide
 
 theorem aes256_post_grover_secure :
-    grover_speedup 256 >= 128 := by native_decide
+    grover_speedup 256 >= 128 := by decide
 
 -- ============================================================
 -- SECTION 8: Verification Bottleneck (Prime 251)
@@ -373,10 +376,10 @@ def aes_timeline : DiscoveryTimeline where
   end_to_end_runnable := false
 
 theorem hawk_discovery_faster_than_verification :
-    hawk_timeline.llm_hours < hawk_timeline.human_weeks * 168 := by native_decide
+    hawk_timeline.llm_hours < hawk_timeline.human_weeks * 168 := by decide
 
 theorem aes_verification_bottleneck :
-    aes_timeline.human_weeks > aes_timeline.llm_hours / 24 := by native_decide
+    aes_timeline.human_weeks > aes_timeline.llm_hours / 24 := by decide
 
 -- ============================================================
 -- SECTION 9: Swarm Cognitive Diversity
@@ -411,23 +414,25 @@ def all_55_primes : List Nat :=
    197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257]
 
 theorem all_55_primes_count :
-    all_55_primes.length = 55 := by native_decide
+    all_55_primes.length = 55 := by decide
 
 theorem mythos_primes_count :
-    mythos_primes.length = 11 := by native_decide
+    mythos_primes.length = 11 := by decide
 
+set_option maxRecDepth 20000 in
 theorem all_55_are_prime :
-    all_55_primes.all (fun p => Nat.Prime p) := by native_decide
+    all_55_primes.all (fun p => Nat.Prime p) := by decide
 
+set_option maxRecDepth 20000 in
 theorem mythos_primes_are_prime :
-    mythos_primes.all (fun p => Nat.Prime p) := by native_decide
+    mythos_primes.all (fun p => Nat.Prime p) := by decide
 
 def prime_seal_55 : Nat := all_55_primes.foldl (· * ·) 1
 
 /-- Computed value of the supplied 55-prime seal def (the email states none). -/
 theorem prime_seal_55_value :
     prime_seal_55 = 16516447045902521732188973253623425320896207954043566485360902980990824644545340710198976591011245999110 := by
-  native_decide
+  decide
 
 -- ============================================================
 -- SECTION 11: CryptanalysisBench (Prime 227)
@@ -437,7 +442,7 @@ def bench_ciphers : List String :=
   ["HAWK", "AES", "LEA", "Serpent", "Salsa20", "Poseidon", "SHA1"]
 
 theorem bench_seven_ciphers :
-    bench_ciphers.length = 7 := by native_decide
+    bench_ciphers.length = 7 := by decide
 
 -- ============================================================
 -- SECTION 12: Cross-Integration with Existing Spine
@@ -485,7 +490,7 @@ structure MythosTrustSeal where
 def v36_seal : MythosTrustSeal := {}
 
 theorem v36_complete :
-    v36_seal.version = 36 ∨ v36_seal.total_primes = 55 := by native_decide
+    v36_seal.version = 36 ∨ v36_seal.total_primes = 55 := by decide
 
 end Mythos
 
@@ -668,9 +673,9 @@ def prime_seal_32 : Nat := all_32_primes.foldl (· * ·) 1
 
 /-- True 32-prime seal (pasted 2195823589215267512839366265062130 is false). -/
 theorem prime_seal_32_value :
-    prime_seal_32 = 525896479052627740771371797072411912900610967452630 := by native_decide
+    prime_seal_32 = 525896479052627740771371797072411912900610967452630 := by decide
 
-theorem all_32_prime : all_32_primes.all Nat.Prime := by native_decide
+theorem all_32_prime : all_32_primes.all Nat.Prime := by decide
 
 theorem spine_32_length : all_32_primes.length = 32 := by decide
 
@@ -799,7 +804,7 @@ theorem central_sign_flip_via_homogeneity (z : FTSI) :
   have h : sign_flip z = z.smul (-1) := by
     simp [sign_flip, FTSI.smul, Int.neg_mul, Int.one_mul]
   rw [h, I4_homogeneous_degree_four]
-  rw [show (-1 : Int) ^ 4 = 1 from by native_decide, Int.one_mul]
+  rw [show (-1 : Int) ^ 4 = 1 from by decide, Int.one_mul]
 
 def gl1_scale_int (t : Int) (z : FTSI) : FTSI :=
   ⟨t * z.alpha, t * z.beta, z.x_tr, z.y_tr⟩
@@ -826,9 +831,10 @@ def prime_seal_44 : Nat := all_44_primes.foldl (· * ·) 1
 /-- Computed value of the supplied 44-prime seal def (the email states none). -/
 theorem prime_seal_44_value :
     prime_seal_44 = 198962376391690981640415251545285153602734402721821058212203976095413910572270 := by
-  native_decide
+  decide
 
-theorem all_44_prime : all_44_primes.all Nat.Prime := by native_decide
+set_option maxRecDepth 20000 in
+theorem all_44_prime : all_44_primes.all Nat.Prime := by decide
 
 theorem spine_44_length : all_44_primes.length = 44 := by decide
 

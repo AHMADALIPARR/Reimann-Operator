@@ -15,6 +15,9 @@
 --   * `Function.Injective`, `Function.Surjective`, `Function.Bijective`,
 --     `Nat.Prime` and `ExistsUnique` do not exist in core Lean v4.19.0; the
 --     file carries the standard definitions (same meanings) at the top.
+-- KERNEL CHECK (2026-11-30): every former `native_decide` in this file is now
+--   a kernel `decide`, so no
+--   theorem here depends on Lean.ofReduceBool or Lean.trustCompiler.
 
 /-- Standard injectivity (absent from core Lean v4.19.0; same meaning as Mathlib's). -/
 def Function.Injective {α β : Type} (f : α → β) : Prop :=
@@ -315,7 +318,7 @@ def hkdsl_prime_seal : Nat := hkdsl_25_primes.foldl (· * ·) 1
 -- product of the 25 primes 2..97 is 2305567963945518424753102147331756070
 -- (verified by exact integer arithmetic and by Lean `#eval hkdsl_prime_seal`).
 theorem hkdsl_prime_seal_value :
-    hkdsl_prime_seal = 2305567963945518424753102147331756070 := by native_decide
+    hkdsl_prime_seal = 2305567963945518424753102147331756070 := by decide
 
 /-- All 25 primes are prime -/
 theorem hkdsl_all_prime : hkdsl_25_primes.all Nat.Prime := by decide
@@ -372,6 +375,6 @@ theorem hkdsl_trust_seal :
     hkdsl_prime_seal = 2305567963945518424753102147331756070 ∧
     hkdsl_25_primes.length = 25 ∧
     hkdsl_25_primes.all Nat.Prime = true := by
-  native_decide
+  decide
 
 end HKDSL

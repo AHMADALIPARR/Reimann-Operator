@@ -157,6 +157,22 @@ elab "gen_dirac_lemmas " n:num : command => genDiracLevel n.getNat
 
 gen_dirac_lemmas 16
 
-theorem sovereignty_lock : True := trivial
+/-- `sovereignty_lock`: the "Self-Adjointness Principle" that the original
+`lean/RiemannDiracOperator.lean` (Part 5, frozen) only names in a docstring and
+records as `True := trivial`. Its steps 1–6 say: a self-adjoint `D` whose eigenvalues
+correspond to the nontrivial zeros forces every such zero onto `Re s = 1/2`.
+Stated here as what is actually proved: the existence of *some* `RiemannDiracOperator`
+instance implies that every nontrivial zero has real part `1/2`.
+
+This is conditional. The antecedent (that such an operator exists, i.e. a
+Hilbert–Pólya operator with this exact spectral correspondence) is NOT proved
+anywhere in this repository. It is RH-strength and stays open as Gate 8 Sorry 2
+(`lean/GATE8-OPEN-OBLIGATIONS.md`). This theorem does not prove the Riemann
+Hypothesis. -/
+theorem sovereignty_lock :
+    (∃ H : AdelicHilbertSpace, Nonempty (RiemannDiracOperator H)) →
+      ∀ s : ℂ, nonTrivialZero s → s.re = 1/2 := by
+  rintro ⟨H, ⟨D⟩⟩
+  exact all_nontrivial_zeros_on_line H D
 
 end RiemannDiracOperatorChecked
