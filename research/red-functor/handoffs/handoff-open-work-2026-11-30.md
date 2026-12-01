@@ -90,7 +90,7 @@ CONTRADICTED. `scaling_factor_alt` = 100000 is FALSE (true: 99840).
 | Gate 1 | DONE (17 thm) | — |
 | Gate 2 | COMPLETE (27 thm) | — |
 | Gate 3 | H1–H4 proved | H5/H6 open; H7–H10 blocked |
-| Gate 3B | §§2–6 proved, wiring e4ec8c3e, lake build exit 0 | **Acceptance report still owed (24 named fields).** Open: DOMAIN_DENSITY, HAMILTONIAN_CLOSEDNESS, HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001), MULTIPLIER_SELF_ADJOINTNESS, G3-BRIDGE-002 (D_s = exp(−sH)), G3-BRIDGE-003 (trace-class), G3-BRIDGE-004 (operator trace = sum of diagonal entries). File: `lean-checked/ReimannOperatorChecked/PrimeGas/Gate3BDiagonal.lean` |
+| Gate 3B | §§2–6 proved, wiring e4ec8c3e, lake build exit 0 | **Acceptance report still owed (24 named fields).** **Closed 2026-11-30 (`Gate3BSelfAdjoint.lean`, branch g3b-bridge-001-selfadjoint):** DOMAIN_DENSITY, HAMILTONIAN_CLOSEDNESS, HAMILTONIAN_SELF_ADJOINTNESS (G3-BRIDGE-001). Open: MULTIPLIER_SELF_ADJOINTNESS, G3-BRIDGE-002 (D_s = exp(−sH)), G3-BRIDGE-003 (trace-class), G3-BRIDGE-004 (operator trace = sum of diagonal entries). File: `lean-checked/ReimannOperatorChecked/PrimeGas/Gate3BDiagonal.lean` |
 | Gate 4 | Pushed, `crt_fun_unique` PROVED | — |
 | Gate 5 | OPEN | — |
 | Gate 6 | Finite-dim PROVED | Adjoint/Hermitian + projection leakage open |
