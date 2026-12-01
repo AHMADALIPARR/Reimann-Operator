@@ -17,6 +17,7 @@ import ReimannOperatorChecked.PrimeGas.Gate3BDiagonal
 import ReimannOperatorChecked.PrimeGas.RedReferenceFunctor
 import ReimannOperatorChecked.PrimeGas.RedEnergyConservation
 import ReimannOperatorChecked.PrimeGas.RedEquilibriumMinima
+import ReimannOperatorChecked.PrimeGas.RedLyapunovStability
 import ReimannOperatorChecked.PrimeGas.FiniteDimensionalCRT
 import ReimannOperatorChecked.PrimeGas.ResolventBoundedBelow
 import ReimannOperatorChecked.PrimeGas.TruncationBounds
