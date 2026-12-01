@@ -66,6 +66,12 @@ lean treasury/lean/ForgeSupply.lean
 echo "ok: treasury/lean/ForgeSupply.lean"
 (cd treasury/haskell && runghc ForgeCheck.hs)
 
+step "treasury concurrency v0.2 (TR-006)"
+(cd treasury/haskell && runghc ConcurrencyCheck.hs)
+if [ -f "$HOME/workspace/.tools/tla/tla2tools.jar" ]; then
+  (cd treasury/tla && java -cp "$HOME/workspace/.tools/tla/tla2tools.jar" tlc2.TLC -config Concurrency.cfg Concurrency.tla | grep -q "No error has been found" && echo "ok: treasury/tla/Concurrency.tla (TLC)")
+else echo "skip: TLC jar not present (treasury/tla/Concurrency.tla not model-checked)"; fi
+
 step "open proof debt (not compiled, listed)"
 grep -c '"status":"open"' audit/proof-debt.jsonl | xargs echo "open obligations:"
 grep -c '"status":"closed"' audit/proof-debt.jsonl | xargs echo "closed obligations:"

@@ -1,0 +1,65 @@
+{
+  "kernel": "Sovereign Treasury Kernel TR-006 (concurrency)",
+  "parent": "b2135fe195c90709de881706fbe8d648e7e0cfcb",
+  "coq": {
+    "file": "treasury/coq/TreasuryKernel.v",
+    "sha256": "f9965c13a56cd7ca1047cf41eb210890cba2300c42d483488744885396f26725",
+    "command": "coqc TreasuryKernel.v",
+    "exit": 0,
+    "theorems": [
+      "tr006_solvency",
+      "seq_preserves_total",
+      "seq_preserves_nonneg",
+      "apply_preserves_nonneg",
+      "find_bal_upd_eq",
+      "Qle_sub_nonneg",
+      "Qle_add_nonneg"
+    ],
+    "axioms": "none (no Axiom commands, no Admitted)"
+  },
+  "lean": {
+    "file": "treasury/lean/TreasuryKernel.lean",
+    "sha256": "496b34b003db99277bb895b2b6eba3182f2944f867f7e0d6b0fa0c5500e0c2cd",
+    "command": "lean TreasuryKernel.lean (core Lean v4.19.0)",
+    "exit": 0,
+    "theorems": [
+      "seq_preserves_total",
+      "tr006_solvency"
+    ],
+    "axioms": "[propext, Quot.sound] for both new theorems (#print axioms, exit 0, zero sorry)"
+  },
+  "haskell": {
+    "files": [
+      "treasury/haskell/Concurrency.hs",
+      "treasury/haskell/ConcurrencyCheck.hs"
+    ],
+    "sha256": {
+      "Concurrency.hs": "96f800480629541acdbd968257615c52317e54349a8fc6f3b02baef1e73069c3",
+      "ConcurrencyCheck.hs": "d7086c711fa0bc1820710439807f2bfbac64381c4e96996241731091e42a8bf4"
+    },
+    "command": "runghc ConcurrencyCheck.hs",
+    "exit": 0,
+    "checks": "5/5 PASS (CONCURRENCY: PASS); 8 threads x 50 transfers = 400/400 succeeded; total conserved at 400; no negative balance; posted count == successful transfers; journal balanced"
+  },
+  "tla": {
+    "files": [
+      "treasury/tla/Concurrency.tla",
+      "treasury/tla/Concurrency.cfg"
+    ],
+    "sha256": {
+      "Concurrency.tla": "f04e75d63d8eb23375ced0618c7efc976c52bf389d6915fedbb37a3006a888d9",
+      "Concurrency.cfg": "d9e3b3d78a27c489153e9baf53618072b324bb5d9bc2e752f2cbd55d41f822b6"
+    },
+    "command": "java -cp ~/workspace/.tools/tla/tla2tools.jar tlc2.TLC -config Concurrency.cfg Concurrency.tla",
+    "exit": 0,
+    "result": "Model checking completed. No error has been found. 1999 states generated, 209 distinct states, 0 left on queue. Deadlock check disabled (CHECK_DEADLOCK FALSE) because the finite instruction-id set is exhausted by design."
+  },
+  "registry": {
+    "file": "audit/treasury-registry.jsonl",
+    "total": 15,
+    "closed": 6,
+    "open": 9,
+    "note": "TR-006 closed; TR-001..TR-005 remain closed; TR-007..TR-015 open."
+  },
+  "note": "TR-013 (reservations prevent double spending) is the next workstream in the v0.2 plan (grouped with TR-006 as the concurrency kernel). Coq proof notes: Qle_sub_nonneg needs Qplus_le_compat + Qplus_opp_r (setoid rewrite); apply_preserves_nonneg needs find_bal_upd_eq (the = case) + find_bal_upd_neq; seq theorems must generalize over st before induction (intros is; induction is; intros st) or IH is fixed to one state; tr001_conservation takes st, i, st explicitly because i does not appear in its conclusion."
+}

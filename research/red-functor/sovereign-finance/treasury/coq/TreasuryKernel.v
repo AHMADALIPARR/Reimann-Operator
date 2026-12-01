@@ -242,3 +242,148 @@ Proof.
   injection H as H. rewrite <- H. split; [reflexivity|].
   unfold journal_sum. simpl. ring.
 Qed.
+
+(* --- TR-006: concurrency (solvency under interleaved execution) --- *)
+(* A concurrent execution is an interleaved sequence of instructions.
+   A failed instruction is a no-op (the state is unchanged), so a
+   rejected transfer can never break solvency. By induction, any
+   interleaved sequence preserves the total and keeps every balance
+   nonnegative. The operational STM implementation is
+   treasury/haskell/Concurrency.hs; the TLA+ model is
+   treasury/tla/Concurrency.tla (checked by TLC). *)
+
+(* Q helpers for the nonnegativity argument. *)
+Lemma Qle_sub_nonneg : forall a b : Q, Qle a b -> Qle 0 (b - a).
+Proof.
+  intros a b H.
+  assert (H2 : Qle (a + - a) (b + - a)).
+  { apply Qplus_le_compat; [exact H | apply Qle_refl]. }
+  rewrite Qplus_opp_r in H2.
+  exact H2.
+Qed.
+
+Lemma Qle_add_nonneg : forall a b : Q, Qle 0 a -> Qle 0 b -> Qle 0 (a + b).
+Proof.
+  intros a b Ha Hb.
+  assert (H2 : Qle (0 + 0) (a + b)).
+  { apply Qplus_le_compat; assumption. }
+  rewrite Qplus_0_l in H2.
+  exact H2.
+Qed.
+
+(* The = case for find_bal over upd_bal. *)
+Lemma find_bal_upd_eq : forall id delta accs b,
+  find_bal id accs = Some b ->
+  find_bal id (upd_bal id delta accs) = Some (b + delta).
+Proof.
+  intros id delta accs b H. induction accs as [| [i b0] rest IH]; cbn [find_bal] in H.
+  - discriminate.
+  - destruct (Nat.eq_dec i id) as [Heq|Hne].
+    + subst i. cbn [upd_bal]. destruct (Nat.eq_dec id id) as [_|Hne2].
+      * cbn [find_bal]. destruct (Nat.eq_dec id id) as [_|Hne3].
+        -- injection H as Hb. rewrite Hb. reflexivity.
+        -- exfalso. apply Hne3. reflexivity.
+      * exfalso. apply Hne2. reflexivity.
+    + cbn [find_bal] in H. cbn [upd_bal]. destruct (Nat.eq_dec i id) as [Heq2|Hne2].
+      * exfalso. apply Hne. exact Heq2.
+      * cbn [find_bal]. destruct (Nat.eq_dec i id) as [Heq3|Hne3].
+        -- exfalso. apply Hne. exact Heq3.
+        -- apply IH. exact H.
+Qed.
+
+(* Every balance in the list is nonnegative. *)
+Definition AllNonneg (accs : list Account) : Prop :=
+  forall id b, find_bal id accs = Some b -> Qle 0 b.
+
+(* A single successful apply preserves nonnegativity. *)
+Lemma apply_preserves_nonneg : forall st i st',
+  AllNonneg (accounts st) ->
+  apply st i = Some st' ->
+  AllNonneg (accounts st').
+Proof.
+  intros st i st' Hnn H. unfold apply in H.
+  destruct (find_bal (src i) (accounts st)) as [bs|] eqn:E1; [|discriminate].
+  destruct (find_bal (dst i) (accounts st)) as [bd|] eqn:E2; [|discriminate].
+  destruct (negb (authorized i)) eqn:A; [discriminate|].
+  destruct (negb (Qle_bool 0 (amount i))) eqn:B; [discriminate|].
+  destruct (negb (Qle_bool (amount i) bs)) eqn:C; [discriminate|].
+  destruct (in_dec Nat.eq_dec (instr_id i) (posted st)) as [D|D]; [discriminate|].
+  destruct (negb (same_currency (instr_currency i) (currency st))) eqn:E; [discriminate|].
+  destruct (Nat.eq_dec (src i) (dst i)) as [Hsd|Hsd]; [discriminate|].
+  injection H as H. rewrite <- H. cbn [accounts].
+  (* The checks give: 0 <= amount and amount <= bs. *)
+  assert (Hamt : Qle 0 (amount i)).
+  { apply Qle_bool_iff. destruct (Qle_bool 0 (amount i)) eqn:B2; [reflexivity|discriminate]. }
+  assert (Hle : Qle (amount i) bs).
+  { apply Qle_bool_iff. destruct (Qle_bool (amount i) bs) eqn:C2; [reflexivity|discriminate]. }
+  assert (Hbs : Qle 0 bs) by (exact (Hnn (src i) bs E1)).
+  assert (Hbd : Qle 0 bd) by (exact (Hnn (dst i) bd E2)).
+  (* The dst balance after the src update is unchanged (src <> dst). *)
+  assert (Hbd' : find_bal (dst i) (upd_bal (src i) (- amount i) (accounts st)) = Some bd).
+  { rewrite (find_bal_upd_neq (dst i) (src i) (- amount i) (accounts st)).
+    - exact E2.
+    - intros Heq. apply Hsd. symmetry. exact Heq. }
+  intros id b Hb.
+  (* The new balance of id is one of: the old balance (unchanged),
+     bs - amount (if id = src), or bd + amount (if id = dst). *)
+  destruct (Nat.eq_dec id (dst i)) as [Hdst|Hndst].
+  - subst id.
+    rewrite (find_bal_upd_eq (dst i) (amount i)
+               (upd_bal (src i) (- amount i) (accounts st)) bd) in Hb by exact Hbd'.
+    injection Hb as Hb. rewrite <- Hb.
+    apply Qle_add_nonneg; assumption.
+  - rewrite (find_bal_upd_neq id (dst i) (amount i)
+               (upd_bal (src i) (- amount i) (accounts st)) Hndst) in Hb.
+    destruct (Nat.eq_dec id (src i)) as [Hsrc|Hnsrc].
+    + subst id.
+      rewrite (find_bal_upd_eq (src i) (- amount i) (accounts st) bs) in Hb by exact E1.
+      injection Hb as Hb. rewrite <- Hb.
+      apply Qle_sub_nonneg. exact Hle.
+    + rewrite (find_bal_upd_neq id (src i) (- amount i) (accounts st) Hnsrc) in Hb.
+      exact (Hnn id b Hb).
+Qed.
+
+(* A concurrent execution is an interleaved sequence of instructions.
+   A failed instruction leaves the state unchanged. *)
+Fixpoint apply_seq (is : list Instruction) (st : State) : State :=
+  match is with
+  | [] => st
+  | i :: rest =>
+      match apply st i with
+      | Some st' => apply_seq rest st'
+      | None => apply_seq rest st
+      end
+  end.
+
+Theorem seq_preserves_total : forall is st,
+  total (apply_seq is st) == total st.
+Proof.
+  intros is. induction is as [| i rest IH]; intros st; cbn [apply_seq].
+  - apply Qeq_refl.
+  - destruct (apply st i) as [st'|] eqn:E.
+    + eapply Qeq_trans.
+      * apply IH.
+      * exact (tr001_conservation st i st' E).
+    + apply IH.
+Qed.
+
+Theorem seq_preserves_nonneg : forall is st,
+  AllNonneg (accounts st) -> AllNonneg (accounts (apply_seq is st)).
+Proof.
+  intros is. induction is as [| i rest IH]; intros st Hnn; cbn [apply_seq].
+  - exact Hnn.
+  - destruct (apply st i) as [st'|] eqn:E.
+    + apply IH. apply (apply_preserves_nonneg st i st' Hnn E).
+    + apply IH. exact Hnn.
+Qed.
+
+(* TR-006: solvency under any interleaved (concurrent) execution. *)
+Theorem tr006_solvency : forall is st,
+  AllNonneg (accounts st) ->
+  total (apply_seq is st) == total st /\
+  AllNonneg (accounts (apply_seq is st)).
+Proof.
+  intros is st Hnn. split.
+  - apply seq_preserves_total.
+  - apply seq_preserves_nonneg. exact Hnn.
+Qed.

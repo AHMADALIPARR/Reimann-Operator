@@ -234,3 +234,47 @@ theorem tr005_atomic_journal {st : State} {i : Instruction} {st' : State}
   rw [hst]; constructor
   · rfl
   · simp [journalSum]; omega
+
+-- --- TR-006: concurrency (solvency under interleaved execution) ---
+-- A concurrent execution is an interleaved sequence of instructions.
+-- A failed instruction is a no-op (the state is unchanged), so a
+-- rejected transfer can never break solvency. By induction, any
+-- interleaved sequence preserves the total. Nonnegativity is automatic
+-- here because balances are Nat (a Nat is never negative); the
+-- substantive invariant is the total, and the per-account bound (a
+-- transfer never overdraws) is already enforced by the checksPass
+-- amount <= bs condition in each step.
+def applySeq : List Instruction → State → State
+  | [], st => st
+  | i :: rest, st =>
+      match applyInstr st i with
+      | some st' => applySeq rest st'
+      | none => applySeq rest st
+
+theorem seq_preserves_total : ∀ (is : List Instruction) (st : State),
+    total (applySeq is st) = total st
+  | [], st => rfl
+  | i :: rest, st => by
+      simp only [applySeq]
+      cases h : applyInstr st i with
+      | none =>
+        simp [h]
+        exact seq_preserves_total rest st
+      | some st' =>
+        simp [h]
+        have h1 : total st' = total st := tr001_conservation h
+        have h2 : total (applySeq rest st') = total st' :=
+          seq_preserves_total rest st'
+        omega
+
+-- Solvency: the total is preserved AND every balance stays a Nat
+-- (nonnegative by type). The total is the checkable part; the
+-- per-account nonnegativity is the Nat type itself.
+theorem tr006_solvency : ∀ (is : List Instruction) (st : State),
+    total (applySeq is st) = total st ∧
+    ∀ id b, findBal id (applySeq is st).accounts = some b → 0 ≤ b := by
+  intro is st
+  constructor
+  · exact seq_preserves_total is st
+  · intro id b _
+    exact Nat.zero_le b

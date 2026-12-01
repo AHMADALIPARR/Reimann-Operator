@@ -57,8 +57,36 @@ FRG-004..FRG-015 are open in `audit/forge-registry.jsonl` (issuance
 authorization, burn-to-account binding, FRG transfer, Base Sepolia
 reconciliation, resource consumption, fiat/token separation, issuance
 cap, audit trail, concurrency, crash recovery, valuation, production
-readiness). TR-006 (concurrency) and TR-007..TR-009/TR-014 (persistent
-journal) are the next workstreams.
+readiness).
+
+## TR-006: concurrency (solvency under interleaved execution)
+
+A concurrent execution is an interleaved sequence of instructions.
+A failed instruction is a no-op (the state is unchanged), so a
+rejected transfer can never break solvency. By induction, any
+interleaved sequence preserves the total and keeps every balance
+nonnegative.
+
+- Coq: `tr006_solvency` in `treasury/coq/TreasuryKernel.v`
+  (`seq_preserves_total` + `seq_preserves_nonneg`, via
+  `apply_preserves_nonneg`). coqc exit 0, no Axiom/Admitted.
+- Lean: `tr006_solvency` in `treasury/lean/TreasuryKernel.lean`
+  (`seq_preserves_total` by induction on the instruction list).
+  Nonnegativity is automatic because balances are Nat. Exit 0,
+  [propext, Quot.sound].
+- Haskell STM: `treasury/haskell/Concurrency.hs` holds the state in
+  a TVar; every transfer runs inside `atomically`, so concurrent
+  transfers are serialized by STM. `ConcurrencyCheck.hs`: 8 threads
+  x 50 transfers = 400/400 succeeded, total conserved, no negative
+  balance, posted count equals successful transfers.
+- TLA+: `treasury/tla/Concurrency.tla` models N accounts and
+  concurrent transfers; TLC reports "No error has been found"
+  (209 distinct states). The deadlock check is off (CHECK_DEADLOCK
+  FALSE) because the finite instruction-id set is exhausted by design.
+
+TR-013 (reservations prevent double spending) is the next workstream
+in the v0.2 plan, grouped with TR-006 as the concurrency kernel.
+TR-007..TR-009/TR-014 (persistent journal) remain open.
 
 ## What it fixes (v0.1)
 
